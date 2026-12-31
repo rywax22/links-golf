@@ -94,13 +94,23 @@ function artwork(i,refresh){
  el('art').querySelector('p').hidden=false
  el('title').textContent=draft.events[i];el('images').replaceChildren()
  el('art').scrollTop=0
- for(const [k,name] of [['logos','Event logo'],['headers','Leaderboard header'],['broadcast',[13,5,14,15].includes(i)?'Broadcast graphic':'Scorebug icon'],['simLogos','Sim scorecard logo'],['cardLogos','Full scorecard logo'],['flags','Flag'],['markers','Basic marker art']]){
+ const board=document.createElement('div')
+ board.innerHTML='<b>Yardage sign</b><select aria-label="Sign design"></select><input type=color aria-label="Sign base"><input type=color aria-label="Sign accent">'
+ const design=board.querySelector('select')
+ for(const key of ['classic','light','rail','table','split','coast','open'])design.add(new Option(key[0].toUpperCase()+key.slice(1),key))
+ design.value=draft.signs[i][2];design.onchange=()=>draft.signs[i][2]=design.value
+ board.querySelectorAll('input').forEach((input,j)=>{input.value=draft.signs[i][j];input.oninput=()=>draft.signs[i][j]=input.value})
+ el('images').append(board)
+ for(const [k,name] of [['logos','Event logo'],['headers','Leaderboard header'],['broadcast',[13,5,14,15].includes(i)?'Broadcast graphic':'Scorebug icon'],['simLogos','Sim scorecard logo'],['cardLogos','Full scorecard logo'],['signLogos','Yardage sign logo'],['flags','Flag'],['markers','Basic marker art']]){
  const row=document.createElement('div'),label=document.createElement('b'),preview=new Image(100,72),pick=document.createElement('input')
+ const standard=[0,1,2,3,6,7,8,10,12].includes(i)
+ if(k==='headers'&&standard)continue
  if(k==='markers'&&(draft.teeModels[i]||i===5))continue
  row.dataset.slot=k
- const standard=[0,1,2,3,6,7,8,10,12].includes(i)
+
  const hint=document.createElement('small')
  hint.textContent=({
+ signLogos:'Tee sign header · hole, par and yards update automatically',
  logos:'Menus and default event artwork',
  headers:'Top of the live leaderboard · wide or square',
  broadcast:standard?'Overrides the tour logo for this event':i===13?'Claret Jug or event icon · also used when the header is empty':i===4?'Golfer icon next to the name':i===11?'Trophy beside the name':'Event overlays and round graphics',
@@ -205,7 +215,7 @@ el('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return
  try{if(f.size>12000000)throw Error('Pack exceeds 12 MB.')
  const p=check115(JSON.parse(await f.text()))
- for(const k of ['logos','flags','markers','broadcast','headers','simLogos','cardLogos','tour'])for(let i=0;i<p[k].length;i++)if(p[k][i])p[k][i]=await picture(p[k][i],false,k!=='flags')
+ for(const k of ['logos','flags','markers','broadcast','headers','simLogos','cardLogos','signLogos','tour'])for(let i=0;i<p[k].length;i++)if(p[k][i])p[k][i]=await picture(p[k][i],false,k!=='flags')
  draft=p;view('events');say('Pack ready for review. Apply changes to use it.')}
  catch(e){say('Import rejected. '+(e instanceof SyntaxError?'Choose a JSON pack.':e.message))}
 }
