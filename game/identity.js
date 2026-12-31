@@ -66,8 +66,13 @@ w.signFace138=(pack,i,im,number,par,yards)=>{
   if(pale)fill(0,0,480,512,white)
   if(i===2||i===4||i===9){g.strokeStyle=accent;g.lineWidth=3;g.strokeRect(14,14,452,612)}
   const pad=pale||i===1?0:32
-  fill(pad,pad?31:0,480-2*pad,pad?148:186,white)
-  logo(50,39,380,128)
+  if(i===5&&pack.signLogos[i]){
+   fill(0,0,480,190,accent)
+   logo(48,8,384,174)
+  }else{
+   fill(pad,pad?31:0,480-2*pad,pad?148:186,white)
+   logo(50,39,380,128)
+  }
   if(i===1||i===7||i===14){
    fill(0,0,19,640,accent);fill(19,186,461,8,accent)
    if(i===14)for(let k=0;k<3;k++){g.save();g.translate(388+26*k,191);g.transform(1,0,-.46,1,0,0);fill(0,0,19,62,[accent,'#24519a','#d22d42'][k]);g.restore()}
