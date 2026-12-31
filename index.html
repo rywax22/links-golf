@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><base href="game/"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="defaults.js"></script><script src="lineup.js"></script><script src="crests.js"></script><script src="identity.js"></script><title>Links · Player studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102d25;color:#fcfaef;font:15px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}body,main{min-height:100svh}main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(415px,1fr)}
+figure{margin:0;isolation:isolate;position:relative;overflow:hidden;background:#244831}figure:before{content:"";position:absolute;inset:-18px;background:linear-gradient(180deg,#132e33a6,transparent 40%,#0c302433 74%,#041610be),url(covers/0955805bd9.jpg) center 52% / cover;filter:blur(1px) saturate(.93);z-index:-2}figure:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 22% 2.4% at 53% 70%,#08190eb0,transparent 85%);z-index:-1}figure.portrait:after{display:none}
+header{position:absolute;top:4%;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;z-index:2}header strong{font:bold italic 35px Georgia;display:flex;align-items:center;gap:8px;text-shadow:0 2px 12px #0003}
+a{color:inherit;text-decoration:none;font-size:14px}header a{border-bottom:1px solid #ffffff66;padding:7px 0}
+canvas{position:absolute;inset:2% 0 7%;width:100%;height:91%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+button,select,input{font:inherit;color:inherit}button,select,input[type=range],input[type=color]{cursor:pointer}button{border:0;background:none}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #f6d399;outline-offset:3px}button:hover{color:#ffdea4}
+nav{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#09231fdf;padding:6px;border-radius:40px;white-space:nowrap;gap:3px}
+nav button{display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:32px;font-size:14px}nav button:hover{background:#ffffff18}#swing{color:#f5d298}nav svg{width:17px;height:17px}
+form{margin:auto;width:min(79%,420px);padding:34px 0}small{letter-spacing:.19em;font-size:11px;font-weight:650;color:#dabe82}h1{font:normal clamp(40px,4vw,66px)/1.05 Georgia;letter-spacing:-.045em;margin:12px 0 23px}
+#tabs{display:flex;gap:26px;border-bottom:1px solid #ffffff30;margin-bottom:26px}#tabs button{font-weight:550;padding:8px 0 14px;color:#a7bdb0;border-bottom:2px solid transparent;margin-bottom:-1px}#tabs [aria-selected=true]{border-color:#ecd19a;color:#fff7df}
+label,.title{display:block;font-size:13px;font-weight:550;color:#bed0c5;margin:0 0 8px}input:not([type=range]),select{background:#193b31;border:1px solid #ffffff32;border-radius:6px;padding:13px 14px;width:100%;min-height:46px}input::placeholder{color:#9aafa4}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px}article{display:grid;gap:20px;align-content:start;min-height:340px}article[hidden]{display:none}input[type=range]{width:100%;margin:5px 0;accent-color:#f5dcaa}.ends{display:flex;justify-content:space-between;color:#9eb5a9;font-size:12px}#palette{display:grid;grid-template-columns:1fr 1fr;gap:15px}#palette input{padding:5px 7px;height:40px}#looks{display:flex;gap:12px}#looks button{width:43px;height:43px;border-radius:50%;border:2px solid #16372e}#looks button.on{outline:1.5px solid #edd4a8;outline-offset:2px}
+#save{display:flex;justify-content:space-between;background:#f4e3bd;font-weight:650;color:#123128;padding:17px 22px;border-radius:6px;margin-top:25px;width:100%;align-items:center}#save:hover{background:#ffedcc}#msg{font-size:12px;color:#a5bbae;margin:13px 0 0;text-align:center}#error{position:absolute;top:20%;left:12%;max-width:76%}
+@media(max-height:720px) and (min-width:801px){form{padding:18px 0}article{gap:13px;min-height:292px}#tabs{margin-bottom:17px}h1{margin:6px 0 11px;font-size:41px}#save{margin-top:15px}#palette{gap:9px}}
+@media(max-width:800px){main{display:block}figure{height:50svh;min-height:330px}form{width:min(88%,520px);padding:24px 0}header strong{font-size:25px}nav{bottom:3%}nav button{padding:8px 10px;font-size:12px}canvas{height:88%}h1{margin:6px 0 9px}#tabs{margin-bottom:19px}article{gap:14px;min-height:292px}}
+figure.portrait canvas{bottom:0;height:98%}#looks{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:2px 2px 19px}
+#looks button{position:relative;width:100%;height:40px;border-radius:7px;transition:transform .16s}
+#looks button:hover{transform:translateY(-2px)}
+#looks button:after{content:attr(title);position:absolute;top:45px;left:50%;transform:translateX(-50%);font-size:11px;color:#b9cec2}
+#looks button.on:after{color:#ffe2aa}
+#palette input{padding:3px 5px;cursor:pointer}
+#palette input::-webkit-color-swatch{border:none;border-radius:4px}
+#tabs button:focus-visible,button:focus-visible{outline:2px solid #ffdfad;outline-offset:4px}
+#tabs button{transition:color .18s}
+#tabs button:hover{color:white}
+nav{box-shadow:0 5px 24px #06191138}
+#save{border-radius:8px}
+section:has(#tempo) {grid-template-columns:1fr}#shop105 section{grid-template-columns:1fr} #palette{grid-template-columns:repeat(3,1fr)}</style><link rel="stylesheet" href="shop105.css">
+<main><figure><header><strong><svg width="29" height="39" viewBox="0 0 29 39" fill="currentColor"><path d="M6 1h2v32H6zM8 2l20 6-20 7z"/><ellipse cx="9" cy="33" rx="8" ry="2.7"/></svg> Links</strong><a href="Play.html">Course selection　↗</a></header>
+<canvas id="avatar" aria-label="Golfer preview. Drag to rotate."></canvas><div id="error"></div>
+<nav><button id="spin"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M5 7a9 9 0 1 1-1 8M5 1v7h7"/></svg> Rotate</button><button id="zoom">Close-up</button><button id="swing"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 2l13 8-13 8z"/></svg>Test swing</button></nav></figure>
+<form><input type=hidden id=cap><small>LINKS　 /　 CAREER</small><h1>My golfer</h1>
+<div id="tabs"><button type=button aria-selected=true>Profile</button><button type=button aria-selected=false>Wardrobe</button><button type=button>Pro shop</button></div>
+<article id=bio><div><label for=name>Player name</label><input id=name required maxlength=32 placeholder="Your display name" autocomplete=off></div>
+<div><label for=country>Country or region</label><input id=country required maxlength=55 list=nations placeholder="Search or enter a country"><datalist id=nations></datalist></div>
+<section><input type=hidden id=model><div><label for=tempo>Swing tempo</label><select id=tempo><option value=1.15>Relaxed</option><option value=1>Classic</option><option value=0.86>Quick</option></select></div></section>
+<section><div><label for=outfit118>Outfit</label><select id=outfit118><option value=0>Polo</option><option value=1>Quarter zip</option><option value=2>Hoodie</option></select></div></section><section hidden style="display:none"><div><label for=hair105>Hairstyle</label><select id=hair105><option value="0">Center part</option><option value="1">Crop</option><option value="2">Tousled</option><option value="3">Side sweep</option><option value="4">Flow</option><option value="5">Quiff</option><option value="6">Comb over</option><option value="7">Swept back</option></select></div><div><label for=hairColor>Hair color</label><input id=hairColor type=color></div></section><input id=fit type=hidden></article>
+<article id=kit hidden><div><span class=title>Outfit presets</span><div id=looks></div></div><div><label for=pattern>Fabric pattern</label><select id=pattern><option>Plain</option><option>Stripe</option><option>Panel</option><option>Dot</option><option>Pinstripe</option></select></div><div id=palette></div></article>
+<article id=shop105 hidden><p><span id="credit121"></span> · Shared with skill upgrades</p><div id="outer121" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div><section><select id=brand105 aria-label="Brand"><option value="">All brands</option></select></section><div id=cats105></div><div id=merch></div></article><button id=save>Save & continue <span>→</span></button><button type="submit" value="career" style="width:100%;border:1px solid #ffffff50;padding:11px;border-radius:6px;margin-top:8px">Play career　→</button><p id=msg><a href="Clubhouse.html#skills" style="color:#f3d194">Skills</a> · <a href="Clubhouse.html#cabinet" style="color:#f3d194">Trophy cabinet</a> · <a href="Clubhouse.html#settings" style="color:#f3d194">Settings</a></p></form></main>
+<script src=field.js></script><script src=tour.js></script><script src=model.js></script><script src=player.js></script><script src=tempo.js></script>
+<script>
+const el=k=>document.getElementById(k),cv=el('avatar'),gl20=cv.getContext('webgl2',{alpha:true,antialias:true})
+const {min,max,sqrt,hypot,cos,sin,abs,PI}=Math,up=[0,1,0],aim=0,club=0,ball=[0,.02135,0],R=.02135,puttRange=6
+const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),sub=(a,b)=>add(a,b,-1),mul=(a,k)=>a.map(v=>v*k),unit=a=>mul(a,1/hypot(...a)),mix=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>add(a,sub(b,a),t),lim=(a,b=0,c=1)=>min(c,max(b,a)),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),forward=()=>[1,0,0],right=()=>[0,0,1],height=()=>0,teeLift=()=>.035,decode=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0)).buffer
+let phase='ready',time=0,angle20=.39,close20=false,draw,frame
+for(let [k,label] of Object.entries({shirt:'Top',pants:'Trousers',skin:'Skin tone'}))el('palette').insertAdjacentHTML('beforeend','<div><label for="'+k+'">'+label+'</label><input type=color id="'+k+'"></div>')
+for(let k in defaults20){el(k).value=pro[k];el(k).oninput=()=>{pro[k]=['tempo','fit'].includes(k)?+el(k).value:el(k).value;render20()}}
+try{let d=new Intl.DisplayNames(['en'],{type:'region'});for(let i=65;i<=90;i++)for(let j=65;j<=90;j++){let k=String.fromCharCode(i,j),name=d.of(k);if(name!==k)el('nations').append(new Option(name,name))}}catch{}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();try{if(!window.clean115(pro.name)){alert("Choose a different player name");return}if(!pro.name.trim()||!pro.country.trim())throw Error();localStorage.setItem(proKey,JSON.stringify(pro));location.href=e.submitter?.value==='career'||location.search.includes('career=1')?'Career.html':'Play.html'}catch{el('msg').textContent='Enter a name and country and allow site storage to save.'}}
+let shop121={owned:[0]}
+try{shop121.owned=JSON.parse(localStorage.getItem('outerwear121'))?.owned||[0]}catch{}
+const market=Tour28,has129=id=>market.db.gear129?.includes(id)
+function layerOwned(i){return !i||shop121.owned.includes(i)||has129('layer'+i)}
+if(!layerOwned(pro.outfit118))pro.outfit118=0
+function offers121(){
+ const select=el('outfit118'),list=el('outer121'),balance=market.tokens()
+ el('credit121').textContent=balance+(balance===1?' token':' tokens')
+ list.replaceChildren()
+ for(const [i,label] of ['Polo','Quarter zip','Hoodie'].entries()){
+  const owned=layerOwned(i)
+  select.options[i].disabled=!owned
+  if(!owned&&window.ownedOnly129)continue
+  const b=document.createElement('button');b.type='button'
+  b.textContent=label+(owned?(i===pro.outfit118?' ✓':''):' · 1 token')
+  b.disabled=select.disabled||i===pro.outfit118||(!owned&&balance<1)
+  b.setAttribute('aria-pressed',String(i===pro.outfit118))
+  b.onclick=async()=>{
+    if(!owned&&!market.buy('layer'+i))return
+    select.value=i;await select.onchange({target:select})
+    window.refresh129?.()
+  }
+  list.append(b)
+ }
+}
+offers121()
+el('outfit118').value=pro.outfit118
+el('outfit118').onchange=async e=>{
+ const select=e.target,id=Number(select.value)
+ if(!layerOwned(id)){select.value=pro.outfit118;return}
+ select.disabled=true;offers121()
+ try{await outfit120(id);pro.outfit118=id;render20()}
+ catch(err){select.value=pro.outfit118;el('error').textContent=err.message}
+ finally{select.disabled=false;offers121()}
+}
+function render20(){
+ cv.parentElement.classList.toggle('portrait',close20);if(!draw)return
+ let w=cv.clientWidth,h=cv.clientHeight,d=min(2,devicePixelRatio)
+ if(cv.width!==Math.floor(w*d)||cv.height!==Math.floor(h*d)){cv.width=w*d;cv.height=h*d}
+ let focus=close20?[-.129,1.665,-.714]:[0,phase==='ready'? .78:1.04,-.72],far=close20?.98:phase==='ready'?3.58:4.82
+ let eye=add(focus,[sin(angle20)*far,close20?-.01:.29,cos(angle20)*far]),f=unit(sub(focus,eye)),r=unit(cross(f,up)),u=cross(r,f)
+ gl20.viewport(0,0,cv.width,cv.height);gl20.clearColor(0,0,0,0);gl20.clear(gl20.COLOR_BUFFER_BIT|gl20.DEPTH_BUFFER_BIT)
+ window.portrait20=close20;draw(eye,f,mul(r,2.51*h/w),mul(u,2.51),phase==='ready'?0:motion(),1)
+}
+let drag
+cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(drag!=null){angle20-=(e.clientX-drag)*.012;drag=e.clientX;render20()}}
+cv.onlostpointercapture=()=>drag=null
+el('spin').onclick=()=>{angle20+=PI/4;render20()}
+el('zoom').onclick=()=>{close20=!close20;if(close20)angle20=.14;el('zoom').textContent=close20?'Full body':'Close-up';render20()}
+el('swing').onclick=()=>{cancelAnimationFrame(frame);if(close20)el('zoom').click();let start=performance.now()
+function tick(now){let t=(now-start)/1150,[a,b,c]=swingTiming();phase=t<a+b?'swing':'flight';time=t<a+b?t:t-a-b;if(t>a+b+c+.52){phase='ready';time=0}else frame=requestAnimationFrame(tick);render20()}frame=requestAnimationFrame(tick)}
+const tabs23=[...document.querySelectorAll('#tabs button')]
+function pane23(i){el('bio').hidden=i!==0;el('kit').hidden=true;el('shop105').hidden=i===0;window.ownedOnly129=i===1;window.refresh129?.();tabs23.forEach((b,j)=>b.setAttribute('aria-selected',String(i===j)))}
+tabs23.forEach((b,i)=>b.onclick=()=>pane23(i))
+document.querySelector('form').addEventListener('invalid',()=>pane23(0),true)
+el('bio').append(el('skin').parentElement)
+function mark23(){}
+onresize=render20
+makePlayer(cv).then(fn=>{draw=fn;render20()}).catch(e=>{el('error').textContent='WebGL 2 required. '+e.message})
+</script><script src="shop105.js"></script><script src="venue45.js"></script></html>

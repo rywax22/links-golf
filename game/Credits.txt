@@ -1,0 +1,196 @@
+LINKS XLIX  /  CAREER
+
+Play the events in schedule order. See Career for current field sizes. Each season uses weighted draws from the active directory. Existing event saves keep their original entrants.
+
+Open Career.html for tournament play or Play.html for a casual round. Select a tournament and enter to receive a tee time. In a round, press B or choose Leaderboard to check the field. The game saves after each settled shot. Use Menu and Save & leave to return to the season. Keep the same browser profile and website address for access to local saves. Clearing site storage removes them.
+
+Seven events advance the top 50 and ties after 36 holes. East Lake hosts the top 30 in points without a cut. All fields and season results are simulated.
+
+Active player names and country codes from https://www.pgatour.com/players
+Tour event names and marks from https://www.pgatour.com/schedule
+Maryland State Golf Association crest from https://msga.org/
+Camera reference from https://magazine.cdga.org/chicago-district-golfer-article-archive/april-2024-our-guy-at-the-masters
+
+Unofficial fan project. Names and marks belong to their respective owners. No endorsement is implied.
+
+Hosting
+Extract the website archive and serve its contents together over HTTP or HTTPS. Keep the filenames and the assets folder intact. Course data is already compressed. Serve .bin files as ordinary binary data without a Content-Encoding override. WebGL 2, DecompressionStream and local storage are required.
+
+Use the home page to create a local profile and select a course.
+
+Open Preview.html to explore any of the 90 holes. Drag to orbit and scroll to zoom. Right-drag or use WASD to pan. Press 1 through 4 for the tee, overview, approach and green views. Press L to switch lighting. Use Escape to return to the gallery. Play round takes you to setup for hole 1.
+
+At TPC Scottsdale the new signs display par and the rounded Tournament yardage from the course file. The trucks face along each opening shot. Desert planting is a custom interpretation of the landscape at the 16th. The stadium seating remains, with the board structures removed.
+
+Only the Tournament tees are marked and playable. The other teeing grounds remain. Scottsdale planting, Sawgrass boundaries and the additional scenery are artistic reconstructions.
+
+Press Space or the swing button to start. Press again to set power, then strike when the white bar reaches the center. The gold line suggests power. Choose Full swing, Pitch, Chip or Putt above the club selector.
+ 
+Drag or use the left and right arrows to aim. Hold Shift for fine adjustments. Press S for an overhead view and click the intended line. Press S again to return. The center aim button resets to the recommended shot. Use the up and down arrows to change clubs. C opens the scorecard. Esc cancels the meter.
+
+On the green use Read green or S to see the entire putting surface. Dots travel downhill. White shows gentle grades, gold moderate grades and coral steeper grades. The shot menu also supports putting from the fringe.
+
+Built from the provided course files and local reconstructions. Surface heights, break, ball flight, clubs and scenery are estimates. This is an offline game. The courses are not official releases. Review rights before redistribution.
+
+Golfer Character by Mint, CC0. Adapted mesh with custom joints, skinning, club and animation.
+https://mint.gg/free-3d-models/golfer-character
+Full-shot carry and peak targets based on Trackman PGA Tour data. Specialty wedge distances, timing and short-game mechanics are estimates.
+https://support.trackmangolf.com/hc/en-us/articles/5089752464667-Shot-Analysis-Tour-Averages-On-PGA-LPGA-Tour
+https://carryandspin.com/learn/trackman-pga-tour-averages/
+Course mapping includes USGS, NAIP, Microsoft building footprints and © OpenStreetMap contributors (ODbL).
+https://www.openstreetmap.org/copyright
+
+Georgia and Pebble have new turf shading, mapped sand edges and additional vegetation. Added woodland and grass are scenic. Tree collisions use the original course tree data. Airborne playback is faster, with real-time rolling and a slow close-up for holed shots. The club now meets the ball at its starting elevation, including on tees.
+
+On any course, press L before a shot to switch between daylight and golden hour. You can also choose lighting before each round. The game remembers the choice for each course when browser storage is available.
+
+The game includes slope and canopy shading, sunlit and shaded turf, sand lip lighting, shoreline wear, and wind movement in the plants. Daylight and golden hour are artistic lighting presets. The new planting is an interpretation of the course surfaces and tree coverage in the source data.
+
+The game adjusts the power scale for putts inside 90 cm. Follow the gold mark, which accounts for the shorter roll range. The green grid now runs behind the player. The golfer uses an original swing with an earlier weight shift, delayed wrist release and a turning finish. The cup close-up automatically adapts to tap-ins.
+
+LINKS XIX  /  PEBBLE BEACH AND GEORGIA
+Pebble Beach features shoreline bunkers at the 7th. At Augusta National try holes 12 and 13 for the creek, pines and flowering shrubs. The new rendering uses local textures. Loading a course can take a few moments. If graphics memory is limited, keep just one course open at a time.
+
+The Pebble terrain and ball height queries share the reshaped bunker mesh. Mapped outlines define the sand lie. The cut turf edge, rakes, rock materials and close grass are interpretations. Georgia adds scenery from the supplied course including tournament seating, signs, pines and azaleas. The scoreboards are static and the additional scenery is decorative. Maryland retains its Links V rendering and gameplay.
+
+Pebble and Georgia use Maryland’s aerial perspective and contrast curve, with narrower exposed bunker edges and more light reflected by the sand.
+
+Each launch starts on hole one. Shot and menu controls use direct selection. Iron and wedge divots are temporary effects. Club impacts adapted from Mixkit Golf ball hard hit, Sharp golf hit, Golf ball hit and Quick golf hit. https://mixkit.co/free-sound-effects/golf/
+
+Choose tees and lighting before teeing off. Each hole has a randomly selected pin for the round. Pull the line left for draw or right for fade. Tap its value to center. Scout shows the intended curve before wind. Trees use estimated trunk and crown volumes.
+
+SHOT CONTROLS
+Choose a club with the arrows, then pick the shot above it. Driver offers Full swing, Stinger, Knockdown or Power. Woods and hybrids omit Power. Irons add Bump & run to Full swing, Stinger and Knockdown. Wedges support Flop shot, Pitch, Chip or Full swing. The putter is locked on the green.
+
+For shots with a curve control, drag the slider toward Draw or Fade. Tap the percentage to straighten it. The scout line estimates curvature before wind or contact errors. Watch the faster timing bar on Power drives. Sand and water effects are visual estimates.
+
+Augusta uses a deeper foliage color and reduced distance haze.
+
+DPC SCOTTSDALE AND DPC SODGRASS HD
+These are personal offline adaptations of the supplied DPC courses. The original course authors are rdeyer and runpuddrun for Scottsdale and DPR-OPCD for TPC Sawgrass. Keep the provided archives. The game has no dependency on the archives at runtime. Use a WebGL 2 desktop browser and open only one course at a time.
+
+Scottsdale uses supplied playing surfaces, building and stadium models, tee coordinates, pins and routing. Additional vegetation, lighting, markers and the distant skyline are artistic reconstructions. Stadium screens use a static course view.
+TPC Sawgrass uses supplied tee, pin, route, plant and hazard data. Its newer scene bundle was not directly imported. Reconstructed surfaces combine these data with OpenStreetMap geometry and USGS elevation samples. The green contours, bunkers, walls, island planting, clubhouse and fairway transitions are approximate.
+
+TPC Sawgrass contains data © OpenStreetMap contributors, available under the Open Database License.
+https://www.openstreetmap.org/copyright
+https://www.openstreetmap.org/#map=16/30.19/-81.39
+Elevation data courtesy of the U.S. Geological Survey, 3D Elevation Program (3DEP).
+https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer
+
+Scottsdale includes static stadium spectators, updated scoreboards, additional desert planting and 45 reconstructed swimming pools.
+
+Only the 16th hole at TPC Scottsdale retains grandstands. New garden and patio details are artistic additions. At TPC Sawgrass the timber banks, cut lines and island heights are reconstructed. The island putting surface has been raised by 0.845 m to clear the water while retaining the slopes.
+
+Sawgrass bunkers have rounded outlines and continuous sand slopes. Low plants along the sandy areas and Scottsdale washes are arranged in groups. The vegetation and bunker contours are approximations.
+
+Sawgrass has rounded greens and deeper pot bunkers. The 51 smaller bunkers were selected by area. Depths and contours are estimates. Tee markers are artistic interpretations. Maryland’s site lists tee colors. The M design is custom.
+
+Tee marker references
+TPC Scottsdale — Green and white Phoenix Open trucks
+https://cronkitenews.azpbs.org/2022/02/12/phoenix-open-rules-officials/
+TPC Sawgrass — Navy cubes with a raised gold golfer
+https://www.cbssports.com/golf/news/2022-players-championship-leaderboard-scores-weather-delayed-first-day-ends-with-minimal-fanfare/live/
+Pebble Beach — Cypress medallions with a brass rim
+https://bid.goldenageauctions.com/bids/bidplace?itemid=32320
+Augusta National — Hickory logs with bark and growth rings
+https://www.golfdigest.com/courses/guides/best-tee-markers-golf-ranking
+University of Maryland Golf Course — Custom round markers with a raised M and Maryland colors
+https://www.golf.umd.edu/club-tournaments/
+This edition keeps the stadium at Scottsdale 16. The former event sites and large paved areas now have smaller paths and desert plantings. Sawgrass has new cart path connections, two timber crossings, pathside benches, trees and shoreline plants. The new routes and landscaping are artistic reconstructions. Bridge decks support the ball and use the rough lie in play.
+
+Tour golfer combines the original golfer clothing and rig with an adaptation of Male Athlete Character by Mint, CC0. https://mint.gg/free-3d-models/male-athlete-character
+
+PGA TOUR mark from https://static-assets.pgatour.com/svg-assets/logos/pga-tour-logo.svg
+
+Broadcast and control typography uses Barlow SemiBold by The Barlow Project Authors under the SIL Open Font License. See Barlow-OFL.txt.
+
+The red trophy tracks season points for the future Tour Championship. Wins earn 500 points, second place earns 300, third earns 190, fourth through 50th receive 140 to 10, and a missed cut earns 5. Select Tour Championship on the schedule for a breakdown. Reset career requires confirmation and preserves the golfer profile.
+Drag the center of the lie preview left to fade or right to draw. Double-click to center. Use the club arrows or click the club name to open your bag. Select the shot type below it to change shots. Analyze opens the overhead view.
+Lie panel lettering uses Nunito, licensed under the SIL Open Font License. See Nunito-OFL.txt.
+Golf ball by Tevy, CC0 https://tevy.dev/models/golf-ball — rendered from LOD0 with Three.js.
+
+East Lake and trophy cabinet use Three.js (east/Three-License.txt).
+The trophy models are original artistic interpretations. Visual references
+https://fedogolf.org.do/tom-hoge-consigue-su-primer-torneo-del-pga-tour/
+https://www.todays-golfer.com/news-and-events/tour-news/wm-phoenix-open-prize-money/
+https://www.golfdigest.com/story/todays-masters-tradition-were-missing-the-most-players-winning-crystal
+https://www.sportingnews.com/uk/golf/news/cameron-young-masters-players-championship-2026-green-jacket/4dc91511badbe594d777a276
+https://www.tourchampionship.com/
+
+Links XLV uses original Sound-generated putter and chip impacts and six course ambience recordings, edited and mixed for gameplay. Mixkit impacts remain for longer shots.
+
+Shinnecock Hills and St Andrews. See links/sources.html for course data credits, inferred features and limits. Course data © OpenStreetMap contributors, ODbL. The U.S. Open Trophy and Claret Jug models are artistic interpretations. Event artwork sourced from PGA TOUR tournament logos.
+https://res.cloudinary.com/pgatour-prod/image/upload/tournaments/logos/2026/r026.png
+https://res.cloudinary.com/pgatour-prod/image/upload/tournaments/logos/2022/r100.png
+
+St Andrews and Shinnecock Hills • Architecture
+Building plans derived from © OpenStreetMap contributors (ODbL) https://www.openstreetmap.org/copyright
+The two architecture JSON files contain the derived footprint data under ODbL. Building heights, finishes and architectural details are illustrative where unavailable.
+2K materials from Poly Haven (CC0)
+Rob Tuytel — grey_plaster_02, wood_planks_grey, roof_slates_02, sandstone_brick_wall_01
+Amal Kumar — red_sandstone_wall
+https://polyhaven.com/
+Rough material — Withered Grass, Poly Haven, CC0. https://polyhaven.com/a/withered_grass
+Grass Ground • Poly Haven (CC0) https://polyhaven.com/a/grass_ground
+
+St Andrews street and building materials • Poly Haven (CC0)
+https://polyhaven.com/a/asphalt_02
+https://polyhaven.com/a/precast_stone_paving
+https://polyhaven.com/a/white_sandstone_bricks_03
+https://polyhaven.com/a/roof_slates_03
+Street centre lines derived from © OpenStreetMap contributors under ODbL. The derived street data is included in links/architecture/streets.json.
+
+104 — Pro and Tour use a custom golf rig adapted from A-Pose Male Character by Mint (CC0). https://mint.gg/free-3d-models/a-pose-male-character
+
+105 — Adapted the supplied male_body_base_mesh_highpoly.glb (arm profiles and lower legs), male_head.glb and both free_male_fashion_hair_collection low-poly collections. Torso, base wardrobe and animation rig adapted from the previous Pro golfer. The Pro shop contains original simulated outfits with descriptive brand references. No official product assets, endorsement or purchases.
+
+106 — Supplied male_head.glb with fitted eyes and custom shading. Eight cuts adapted from both supplied hair collections.
+
+107 — Male body by Chin Eeyang, CC BY 4.0
+https://sketchfab.com/3d-models/male-body-5c818a5be6c84f898826d989f02932b0
+Male Head Sculpt by lKutts, CC BY 4.0
+https://sketchfab.com/3d-models/male-head-sculpt-deb721f8d38e4b00b17abadd5ace9cc1
+https://creativecommons.org/licenses/by/4.0/
+Meshes reduced, fitted and rigged for play with custom shading. Clothing and shoes adapted from Mint A-Pose Male Character with new sleeve geometry. Black Baseball Cap by Mint, CC0, recolored with custom brand-inspired marks.
+https://mint.gg/free-3d-models/black-baseball-cap
+
+108 — T-shirt Polo Lengan Pendek by Ikal.Ichwan
+https://sketchfab.com/3d-models/t-shirt-polo-lengan-pendek-74c33d16b31346f1a46a55c3ec8e8a78
+Nike Air Max 90 Essentials Olive Green by Andre Bond Sr.
+https://sketchfab.com/3d-models/nike-air-max-90-essentials-olive-green-feaf82967c5f44bd94aa774228d76d21
+Both CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adaptations include mesh reduction, fit, rigging, texture mapping, and shader changes.
+Additional Nike Shoe.glb supplied by player in nike-shoe.zip, no author or license in GLB metadata.
+
+
+LINKS GOLF 109   /   FIVE NEW COURSES
+
+Course mapping © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+The adapted map databases in links/riv, links/ht, links/qh, links/mv and links/rh are available under ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).
+Terrain elevations derived from Mapzen Terrain Tiles on AWS, https://registry.opendata.aws/terrain-tiles/
+Terrain sources and attribution https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+Tournament logos and 2026 scorecard references from PGA TOUR. All marks remain the property of their respective owners. Unofficial game.
+https://www.pgatour.com/tournaments/2026/the-genesis-invitational/R2026007/course-stats
+https://www.pgatour.com/tournaments/2026/rbc-heritage/R2026012/course-stats
+https://www.pgatour.com/tournaments/2026/truist-championship/R2026480/course-stats
+https://www.pgatour.com/tournaments/2026/the-memorial-tournament-presented-by-workday/R2026023/course-stats
+https://www.pgatour.com/tournaments/2026/travelers-championship/R2026034/course-stats
+https://www.pgatour.com/signature-events
+
+Routes are calibrated to published yardages. Tournament tees, pin positions, green breaks, landscaping, buildings, flag artwork and commemorative trophies are game interpretations. Fields, dates and scoring are simulated.
+
+Links Golf 111
+Course photos are rendered in the game. Water and approach margins, planting and shore grading on the five new courses are modeled for gameplay.
+
+Links Golf 112
+Scenery and bunker studies for the five new venues use the supplied reference photographs and the following course descriptions. Landmark models and terrain treatments are artistic approximations.
+https://www.seapines.com/golf/courses/harbour-town-golf-links
+https://www.golfcoursearchitecture.net/content/tom-marzolf-discusses-quail-hollow-ahead-of-2017-pga-championship
+https://www.golfdigest.com/story/riviera-sixth-green-bunker-george-thomas
+https://www.pgatour.com/article/news/needtoknow/2022/05/29/five-things-to-know-muirfield-village-the-memorial-tournament
+https://tpc.com/press-releases/tpc-river-highlands-unveils-multi-million-dollar-course-enhancements/
+
+Links Golf 113
+Course-specific planting, shoreline, architectural and surface treatments use the included scenery materials. The additional trees, gardens and building details are artistic placements. Hole routing and ground elevation data are retained from 112.

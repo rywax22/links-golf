@@ -1,0 +1,224 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Links · Customize</title>
+<script src="defaults.js"></script><script src="lineup.js"></script><script src="crests.js"></script><script src="identity.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#123e34;font:15px/1.5 system-ui}header{background:#0c352f;color:white;padding:28px 0}main,section{width:min(1060px,92%);margin:auto}a{color:#f1d59d;text-decoration:none}small,label{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.5px}small{color:#f1d59d}h1{font:44px Georgia;margin:14px 0}button,input{font:inherit;border-radius:6px;border:1px solid #ccd3ce;background:white;color:#123e34;padding:9px 14px;min-width:0}button{cursor:pointer;font-weight:600}button:hover,button.on{background:#1e604e;color:white}#save{background:#edce8c;color:#123e34;border-color:#edce8c}nav,article,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{position:sticky;top:0;background:#f5f4ed;padding:18px 0}article{background:white;border-bottom:1px solid #e6e7de;padding:15px}label{flex:1 1 200px;color:#567268}label input{display:block;width:100%;margin-top:5px;text-transform:none;font:16px system-ui;letter-spacing:normal}img{object-fit:contain}#msg{color:#ffe4ac;margin-top:12px}#search{margin-left:auto}main{padding-bottom:70px}
+</style>
+<style>
+header{padding:19px 0}h1{margin:0;font-size:34px}section{display:flex;align-items:center;gap:16px;flex-wrap:wrap}aside{margin-left:auto}#msg{width:100%;margin:0;font-size:14px}#save{font-weight:750}article{padding:10px 15px}article button{font-size:14px}#rows{border-radius:12px;overflow:hidden}dialog{border:none;border-radius:16px;padding:24px;color:#143b31;width:min(520px,94%)}dialog::backdrop{background:#051b19aa}dialog div{display:flex;align-items:center;gap:10px;border-top:1px solid #ddd;padding:12px 0;flex-wrap:wrap}dialog b{flex:1}h2{font:28px Georgia;margin:8px 0}dialog p{font-size:14px}#msg{position:relative}nav{z-index:2}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#123d34;color:white;border-radius:12px;padding:14px 22px;z-index:4}#notice:empty{display:none}
+</style>
+<style>
+#art{width:min(680px,96vw);max-height:88vh}
+#art h2{margin:0 0 8px}#art p,#art small{color:#536963}
+#art small{display:block;font-size:12px;font-weight:400;margin-top:3px}
+#art [data-slot] button:disabled{opacity:.4}
+#art [data-slot] button{padding:9px 12px}
+#art>button{position:sticky;top:0;z-index:2}
+@media(max-width:550px){#art [data-slot] b{min-width:50%}}
+</style><header><section><a href="Clubhouse.html#settings">‹ Settings</a><h1>Tour branding</h1>
+<aside><button id=upload>Import</button><button id=download>Export</button><button id=reset>Reset</button><button id=save>Apply changes</button></aside>
+<div id=msg>Edit branding for each event or import a pack. Apply changes, then refresh any open rounds.</div></section></header>
+<dialog id=art><button style="float:right" onclick="this.parentNode.close()">Done</button><h2 id=title></h2><p>Upload PNG, JPEG or WebP files up to 8 MB. Transparent PNGs work best for broadcast graphics. Reset restores the default for that slot.</p><section id=images style="display:block;width:100%"></section></dialog><output id=notice></output>
+<main><nav><button data-tab=events>Events & courses</button><button data-tab=players>Golfers</button><button data-tab=brands>Apparel</button><button id=global126>Tour logo</button><input id=search type=search placeholder="Search names" aria-label="Search names"></nav><div id=rows></div></main>
+<input hidden id=file type=file accept=".json">
+<script>
+const el=id=>document.getElementById(id),local=location.protocol==='file:',say=s=>{el('msg').textContent=el('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>el('notice').textContent='',4200)}
+let draft=structuredClone(pack115),tab='events'
+let timer
+function obj122(text){
+ const vertices=[],faces=[],colors=[]
+ for(const line of text.split(/\r?\n/)){
+  const [tag,...a]=line.split('#')[0].trim().split(/\s+/)
+  if(tag==='v'){
+   vertices.push(...a.slice(0,3).map(Number))
+   colors.push(a.length===6?a.slice(3).reduce((c,x)=>c*256+Math.round(255*Math.max(0,Math.min(1,+x))),0):0xbda268)
+  }
+  if(tag==='f'){
+   const ids=a.map(t=>{let x=Number(t.split('/')[0]);return x<0?vertices.length/3+x:x-1})
+   for(let j=1;j<ids.length-1;j++)faces.push(ids[0],ids[j],ids[j+1],colors[ids[0]])
+  }
+  if(vertices.length>36000||faces.length>48000)throw Error('Limit of 12000 vertices and triangles')
+ }
+ const min=[],max=[]
+ for(let j=0;j<3;j++){const q=vertices.filter((_,i)=>i%3===j);min.push(Math.min(...q));max.push(Math.max(...q))}
+ const scale=420/Math.max(...max.map((x,j)=>x-min[j]))
+ return {name:'Custom mesh',vertices:vertices.map((v,i)=>Math.round((v-(i%3===1?min[1]:(min[i%3]+max[i%3])/2))*scale)),faces}
+}
+function teeEditor122(i,refresh){
+ const row=document.createElement('div'),m=draft.teeModels[i],label=document.createElement('b'),canvas=document.createElement('canvas')
+ canvas.width=260;canvas.height=208;canvas.style.cssText='width:112px;height:90px;background:#e0ebe4;border-radius:8px;cursor:grab;touch-action:none'
+ label.textContent=i===5?'Wooden logs · locked':m?'3D · '+m.name:'3D tee marker · basic'
+ row.append(canvas,label);el('images').append(row)
+ let angle=-.56
+ function paint(){
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,260,208)
+  if(!m){ctx.fillStyle='#184237';ctx.fillRect(40,165,180,18);ctx.beginPath();ctx.arc(130,103,65,0,Math.PI*2);ctx.fill();return}
+  const pts=[],tri=[],v=m.vertices,f=m.faces
+  let h=1
+  for(let k=0;k<v.length;k+=3)h=Math.max(h,v[k+1],Math.hypot(v[k],v[k+2])*1.7)
+  for(let k=0;k<v.length;k+=3){
+   const x=v[k]*Math.cos(angle)+v[k+2]*Math.sin(angle),z=v[k+2]*Math.cos(angle)-v[k]*Math.sin(angle)
+   pts.push([130+164*x/h,176-157*v[k+1]/h+47*z/h,(z+.30*v[k+1])*164/h])
+  }
+  for(let k=0;k<f.length;k+=4){
+   const a=pts[f[k]],b=pts[f[k+1]],c=pts[f[k+2]]
+   tri.push([a[2]+b[2]+c[2],a,b,c,f[k+3]])
+  }
+  for(const [,a,b,c,color] of tri.sort((a,b)=>a[0]-b[0])){
+   ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath()
+   const u=b.map((x,i)=>x-a[i]),w=c.map((x,i)=>x-a[i])
+   let nx=u[1]*w[2]-u[2]*w[1],ny=u[2]*w[0]-u[0]*w[2],nz=u[0]*w[1]-u[1]*w[0]
+   const light=.64+.46*Math.max(0,Math.sign(nz)*(-.54*nx-.63*ny+.56*nz)/(Math.hypot(nx,ny,nz)||1))
+   ctx.strokeStyle=ctx.fillStyle='rgb('+[16,8,0].map(j=>Math.round(((color>>j)&255)*light)).join(',')+')';ctx.lineWidth=.7;ctx.fill();ctx.stroke()
+  }
+ }
+ paint()
+ canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+ canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){angle+=e.movementX*.024;paint()}}
+ if(i===5)return
+ const pick=document.createElement('input');pick.type='file';pick.accept='.json,.obj'
+ const set=m=>{draft.teeModels[i]=m;artwork(i,refresh)}
+ pick.onchange=async()=>{try{
+  const file=pick.files[0];if(!file)return
+  if(file.size>2000000)throw Error('Choose a file under 2 MB')
+  const text=await file.text();set(validateTee122(/\.obj$/i.test(file.name)?obj122(text):JSON.parse(text)))
+ }catch(e){alert('Model rejected. '+e.message)}}
+ const buttons=document.createElement('span');buttons.style.cssText='display:flex;gap:4px;flex-wrap:wrap;grid-column:3/-1'
+ for(const [title,fn] of [['Upload 3D',()=>pick.click()],['Export',()=>take('tee-'+(i+1)+'.json',JSON.stringify(m))],['Reset',()=>set(null)]]){
+  const b=document.createElement('button');b.textContent=title;b.onclick=fn;b.disabled=!m&&title!=='Upload 3D';buttons.append(b)
+ }
+ row.append(buttons)
+}
+
+function artwork(i,refresh){
+ el('art').querySelector('p').hidden=false
+ el('title').textContent=draft.events[i];el('images').replaceChildren()
+ el('art').scrollTop=0
+ for(const [k,name] of [['logos','Event logo'],['headers','Leaderboard header'],['broadcast',[13,5,14,15].includes(i)?'Broadcast graphic':'Scorebug icon'],['simLogos','Sim scorecard logo'],['cardLogos','Full scorecard logo'],['flags','Flag'],['markers','Basic marker art']]){
+ const row=document.createElement('div'),label=document.createElement('b'),preview=new Image(100,72),pick=document.createElement('input')
+ if(k==='markers'&&(draft.teeModels[i]||i===5))continue
+ row.dataset.slot=k
+ const standard=[0,1,2,3,6,7,8,10,12].includes(i)
+ const hint=document.createElement('small')
+ hint.textContent=({
+ logos:'Menus and default event artwork',
+ headers:'Top of the live leaderboard · wide or square',
+ broadcast:standard?'Overrides the tour logo for this event':i===13?'Claret Jug or event icon · also used when the header is empty':i===4?'Golfer icon next to the name':i===11?'Trophy beside the name':'Event overlays and round graphics',
+ cardLogos:'Printed scorecard beside the course name',simLogos:'Left side of the simulation card',
+ flags:'Full flag design',
+ markers:'Used without a 3D model'
+ })[k]
+ preview.style.cssText='object-fit:contain;padding:6px;border-radius:7px;background:' + (['headers','broadcast','simLogos'].includes(k)?'#183a51':'#e6eee9')
+ label.textContent=name;label.append(hint);pick.type='file';pick.accept='image/png,image/jpeg,image/webp'
+ const index121=k==="tour"?0:i
+ const auto=standard?(draft.tour[0]||'tour.svg'):draft.logos[i]||mark115(i,draft.events[i])
+ const fallback=k==='headers'?(i===13?draft.broadcast[i]:null):k==='simLogos'?draft.broadcast[i]||auto:k==='broadcast'?auto:draft.logos[i]||mark115(i,draft.events[i])
+ const image=draft[k][i]||fallback
+ if(image)preview.src=image
+ else preview.style.visibility='hidden'
+ if(!draft[k][i])hint.textContent+=' · Auto'
+ row.append(preview,label)
+ const set=value=>{draft[k][index121]=value;if(k==="flags")draft.numbered[i]=false;refresh();artwork(i,refresh)}
+ pick.onchange=async()=>{const f=pick.files[0];if(!f)return
+ const url=URL.createObjectURL(f)
+ try{if(f.size>8000000||!/^image\/(jpeg|png|webp)$/.test(f.type))throw Error('Choose PNG, JPEG or WebP under 8 MB.')
+ set(await picture(url,false,k!=='flags'))}catch(e){alert(e.message)}finally{URL.revokeObjectURL(url)}}
+ for(const [text,fn] of [['Upload',()=>pick.click()],['Reset',()=>set(null)]]){
+ const btn=document.createElement('button');btn.textContent=text;btn.onclick=fn;btn.disabled=text==="Reset"&&!draft[k][i];row.append(btn)}
+ el('images').append(row)
+ }
+ const caption=document.createElement('h3')
+ caption.textContent=i===5?'Tee marker · locked logs':'3D tee marker'
+ el('images').append(caption)
+ teeEditor122(i,refresh)
+ if(!el('art').open)el('art').showModal()
+}
+function action(id,f){el(id).onclick=async()=>{try{await f()}catch(e){say(e.message+' Changes were not applied.')}}}
+async function picture(src,apparel=false,png=false){
+ const im=new Image();im.src=src;await im.decode()
+ if(im.width*im.height>20000000)throw Error('Image too large.')
+ const c=document.createElement('canvas'),s=Math.min(1,(apparel?164:512)/Math.max(im.width,im.height))
+ c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s))
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height)
+ return apparel||png?c.toDataURL('image/png'):c.toDataURL('image/webp',.94)
+}
+function logoEditor126(parent,key,i){
+ const img=new Image(68,56),file=document.createElement('input'),pick=document.createElement('button'),clear=document.createElement('button')
+ file.type='file';file.accept='image/png,image/jpeg,image/webp'
+ img.style.cssText='object-fit:contain;background:#45535b;border-radius:6px;padding:5px'
+ pick.textContent='Upload logo';clear.textContent='Reset'
+ const refresh=()=>{const src=draft[key]?.[i];img.hidden=!src;if(src)img.src=src;clear.disabled=!src}
+ pick.onclick=()=>file.click()
+ clear.onclick=()=>{draft[key][i]=null;refresh()}
+ file.onchange=async()=>{
+ const f=file.files[0];if(!f)return
+ file.value=''
+ const url=URL.createObjectURL(f)
+ try{
+ if(f.size>8000000||!/^image\/(jpeg|png|webp)$/.test(f.type))throw Error('Use PNG, JPEG or WebP under 8 MB.')
+ const src=await picture(url,key==='apparel',true)
+ draft[key]??=Array(draft.brands.length).fill(null)
+ draft[key][i]=src;refresh()
+ }catch(e){alert(e.message)}finally{URL.revokeObjectURL(url)}
+ }
+ refresh();parent.append(img,pick,clear)
+}
+el('global126').onclick=()=>{
+ el('images').replaceChildren();el('title').textContent='Tour logo'
+ el('art').querySelector('p').hidden=true
+ const row=document.createElement('div');el('images').append(row);logoEditor126(row,'tour',0);el('art').showModal()
+}
+function render(){
+ document.querySelectorAll('[data-tab]').forEach(btn=>btn.classList.toggle('on',btn.dataset.tab===tab))
+ const root=el('rows');root.replaceChildren()
+ draft[tab].forEach((name,i)=>{
+ if(!(name+' '+(tab==='events'?draft.courses[i]:'')).toLowerCase().includes(el('search').value.toLowerCase().trim()))return
+ const row=document.createElement('article');root.append(row)
+ const img=new Image(58,58),refresh=()=>img.src=draft.logos[i]||mark115(i,draft.events[i])
+ if(tab==='events'){refresh();row.append(img)}
+ function field(k,title){
+ const l=document.createElement('label'),input=document.createElement('input')
+ l.textContent=title;input.value=draft[k][i];input.maxLength=54
+ input.oninput=()=>{draft[k][i]=input.value;input.setCustomValidity(clean115(input.value)?'':'Choose an appropriate name');if(k==='events')refresh()}
+ input.onchange=()=>{if(!input.checkValidity())input.reportValidity()}
+ l.append(input);row.append(l)}
+ field(tab,({events:'Event',players:'Golfer',brands:'Label'})[tab]+' '+(i+1))
+ if(tab==='players'){
+ const l=document.createElement('label'),r=document.createElement('input')
+ l.textContent='Opponent OVR (1–99)';r.type='number';r.min=1;r.max=99;r.required=true;r.value=draft.ratings[i]
+ r.oninput=()=>draft.ratings[i]=r.valueAsNumber
+ r.onchange=()=>r.reportValidity()
+ l.append(r);row.append(l)
+ }
+ if(tab==='brands')logoEditor126(row,'apparel',i)
+ if(tab!=='events')return
+ field('courses','Course')
+ const btn=document.createElement('button');btn.textContent='Edit branding';btn.onclick=()=>artwork(i,refresh);row.append(btn)
+ })
+ if(!root.children.length)root.textContent='No matches.'
+}
+function view(k){tab=k;el('search').value='';render()}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>view(btn.dataset.tab))
+el('search').oninput=render
+action('upload',()=>el('file').click())
+el('file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return
+ try{if(f.size>12000000)throw Error('Pack exceeds 12 MB.')
+ const p=check115(JSON.parse(await f.text()))
+ for(const k of ['logos','flags','markers','broadcast','headers','simLogos','cardLogos','tour'])for(let i=0;i<p[k].length;i++)if(p[k][i])p[k][i]=await picture(p[k][i],false,k!=='flags')
+ draft=p;view('events');say('Pack ready for review. Apply changes to use it.')}
+ catch(e){say('Import rejected. '+(e instanceof SyntaxError?'Choose a JSON pack.':e.message))}
+}
+action('reset',()=>{draft=check115(base115);view('events');say('Defaults ready. Apply changes to restore them.')})
+function data(){return JSON.stringify(check115(draft))}
+function script(){return 'window.choice115='+data()+';'}
+function take(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)}
+action('download',()=>take('Links-lineup.json',data()))
+action('save',()=>{
+ const text=data()
+ try{localStorage.setItem('lineup115',text)}catch(e){throw Error('Browser storage unavailable or full. Try smaller images or enable site storage.')}
+ if(localStorage.getItem('lineup115')!==text)throw Error('Could not verify save.')
+ say('Saved. New rounds will use your lineup.')
+})
+render()
+</script>

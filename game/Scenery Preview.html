@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><script src="defaults.js"></script><script src="lineup.js"></script><script src="crests.js"></script><script src="identity.js"></script><title>Links · Course preview</title>
+<style>
+@font-face{font-family:Benton;src:url("BentonSans-Bold.otf")}
+*{box-sizing:border-box}body{margin:0;background:#09251e center/cover fixed;color:#f7f4ec;font:16px system-ui}main{min-height:100svh;display:grid;align-items:center;background:linear-gradient(95deg,#071a1aef 10%,#061b1cc9 38%,transparent 95%);padding:5vh 6vw}
+form{width:min(440px,88vw);background:#061d1cd6;padding:clamp(18px,3vw,38px);border-top:3px solid #e8c893;box-shadow:0 10px 50px #0003}h1{font:38px Georgia;margin:.35em 0 .6em}small{color:#e9cd98;font:12px Benton;letter-spacing:.17em}label{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #ffffff26;cursor:pointer}input{width:18px;height:18px;accent-color:#e3c382}select,button{background:#faf9f0;color:#102e25;border:none;font:16px Benton;padding:14px;width:100%;cursor:pointer}button{background:#edd298;margin-top:12px}button[type=reset]{background:transparent;color:white;border:1px solid #ffffff40}p{color:#c9d6d4;font-size:14px;line-height:1.5}
+</style>
+<main><form><small>LINKS　 /　 QUICK PLAY</small><h1>Scenery preview</h1>
+<select aria-label="Course"><option value="bayhill">Citrus Bay</option><option value="ar">Aron Valley Club</option><option value="cv">Cavern Valley</option><option value="sh">Dune Hills</option><option value="sa">Old Harbour Links</option></select>
+<label><input type=checkbox name=useEnhancedRough>Windswept rough</label>
+<label><input type=checkbox name=useLayeredBunkerLips>Raised bunker lips</label>
+<label><input type=checkbox name=useCartPathSpline>Curved cart paths</label>
+<label><input type=checkbox name=useOuterNatureFill>Ground cover and trees</label>
+<label><input type=checkbox name=useStraightCorridor>Straight fairways</label>
+<p>Straight fairways change the course layout. Leave all options off for the original scenery. Open a fresh round to preview changes.</p>
+<button>Open course　→</button><button type=reset>Reset options</button></form></main>
+<script>
+const form=document.querySelector('form'),course=form.querySelector('select')
+function cover(){document.body.style.backgroundImage='url("covers/'+course.value+'.jpg")'}
+course.onchange=cover;cover()
+form.onreset=()=>requestAnimationFrame(cover)
+form.onsubmit=e=>{e.preventDefault();const url=new URL(course.selectedOptions[0].text+'.html',location.href)
+for(const key of new FormData(form).keys())url.searchParams.set(key,'1')
+location.href=url.href}
+</script></html>

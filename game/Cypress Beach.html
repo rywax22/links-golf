@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><script src="defaults.js"></script><script src="lineup.js"></script><script src="crests.js"></script><script src="identity.js"></script><title>Links · Cypress Beach</title>
+<style>body{margin:0;background:#092720;color:#f7f2de;font:16px system-ui;display:grid;place-items:center;height:100vh}main{width:min(80%,420px)}h1{font:44px Georgia}progress{width:100%;accent-color:#dfc28f}a{color:inherit}</style><main><small>LINKS　 /　 TOURNAMENT</small><h1>Cypress Beach</h1><progress value="0" max="21"></progress><p>Preparing course…</p><a href="Play.html">All courses</a></main>
+<script src="landscape113.js"></script><script src="player-source.js"></script><script src="lie35.js"></script><script src="broadcast.js"></script><script src="round28.js"></script><script src="engine24.js?v=28"></script><script>
+(async()=>{
+ const bar=document.querySelector('progress'),status=document.querySelector('p')
+ try{
+ const parts=[],count=21
+ let job=0
+ window.part40=(i,data)=>{
+  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):decodePart(data)
+  parts[i]=new Blob([bytes])
+ }
+ function decodePart(data){
+  const raw=atob(data),out=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i)
+  return out
+ }
+ async function worker(){
+  while(job<count){
+   const i=job++,url='assets/c1-'+i+'.js'
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src=url
+    script.onload=()=>{script.remove();parts[i]?resolve():reject(Error('Invalid '+url))}
+    script.onerror=()=>reject(Error('Missing '+url))
+    document.head.append(script)
+   })
+   bar.value++;status.textContent='Loading course · '+Math.floor(bar.value*100/count)+'%'
+  }
+ }
+ if(!window.playerSource40)throw Error('Missing player-source.js')
+ await Promise.all(Array.from({length:3},worker))
+ delete window.part40
+ status.textContent='Building the course…'
+ const raw=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))
+ // Keep binary assets out of the text substitutions in the game installer.
+ const packed=await new Response(raw).text(),blocks=[]
+ const source=packed.split('\n').map(line=>{
+  if(line.length<100000)return line
+  const n=blocks.push(line.slice(64))-1
+  return line.slice(0,64)+'__BINARY111_'+n+'__'
+ }).join('\n')
+ const page=install24(landscape113(source,1),window.playerSource40)
+ const split=page.indexOf('<script>'),end=page.lastIndexOf('<\/script>')
+ if(split<0||end<split)throw Error('Missing course code')
+ const segments=page.slice(split+8,end).split(/__BINARY111_(\d+)__/g).map((v,i)=>i%2?blocks[+v]:v)
+ const url=URL.createObjectURL(new Blob(segments,{type:'text/javascript'}))
+ const html=page.slice(0,split)+'<script src="model.js"><\/script><script src="'+url+'"><\/script>'+page.slice(end+9)
+ document.open();document.write(html);document.close()
+ }catch(e){status.textContent='Could not load course. Extract the whole ZIP and keep the assets folder beside the HTML files. '+e.message}
+})()
+</script>

@@ -1,0 +1,41 @@
+.standings{font:14px system-ui;color:#15332e;background:#faf9f4;border-radius:6px;overflow:hidden;text-align:left;letter-spacing:0}
+.standings .summary{display:flex;justify-content:space-between;padding:13px 16px;background:#eee6d3;font-size:13px;font-weight:650;gap:10px}
+.standings .scroll{max-height:46vh;overflow:auto}
+.standings table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:13px;margin:0;color:#13352d}
+.standings tr>*{text-align:center;background:transparent;padding:9px 8px;border:0;border-bottom:1px solid #12362e1c;white-space:nowrap;color:inherit}
+.standings tr>*:nth-child(2){text-align:left}
+.standings th{position:sticky;top:0;background:#1a433a;color:white;font-size:11px;text-transform:uppercase}
+.standings tr.mine{background:#ffe7a4;font-weight:700}
+.standings tr.cut{background:#d6dfd4;text-transform:uppercase;font-size:10px;letter-spacing:2px}
+.standings td small{letter-spacing:0;font-size:10px;color:#596761}
+.standings input{display:block;border:0;border-radius:0;background:white;color:#15332e;font:14px system-ui;width:100%;padding:11px 16px;margin:0}
+#dialog:has(.standings){width:min(760px,96vw);max-height:94vh;overflow:auto;padding:22px}
+#dialog .standings{margin:14px 0}
+#tourButton{display:flex;align-items:center;gap:8px;color:#fff;border:0;cursor:pointer;padding:4px 12px 4px 4px;background:#092720ec;border-radius:5px;font:600 12px system-ui;position:absolute;top:calc(4% + 68px);left:3%;pointer-events:auto}
+#tourButton img{height:32px;width:32px;background:white;border-radius:3px}
+#hud.reading #tourButton{display:none}
+@media(max-width:620px){.standings tr>*:nth-child(n+5){display:none}.standings tr>*{padding:8px 4px;font-size:12px}.standings td small{display:none}}
+@font-face{font-family:Tour33;src:url(Barlow.ttf);font-weight:600}
+.standings{border-radius:0;color:#171b27;background:white;font:600 16px Tour33,Arial,sans-serif;overflow:hidden;padding:0 20px}
+.standings nav{display:flex;position:static;transform:none;padding:0;gap:26px;justify-content:flex-start;border-bottom:4px solid #d9dadb;margin:0 -20px;padding-left:20px}
+.standings nav button,.standings nav button:hover{color:#838486;padding:14px 0 12px;background:transparent;font:600 19px Tour33,Arial;border:0;border-radius:0;border-bottom:4px solid transparent;margin-bottom:-4px}
+.standings nav button[aria-pressed=true]{color:black;border-color:black}
+.standings .find33{display:flex;align-items:center;justify-content:space-between;color:#61656c;font-size:13px;gap:10px;margin:12px 0 5px}
+.standings .find33 input{border-radius:5px;background:#f2f4f6;border:none;padding:8px 12px;width:44%;font:14px system-ui}
+.standings .scroll{max-height:min(51vh,550px);overflow:auto}
+.standings .scroll table{font:600 17px Tour33,Arial;color:#171b27;border-collapse:separate;border-spacing:0}
+.standings .scroll tr>*{display:table-cell;padding:12px 6px;background:white;color:inherit;border:0;border-bottom:1px solid #ccc;text-align:center;font-variant-numeric:tabular-nums}
+.standings .scroll tr>*:nth-child(-n+2){text-align:left}
+.standings .scroll tr>*:first-child{width:14%}
+.standings .scroll th:nth-child(2){width:47%}
+.standings .scroll thead th{background:white;position:sticky;top:0;color:#707175;font-size:13px;text-transform:uppercase;border-bottom:3px solid #090909;letter-spacing:.2px;padding:8px 6px}
+.standings .scroll tr.mine td{background:#ebf6f0}
+.standings .scroll td.red33{color:#e40000}
+.standings .scroll tr.cut td{background:#f3f4f5;text-align:center;font-size:11px;color:#51575a}
+.standings .scroll select{display:inline-block;width:auto;margin:0;border:0;border-radius:4px;padding:6px 8px;background:#248359;color:white;font:600 14px Tour33,Arial;appearance:auto}
+.standings button.jump33{display:flex;align-items:center;width:100%;justify-content:space-between;padding:13px 10px;border:0;border-radius:0;background:#fff;color:#176747;border-top:2px solid #228360;font:600 15px Tour33,Arial}
+#dialog:has(#dismiss28){color:#171b27;background:white;border-radius:10px;padding:16px 0 0}
+#dialog:has(#dismiss28)>small{display:block;color:#535662;text-align:center}
+#dialog:has(#dismiss28) .standings{margin:4px 0 0}
+#dialog #dismiss28{background:#161e29;color:white;justify-content:center;border-radius:0;width:100%}
+@media(max-width:620px){.standings{padding:0 9px}.standings nav{gap:14px}.standings nav button{font-size:16px}.standings .scroll tr>*,.standings .scroll thead th{padding:9px 3px;font-size:13px}.standings .scroll tr>td:nth-child(2){white-space:normal}.standings .scroll select{font-size:12px;padding:4px}}

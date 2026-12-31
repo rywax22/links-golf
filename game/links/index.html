@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Links · Championship course previews</title>
+<style>
+@font-face{font-family:Barlow;src:url(Barlow.ttf)}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#fffaf0;background:#122721;font:500 15px Barlow,Arial,sans-serif}canvas#view{position:fixed;inset:0;outline:0}
+button,select,a{background:none;color:inherit;border:0;font:inherit;cursor:pointer;text-decoration:none;white-space:nowrap}button{padding:9px 13px;border-radius:5px}button:hover,a:hover{background:#ffffff1a}button.active{background:#f3db9f;color:#182b26}button:focus-visible,select:focus-visible{outline:2px solid #ffe193}
+nav,aside,footer,#info,#load,.label,#restore{position:fixed}nav,aside,footer,#info,#restore{background:#0b201ee8;box-shadow:0 4px 16px #0a180f25;border:1px solid #ffffff36;border-radius:9px}
+nav,footer{display:flex;gap:3px;align-items:center;padding:5px}nav{left:2vw;top:3vh}strong{font:italic bold 24px Georgia;padding:0 15px 0 10px;border-right:1px solid #ffffff36}select{padding:6px 9px;max-width:33vw}option{color:#152e25;background:#fff}#info{top:calc(3vh + 56px);left:2vw;padding:13px 18px;width:260px}#info div{display:flex;align-items:center;justify-content:space-between}
+#info h1{font:25px/1.1 Georgia;margin:5px 0 8px}small,#event{font-size:11px;color:#f4d791;text-transform:uppercase;letter-spacing:1.45px;font-weight:650}#info p{margin:8px 0 0;padding-top:8px;border-top:1px solid #ffffff2b;color:#c9d7d1;font-size:13px}
+aside{top:3vh;right:2vw;padding:8px;width:174px;text-align:center}#map{width:100%;cursor:crosshair;border-radius:4px;display:block;margin-top:5px}#chart,#info button{padding:1px 5px}aside div{display:flex;justify-content:space-between;align-items:center}aside.fold #map{display:none}aside.fold{width:auto}
+footer{bottom:4vh;left:50%;transform:translateX(-50%);max-width:98vw}i{width:1px;height:22px;background:#ffffff36;margin:0 4px}#help{position:fixed;bottom:4px;left:50%;transform:translateX(-50%);font-size:12px;text-shadow:0 1px 4px #000,0 1px 2px #000;pointer-events:none;white-space:nowrap}#load{inset:0;background:radial-gradient(ellipse at 50% 112%,#385b45,#0c201e 73%);display:grid;place-content:center;text-align:center;font:italic 45px Georgia;z-index:10}#load small{font:600 13px Barlow;display:block;margin-top:13px}#load:after{content:'';margin:22px auto;width:65px;height:2px;background:#f2d993;animation:pulse 1s alternate infinite}@keyframes pulse{to{transform:scaleX(.2);opacity:.35}}
+.label{pointer-events:none;transform:translate(-50%,-100%);background:#0b201ed9;border-radius:4px;padding:5px 9px;font-size:13px;color:#fff7da;box-shadow:0 1px 5px #0003;white-space:nowrap}.label:after{position:absolute;content:'';top:100%;height:var(--stem);left:50%;border-left:1px solid #fff9}
+[hidden],.clean .ui,.clean .label{display:none!important}#restore{right:10px;bottom:10px;opacity:0}#restore:hover,#restore:focus{opacity:1}dialog{background:#102a24;color:white;border:1px solid #ffffff38;border-radius:10px;width:min(490px,90vw);padding:25px;line-height:1.5}dialog::backdrop{background:#061613a6}dialog a{color:#edd499;text-decoration:underline}dialog button{float:right}
+@media(max-width:860px),(max-height:640px){body{font-size:13px}button{padding:8px}aside{width:123px}#info{top:calc(3vh + 47px);padding:9px 12px;width:215px}#info h1{font-size:20px}#help{display:none}strong{font-size:18px}footer{bottom:2vh}}
+@media(max-width:650px){nav{right:2vw;justify-content:space-between}strong{display:none}aside{top:72px;width:104px}footer{width:max-content;flex-wrap:wrap;justify-content:center}footer i{display:none}#info{width:180px;top:72px}#event{font-size:9px}#info h1{font-size:18px}#info p{display:none}#hole{width:83px}#site{max-width:34vw}}
+@media(max-width:1040px){footer button{padding:8px 7px}footer{font-size:13px;gap:1px}footer i{margin:0 2px}}
+@media(max-width:750px){footer{width:max-content;flex-wrap:wrap;justify-content:center}footer i{display:none}#help{display:none}}
+@media(max-height:500px){aside{width:105px}#info p{display:none}nav{top:8px}#info{top:58px;width:181px}}
+#credit{position:fixed;right:8px;bottom:3px;font-size:10px;color:white;text-shadow:0 1px 3px #000}
+@media(max-width:1150px){#credit{font-size:9px}#help{display:none}}
+</style>
+<canvas id=view></canvas><section id=labels></section>
+<nav class=ui><strong>Links</strong><select id=site aria-label=Course><option value=ar>Aronimink Golf Club</option><option value=cv>Caves Valley Golf Club</option><option value=sh>Shinnecock Hills</option><option value=sa>St Andrews · Old Course</option></select><i></i><button id=prev aria-label="Previous hole">‹</button><select id=hole aria-label=Hole></select><button id=next aria-label="Next hole">›</button></nav>
+<section class=ui id=info><small id=event></small><h1></h1><div><span id=details></span><small id=yard></small></div><p id=measure></p></section>
+<aside class=ui><div><small>Routing</small><button id=chart aria-label="Toggle map">−</button></div><canvas id=map></canvas></aside>
+<footer class=ui><button data-v=tee>Tee</button><button data-v=air>Aerial</button><button data-v=land>Landing</button><button data-v=approach>Approach</button><button data-v=green>Green</button><i></i><button data-v=club>Clubhouse</button><button data-v=all>Course</button><i></i><button id=aids>Guides</button><button id=light>Sunset</button><button id=clear title="Clean view (H)">Hide UI</button><button id=about aria-label="Review notes">?</button></footer>
+<a class=ui id=credit href="sources.html" target="_blank">© OpenStreetMap contributors · Sources</a><div id=help class=ui>Drag to orbit　·　Right-drag to pan　·　Scroll to zoom　·　Click map to move　·　H hides controls　·　F fullscreen</div>
+<button id=restore hidden>Show controls</button>
+<dialog><button onclick="this.parentNode.close()">Close</button><h2>Course review</h2><div id=notes></div><p>Click a hole number on the map to change holes. Click anywhere else to move the camera. Use the arrow keys to switch holes. Press H or double-click to restore the controls.</p><a href="sources.html" target="_blank">Sources and accuracy notes ↗</a></dialog>
+<div id=load>Links<small id=stage>Preparing the course</small></div>
+<script src="local70.js"></script><script>
+(window.course70?course70('preview.js'):import('./preview.js?v=77')).catch(e=>{document.querySelector('#stage').textContent=e.message})
+</script></html>
