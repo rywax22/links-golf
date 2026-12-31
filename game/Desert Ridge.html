@@ -6,31 +6,18 @@
  try{
  const parts=[],count=16
  let job=0
- window.part40=(i,data)=>{
-  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):decodePart(data)
-  parts[i]=new Blob([bytes])
- }
- function decodePart(data){
-  const raw=atob(data),out=new Uint8Array(raw.length)
-  for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i)
-  return out
- }
  async function worker(){
   while(job<count){
-   const i=job++,url='assets/c5-'+i+'.js'
-   await new Promise((resolve,reject)=>{
-    const script=document.createElement('script')
-    script.src=url
-    script.onload=()=>{script.remove();parts[i]?resolve():reject(Error('Invalid '+url))}
-    script.onerror=()=>reject(Error('Missing '+url))
-    document.head.append(script)
-   })
+   const i=job++,url='assets/c5-'+i+'.bin'
+   const res=await fetch(url)
+   if(!res.ok)throw Error('Missing '+url)
+   parts[i]=await res.blob()
    bar.value++;status.textContent='Loading course · '+Math.floor(bar.value*100/count)+'%'
   }
  }
  if(!window.playerSource40)throw Error('Missing player-source.js')
  await Promise.all(Array.from({length:3},worker))
- delete window.part40
+ 
  status.textContent='Building the course…'
  const raw=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))
  // Keep binary assets out of the text substitutions in the game installer.
@@ -47,6 +34,6 @@
  const url=URL.createObjectURL(new Blob(segments,{type:'text/javascript'}))
  const html=page.slice(0,split)+'<script src="model.js"><\/script><script src="'+url+'"><\/script>'+page.slice(end+9)
  document.open();document.write(html);document.close()
- }catch(e){status.textContent='Could not load course. Extract the whole ZIP and keep the assets folder beside the HTML files. '+e.message}
+ }catch(e){status.textContent='Could not load course. Refresh to retry. '+e.message}
 })()
 </script>

@@ -806,7 +806,7 @@ const region69='el'
 const pool69={el:[4,5,8,9],ar:[0,1,2,3,8,9],cv:[0,1,2,3,8,9],sa:[7],sh:[6]}[region69]
 const [meadow65,...atlases66]=await Promise.all(['maryGrass.png',...[0,1,2,3,4].map(i=>i===(park?3:4)?'grove66'+i+'.png':null),...Array.from({length:10},(_,i)=>pool69.includes(i)?'wood69-'+i+'.png':null)].map(async file=>{
  if(!file)return null
- const image=await localImage70('links/'+file)
+ const image=await localImage70('links/'+file.replace('.png','.webp'))
  if(file.startsWith('wood69-')){
   const src=image.image,canvas=document.createElement('canvas')
   canvas.width=src.width;canvas.height=src.height
