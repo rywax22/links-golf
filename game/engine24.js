@@ -697,9 +697,12 @@ install24=function(html,player){
  if(location.pathname.includes('Old%20Harbour'))game=game.replace('step=max(.75,radius/17)','step=.75')
  if(location.pathname.includes('Cavern'))game=game.replace('const boundary=course.boundaryXZ','const boundary=course.boundaryXZ.map((p,i)=>i===3?[p[0]-80,p[1]+42]:i===4?[p[0]-85,p[1]]:i===5?[p[0]-68,p[1]-37]:p)')
  return game.replace(/async function createCourseView\(canvas,\{[^\n]+\)\{/,m=>m+'\n await window.flagReady100;')
+ .replace('const pole=dynamic(0)', 'const yardage138=dynamic(0);let signedHole138=null;const pole=dynamic(0)')
  .replace('pole(p,c);p=[];c=[]',`
   const tee116=current.tees[0].xyz,route116=current.routingXZ[1]
   const dir116=atan2(route116[0]-tee116[0],tee116[2]-route116[1])
+  if(signedHole138!==current){
+  const oldP138=p,oldC138=c;p=[];c=[]
   // Run-length encode the sign face into the existing static marker buffer.
   const panel136=window.board136(game.holes.indexOf(current)+1,current.par,Math.round(current.tees[0].meters/.9144))
   const ctx136=document.createElement('canvas').getContext('2d')
@@ -713,22 +716,22 @@ install24=function(html,player){
    if(Number.isFinite(floor.h)&&Math.abs(floor.h-tee116[1])<.8&&!/Water|Pond|Lake|Sand/.test(floor.name)){offset136=offset;base136=floor.h;break}
   }
   const point136=(u,v,d=0)=>[tee116[0]+(offset136+u)*sx136-d*sz136,base136+v,tee116[2]+(offset136+u)*sz136+d*sx136]
-  const frame136=(u,v,w,h,color)=>{
-   const corners=[[u,v],[u+w,v],[u+w,v+h],[u,v+h]]
-   const layer=d=>corners.map(([x,y])=>point136(x,y,d))
-   const front=layer(-.005),rear=layer(-.105)
-   quad(...front,color);quad(...rear.reverse(),color);rear.reverse()
-   for(let k=0;k<4;k++){let j=(k+1)%4;quad(front[k],rear[k],rear[j],front[j],color)}
+  const {vertices:v138,faces:f138,panel:rect138}=window.signModel138,points138=[]
+  for(let k=0;k<v138.length;k+=3)points138.push(point136(v138[k]*.001,v138[k+1]*.001,v138[k+2]*.001))
+  for(let k=0;k<f138.length;k+=4){
+   const A=points138[f138[k]],B=points138[f138[k+1]],C=points138[f138[k+2]]
+   const color=[16,8,0].map(s=>(((f138[k+3]>>s)&255)/255)**2.2)
+   tri(A,B,C,color);tri(A,C,B,color)
   }
-  const trim136=[.014,.036,.065],coast136=window.style136==='coast'
-  if(coast136)frame136(-.57,-.24,1.14,.69,[.54,.39,.24])
-  else frame136(-.085,-.3,.17,.78,trim136)
-  frame136(-.555,.425,1.11,1.47,trim136)
+  const [mid138,low138,width138,height138,z138]=rect138.map(a=>a*.001)
+  const at=(u,v)=>point136(mid138+(u/108-.5)*width138,low138+(1-v/144)*height138,z138)
   for(let row=0;row<144;row++)for(let col=0;col<108;){
    const k=4*(108*row+col),start=col++
    while(col<108&&[0,1,2].every(j=>Math.abs(pixels136[k+j]-pixels136[4*(108*row+col)+j])<14))col++
-   const at=(u,v)=>point136(u*.01-.54,1.88-v*.01)
+
    quad(at(start,row),at(start,row+1),at(col,row+1),at(col,row),[0,1,2].map(j=>(pixels136[k+j]/255)**2.2))
+  }
+  yardage138(p,c);p=oldP138;c=oldC138;signedHole138=current;shadowKey=''
   }
   const canvas116=document.createElement('canvas');canvas116.width=canvas116.height=36
   const pen116=canvas116.getContext('2d');pen116.fillStyle='#fff';pen116.fillRect(0,0,36,36)
