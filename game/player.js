@@ -225,13 +225,26 @@ function model(t,power){
  const sw=t*(put?.016+.129*sqrt(power*min(1,puttRange/6)):chip?.088+.195*power:pitch?.25+.39*power:(.56+.44*power)*(style==='Stinger'?.73:style==='Knockdown'?.84:1))
  const load=max(0,-sw),finish=max(0,sw),transition=short?0:phase==='flight'?1:phase==='swing'?lim((time-swingTiming()[0]+.115)/(swingTiming()[1]+.115))**2*(3-2*lim((time-swingTiming()[0]+.115)/(swingTiming()[1]+.115))):0,
  recovery=finish*finish,turn=short?sw*(chip?.64:.46):sw*1.49+transition*.24*(1-abs(sw))+.13*finish+.245*recovery,
- shift=short?.01*sw:.097*finish-.033*load+.072*transition
+ shift=short?.01*sw:.097*finish-.023*load+.072*transition
  const horiz=k=>[cos(k),0,-sin(k)]
- const hips=horiz(short?turn*.28:turn*.435+transition*.66*(1-.23*finish)+.19*recovery),hip=[shift-(club<3?.115:put?.04:.021),.948-.018*load-.027*sin(PI*transition)+.041*finish,-L-(put?.056:.009)]
+ const hips=horiz(short?turn*.28:turn*(.435-.055*load)+transition*.70*(1-.23*finish)+.19*recovery),hip=[shift-(club<3?.115:put?.04:.021),.948-.018*load-.027*sin(PI*transition)+.041*finish,-L-(put?.056:.009)]
  const spine=unit([-.03+.08*finish-.084*transition*(1-recovery),1,(put?.68:.49)-.335*recovery]),shoulder=add(hip,spine,.537)
  const side=unit(add(horiz(turn),spine,-dot(horiz(turn),spine)+(short?.028:.085)*(1-lim(abs(sw)*2))))
- const face=unit(window.portrait20?[0,-.08,1]:[.06+1.17*recovery,-.85+.89*recovery,1-.98*recovery]),across=unit(cross(Y,face)),headUp=cross(face,across)
  const neck=add(shoulder,spine,.129),base=[-.024,.039,-.161],chest=[-.024,.546,-.17]
+ // Track the rendered ball in stance space. Hold address through contact,
+ // then ease into the flight line independently of the length of the swing.
+ let gaze=unit([.06,-.85,1])
+ if(phase==='flight' && shot?.track?.length && !window.portrait20){
+  const frame=lim(clockShot(),0,shot.track.length-1),i=Math.floor(frame)
+  const target=blend(shot.track[i],shot.track[min(i+1,shot.track.length-1)],frame-i)
+  const delta=sub(target,world(add(neck,Y,.13)))
+  const line=unit([dot(delta,F),delta[1],dot(delta,B)])
+  const yaw=lim(Math.atan2(line[0],line[2]),-.25,1.85)
+  const pitch=lim(Math.asin(lim(line[1],-1,1)),-.94,.46)
+  const q=lim((time-(put?.09:.035))/(put?.30:chip?.26:.35))
+  gaze=unit(blend(gaze,[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)],q*q*(3-2*q)))
+ }
+ const face=window.portrait20?unit([0,-.08,1]):gaze,across=unit(cross(Y,face)),headUp=cross(face,across)
  bone(0,base,add(base,Y,.25),hip,add(hip,unit(blend(Y,spine,.32)),.239),hips)
  bone(1,base,chest,hip,shoulder,side)
  bone(2,[-.024,.69,-.156],[-.024,.935,-.156],neck,add(neck,headUp,.25),across)
@@ -254,12 +267,12 @@ function model(t,power){
   let a=sw*(2.12+.25*recovery)
   let cock=lim((abs(sw)-.18)/.64);cock=cock*cock*(3-2*cock)
   let hinge=sw*(chip?.18:2.04)*cock*(2-cock)
-  if(!short&&phase==='swing'&&transition>0)hinge-=.55*sin(PI*load)*transition
+  if(!short&&phase==='swing'&&transition>0)hinge-=.66*sin(PI*load)*transition
   if(!short)hinge+=.61*recovery
-  grip=add(rest,[.624*sin(a)+shift-.059*transition*(1-recovery),(.53+.057*load+.033*finish)*(1-cos(a)),(.296-.093*load+.119*recovery)*(cos(a)-1)])
+  grip=add(rest,[.624*sin(a)+shift-.059*transition*(1-recovery),(.53+.057*load+.033*finish)*(1-cos(a)),(.296-.060*load+.119*recovery)*(cos(a)-1)])
   if(!short){
-   grip=add(grip,[-.125,.071,-.036],load*(1-.38*transition))
-   const f=lim((finish-.54)/.46),wrap=f*f*(3-2*f)
+   grip=add(grip,[-.139,.086,-.036],load*(1-.38*transition))
+   const f=lim((finish-.59)/.41),wrap=f*f*(3-2*f)
    grip=blend(grip,add(add(add(shoulder,side,.293),frontFinish(),.208),Y,.236),wrap)
    function frontFinish(){return unit(cross(side,spine))}
   }
