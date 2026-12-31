@@ -114,7 +114,7 @@ function bug29(){
  const separate=!list.includes(me);if(separate)list.push(me)
  let prev=''
  board.innerHTML='<span class="tvEvent">'+(venue29().header?'<img alt="" style="display:block;margin:auto;height:2.3em;width:92%;object-fit:contain" src="'+venue29().header+'">':esc(venue28.name))+'</span><span class="tvRound">'+(e.playoff?'Sudden Death':['First','Second','Third','Final'][e.r-1]+' Round')+'</span>'+list.map(a=>{
-  const pos=a.pos===prev&&a!==me?'':a.pos.replace('T','');prev=a.pos
+  const pos=a.pos===prev&&!(separate&&a===me)?'':a.pos.replace('T','');prev=a.pos
   const name=(rows.some(b=>b!==a&&last(b)===last(a))?a.p.name[0]+'. ':'')+last(a)
   const end=a.thru===18?course.holes.reduce((s,h)=>s+h.par,0)+a.today:a.thru||'–'
   return '<span class="tvRow'+(a===me?(separate?' extra32':' top81'):'')+(a.thru===18?' finished32':'')+'"><i>'+pos+'</i><span>'+esc(name)+'</span><b>'+signed(a.total)+'</b><em>'+end+'</em></span>'
