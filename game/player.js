@@ -234,14 +234,14 @@ function model(t,power){
  // Track the rendered ball in stance space. Hold address through contact,
  // then ease into the flight line independently of the length of the swing.
  let gaze=unit([.06,-.85,1])
- if(phase==='flight' && shot?.track?.length && !window.portrait20){
+ if(!put && phase==='flight' && shot?.track?.length && !window.portrait20){
   const frame=lim(clockShot(),0,shot.track.length-1),i=Math.floor(frame)
   const target=blend(shot.track[i],shot.track[min(i+1,shot.track.length-1)],frame-i)
   const delta=sub(target,world(add(neck,Y,.13)))
   const line=unit([dot(delta,F),delta[1],dot(delta,B)])
   const yaw=lim(Math.atan2(line[0],line[2]),-.25,1.85)
   const pitch=lim(Math.asin(lim(line[1],-1,1)),-.94,.46)
-  const q=lim((time-(put?.09:.035))/(put?.30:chip?.26:.35))
+  const q=lim((time-.035)/(chip?.26:.35))
   gaze=unit(blend(gaze,[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)],q*q*(3-2*q)))
  }
  const face=window.portrait20?unit([0,-.08,1]):gaze,across=unit(cross(Y,face)),headUp=cross(face,across)
