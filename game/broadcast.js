@@ -189,7 +189,7 @@ function leader82(me,rows){
 
 function dial89(){
  const active=phase==='contact',running=active||phase==='power'
- const windowSize=.55*(({Power:6,Flop:7,Knockdown:17,Chip:9,Pitch:10,Stinger:8,Bump:14})[style]|| (club===13?14:11))
+ const windowSize=.55*(club===13||!curveScale()?1:Math.max(.39,1-.32*Math.abs(trajectory137)-.28*Math.abs(shape-stock137())))*(({Power:6,Flop:7,Knockdown:17,Chip:9,Pitch:10,Stinger:8,Bump:14})[style]|| (club===13?14:11))
 
  const root=$('meter'),put=club===13
  if(!$('ring89'))root.insertAdjacentHTML('afterbegin','<div id="ring89"><div id="arm89"></div><div id="wave101"></div></div><div id="locks101"></div>')

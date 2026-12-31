@@ -1,4 +1,4 @@
-const proKey="links.career.v1",defaults20={model:"Pro",name:"",country:"",shirt:"#ffffff",pants:"#caba99",cap:"#f8f5ee",skin:"#d59c80",fit:1,pattern:"Plain",tempo:1}
+const proKey="links.career.v1",defaults20={model:"Pro",name:"",country:"",shirt:"#ffffff",pants:"#caba99",cap:"#f8f5ee",skin:"#d59c80",fit:1,pattern:"Plain",tempo:1,stock137:''}
 let pro={...defaults20}
 try{Object.assign(pro,JSON.parse(localStorage.getItem(proKey)))}catch{}
 pro={hair105:0,hairColor:'#382820',shoe105:'#f4f4ef',shorts105:false,...pro}
@@ -19,7 +19,7 @@ out vec3 bind118;uniform float sunset;uniform vec3 eye,f,r,u,groundOrigin;
 uniform bool shadowPass;
 uniform vec4 terrain26[157];
 float level26(int i){return terrain26[i/4][i%4];}
-out vec3 rgb;out vec3 mat;void main(){
+out vec3 world137;out vec3 rgb;out vec3 mat;void main(){
 vec3 pos=a,N=n,C=c;bind118=a;
 if(body119){
  int i=int(rest118.x)*3,j=int(rest118.y)*3;
@@ -39,11 +39,18 @@ if(shadowPass){
  vec2 t=fract(cell);
  pos.y=mix(mix(level26(ix),level26(ix+1),t.x),mix(level26(ix+25),level26(ix+26),t.x),t.y)+.012;
 }
-vec3 d=pos-eye;float z=dot(f,d);gl_Position=vec4(dot(d,r),dot(d,u),z-.30,z);
+world137=pos;vec3 d=pos-eye;float z=dot(f,d);gl_Position=vec4(dot(d,r),dot(d,u),z-.30,z);
 if(shadowPass){mat=vec3(1.);rgb=vec3(1.);return;}
 float sun=max(0.,dot(N,normalize(mix(vec3(.83,1.04,-.37),vec3(.9,.312,-.34),sunset))));
 mat=C;rgb=mix(vec3(1.),vec3(1.105,.928,.743),sunset)*(C.b>2.?vec3(1.):C.b<0.?vec3(.95):C)*(.56+.474*sun+.18*N.y+.047*max(0.,dot(N,normalize(vec3(-.8,.4,.6)))))+vec3(.061)*pow(1.-abs(dot(N,normalize(d))),3.);
-}`],[gl.FRAGMENT_SHADER,`in vec3 rgb;in vec3 mat;in vec3 bind118;uniform int look118;uniform vec3 polo20,trouser20,cap20,skin20;uniform vec3 hair106;uniform vec3 shoes105;uniform int design20;uniform sampler2D cloth,original119;uniform bool shadowPass;uniform float opacity;out vec4 col;void main(){if(shadowPass){col=vec4(1.);return;}vec3 p=fract(gl_FragCoord.xyx*.1031);p+=dot(p,p.yzx+33.33);float grain=fract((p.x+p.y)*p.z);vec3 base=mat.z<0.?texture(cloth,vec2((mat.x>1.5?mat.x-1.:mat.x)*.5,mat.y)).rgb:vec3(1.);float localY=-mat.z-2.;
+}`],[gl.FRAGMENT_SHADER,`in vec3 world137;uniform vec3 eye;uniform vec4 crowns137[8];uniform int count137;in vec3 rgb;in vec3 mat;in vec3 bind118;uniform int look118;uniform vec3 polo20,trouser20,cap20,skin20;uniform vec3 hair106;uniform vec3 shoes105;uniform int design20;uniform sampler2D cloth,original119;uniform bool shadowPass;uniform float opacity;out vec4 col;void main(){if(shadowPass){col=vec4(1.);return;}
+ vec3 ray=world137-eye;
+ for(int k=0;k<count137;k++){
+  vec3 to=crowns137[k].xyz-eye;
+  float t=clamp(dot(ray,to)/max(.001,dot(ray,ray)),0.,1.);
+  if(length(ray*t-to)<crowns137[k].w)discard;
+ }
+ vec3 p=fract(gl_FragCoord.xyx*.1031);p+=dot(p,p.yzx+33.33);float grain=fract((p.x+p.y)*p.z);vec3 base=mat.z<0.?texture(cloth,vec2((mat.x>1.5?mat.x-1.:mat.x)*.5,mat.y)).rgb:vec3(1.);float localY=-mat.z-2.;
  if(mat.z>49.){
  vec3 q=bind118;
  float x=abs(q.x),y=q.y,z=q.z;
@@ -227,9 +234,26 @@ function model(t,power){
  recovery=finish*finish,turn=short?sw*(chip?.64:.46):sw*1.49+transition*.24*(1-abs(sw))+.13*finish+.245*recovery,
  shift=short?.01*sw:.097*finish-.023*load+.072*transition
  const horiz=k=>[cos(k),0,-sin(k)]
- const hips=horiz(short?turn*.28:turn*(.435-.055*load)+transition*.70*(1-.23*finish)+.19*recovery),hip=[shift-(club<3?.115:put?.04:.021),.948-.018*load-.027*sin(PI*transition)+.041*finish,-L-(put?.056:.009)]
- const spine=unit([-.03+.08*finish-.084*transition*(1-recovery),1,(put?.68:.49)-.335*recovery]),shoulder=add(hip,spine,.537)
- const side=unit(add(horiz(turn),spine,-dot(horiz(turn),spine)+(short?.028:.085)*(1-lim(abs(sw)*2))))
+ const sand137=typeof lie!=='undefined'&&lie==='Sand'&&!put
+ const open137=(style==='Flop'?.58:sand137?.38:0)
+ function floor137(x,z){
+  const q=world([x,0,z]),h=height(q[0],q[2])-O[1]
+  return isFinite(h)?h:0
+ }
+ function pad137(sign){
+  const half=stance+(open137?.062:0),x=sign*half*cos(open137)-(club<3?.134:put?.047:.023),z=-L-sign*half*sin(open137)
+  const dx=lim((floor137(x+.068,z)-floor137(x-.068,z))/.136,-.85,.85)
+  const dz=lim((floor137(x,z+.18)-floor137(x,z-.075))/.255,-.85,.85)
+  let h=-Infinity
+  for(const u of [-.049,.049])for(const v of [-.068,.055,.185])h=max(h,floor137(x+u,z+v)-u*dx-v*dz)
+  return {foot:[x,h-(sand137?.016:0),z],normal:unit([-dx,1,-dz])}
+ }
+ const front137=pad137(1),back137=pad137(-1),rise137=(front137.foot[1]+back137.foot[1])*.5
+ const grade137=lim((front137.foot[1]-back137.foot[1])/(2*stance),-.52,.52)
+ const crouch137=(sand137?.046:0)+.042*abs(grade137)
+ const hips=horiz(short?turn*.28:turn*(.435-.055*load)+transition*transition*.64*(1-.23*finish)+.23*recovery+open137*.77),hip=[shift-(club<3?.115:put?.04:.021),.948+rise137-crouch137-.018*load-.027*sin(PI*transition)+.041*finish,-L-(put?.056:.009)]
+ const spine=unit([-.03-.48*grade137+.08*finish-.084*transition*(1-recovery),1,(put?.68:.49)+crouch137+.24*lim(rise137,-.3,.3)-.335*recovery]),shoulder=add(hip,spine,.537)
+ const side=unit(add(horiz(turn+open137*.38),spine,-dot(horiz(turn+open137*.38),spine)+(short?.028:.085)*(1-lim(abs(sw)*2))))
  const neck=add(shoulder,spine,.129),base=[-.024,.039,-.161],chest=[-.024,.546,-.17]
  // Track the rendered ball in stance space. Hold address through contact,
  // then ease into the flight line independently of the length of the swing.
@@ -298,16 +322,21 @@ function model(t,power){
  }
  let end=add(grip,d,radius)
  for(let sign of [-1,1]){
- let lead=sign>0,j=lead?8:3,foot=[sign*stance-(club<3?.134:put?.047:.023),0,-L],wp=world(foot)
- foot[1]=lim(height(wp[0],wp[2])-O[1],-.14,.14)
+ let lead=sign>0,j=lead?8:3,{foot,normal}=lead?front137:back137
  let pivot=lead?0:short?0:lim(.09*transition+1.05*finish*finish) 
  const sole=soles120[pro.outfit118],idx=min(31,Math.floor(pivot*32))
- const lift=lead?.092:mix(sole[idx],sole[idx+1],pivot*32-idx)
- const ank=add(foot,[.035*pivot,lift,.225*(1-cos(1.31*pivot))-.076*sin(1.31*pivot)]),knee=[sign*.17-(club<3?.125:put?.04:.022)+shift*(lead?.46:1.38)+.053*pivot,.51-.024*load,-L+.086],thigh=add(hip,hips,.096*sign)
+ const lift=lead?sole[0]:mix(sole[idx],sole[idx+1],pivot*32-idx)
+ const ank=add(add(foot,normal,lift),[.035*pivot,0,.225*(1-cos(1.31*pivot))-.076*sin(1.31*pivot)]),knee=[sign*.17-(club<3?.125:put?.04:.022)+shift*(lead?.46:1.38)+.053*pivot,.51-.024*load+.55*foot[1]+.45*rise137-.6*crouch137,foot[2]+.086],thigh=add(hip,hips,.096*sign)
+ if(sand137){
+  const along=horiz(open137+sign*.066),toe=unit(cross(along,normal))
+  const center=add(foot,toe,.063)
+  // Follow the local sand plane with a dark compressed center and raised rim.
+  loft(center,normal,along,[[.001,.104,.193,[.64,.55,.41]],[.026,.096,.179,[.83,.76,.62]],[.034,.083,.165,[.91,.84,.68]],[.017,.067,.149,[.53,.45,.33]],[.016,.001,.001,[.41,.33,.22]]],[.7,.65,.5],24)
+ }
  let thigh0=[-.023+sign*.104,.039,-.161],knee0=[-.023+sign*.116,-.466,-.183],ank0=[-.023+sign*.125,-.851,-.214]
  bone(j+2,thigh0,knee0,thigh,knee,hips)
  bone(j+3,knee0,ank0,knee,ank)
- bone(j+4,ank0,add(ank0,Y,.1),ank,add(ank,[0,cos(1.31*pivot),sin(1.31*pivot)],.09),horiz(.65*pivot+sign*.066))
+ bone(j+4,ank0,add(ank0,Y,.1),ank,add(ank,add(mul(normal,cos(1.31*pivot)),unit(cross(horiz(open137),normal)),sin(1.31*pivot)),.09),horiz(open137+.65*pivot+sign*.066))
  let root=add(shoulder,side,.184*sign),palm=add(grip,d,-sign*.04)
  // Two-link arm with a bend plane carried by the rotating torso.
  const axis=unit(sub(palm,root)),reach31=dist3(root,palm)
@@ -470,6 +499,23 @@ return (eye,f,r,u,t,power,guides)=>{
   }
   gl.uniform4fv(ploc23('terrain26[0]'),groundGrid)
  }
+ const occluders=[]
+ if(typeof woods!=='undefined'){
+  const mid=world([0,1,-.85]),segment=sub(mid,eye)
+  const seen=new Set()
+  for(let k=0;k<=6&&occluders.length<32;k++){
+   const p=blend(eye,mid,k/6)
+   for(const tree of woods.get(Math.floor(p[0]/12)*8192+Math.floor(p[2]/12))||[]){
+    if(seen.has(tree)||occluders.length>=32)continue
+    seen.add(tree)
+    const center=[tree.x,tree.y+tree.h*.644,tree.z],radius=min(tree.radius,tree.h*.334)*.83
+    const t=lim(dot(sub(center,eye),segment)/max(.001,dot(segment,segment)))
+    if(dist3(center,blend(eye,mid,t))<radius+1.2)occluders.push(...center,radius)
+   }
+  }
+ }
+ gl.uniform1i(ploc23('count137'),occluders.length/4)
+ if(occluders.length)gl.uniform4fv(ploc23('crowns137[0]'),occluders)
  gl.uniform3fv(ploc23('groundOrigin'),O)
  gl.uniform1i(ploc23('shadowPass'),1)
 

@@ -236,7 +236,7 @@ function ball24(p,going,t){
  if(going&&((shot.result==='Water'&&t>=shot.drop-1)||(made&&t>=shot.drop+12)))return
  const [x,y,z]=project(p)
  if(z<=.02)return
- const r=max(going&&club!==13?3.1:3.3,(cam.crop27?.k||1)*.010675*innerHeight/(z*Math.tan(cam.fov*PI/360)))
+ const r=max(club===13||lie==="Green"?.35:going?3.1:3.3,(cam.crop27?.k||1)*.010675*innerHeight/(z*Math.tan(cam.fov*PI/360)))
  ctx.save()
  if(made&&t>=shot.drop-1){
  const [,cy]=project(pin)
@@ -340,7 +340,7 @@ function controls30(){
    tune.setAttribute('aria-expanded',String(open))
   }
   curve.addEventListener('input',()=>{$('shape31').textContent=$('shapeText').textContent})
-  $('shapeText').addEventListener('click',()=>{$('shape31').textContent='Straight'})
+  $('shapeText').addEventListener('click',()=>{$('shape31').textContent=$('shapeText').textContent})
  }
  $('bag').classList.remove('open31')
  const tune=$('tune31')
@@ -387,14 +387,17 @@ function lie34(){
   const orb=$('orb34')
   function set(value){
    if(phase!=='ready'||!curveScale())return
-   shape=abs(value)<.055?0:lim(value,-1,1)
+   shape=value===0?stock137():Math.sign(value)*lim(abs(value),.09,1)
+   plan(false)
    curveUI();map();lie34();render()
   }
-  function drag34(ev){const b=orb.getBoundingClientRect();set((b.left+b.width/2-ev.clientX)/(b.width*.29))}
+  function drag34(ev){if(phase!=='ready'||!curveScale())return;const b=orb.getBoundingClientRect();trajectory137=lim((b.top+b.height*.48-ev.clientY)/(b.height*.30),-1,1);set((b.left+b.width/2-ev.clientX)/(b.width*.29))}
   orb.onpointerdown=ev=>{orb.setPointerCapture(ev.pointerId);drag34(ev)}
   orb.onpointerup=drag34;orb.onpointermove=ev=>{if(orb.hasPointerCapture(ev.pointerId))drag34(ev)}
   orb.onkeydown=ev=>{if(['ArrowLeft','ArrowRight','Home'].includes(ev.key)){ev.preventDefault();ev.stopPropagation();set(ev.key==='Home'?0:shape+(ev.key==='ArrowLeft'?.1:-.1))}}
-  orb.ondblclick=()=>set(0)
+  orb.ondblclick=()=>{trajectory137=0;set(0)}
+  orb.style.touchAction='none'
+  orb.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();trajectory137=lim(trajectory137+(e.key==='ArrowUp'?.1:-.1),-1,1);set(shape)}})
  }
  $('list34').hidden=true
  $('clubs34').querySelectorAll('svg').forEach(el=>el.remove())
@@ -429,11 +432,14 @@ function lie34(){
  surface35(c,tee,sand,rough,cy,R,tilt)
  orb.setAttribute('aria-valuenow',round(-shape*100));orb.setAttribute('aria-valuetext',$('shapeText').textContent)
  orb.style.cursor=curveScale()?'ew-resize':'default'
- orb.title=curveScale()?'Left for fade · Right for draw · Double-click to reset':$('lie').textContent
+ orb.title=curveScale()?'Left / right for curve · Up / down for flight · Double-click to reset':$('lie').textContent
  if(curveScale()){
   const x=120-shape*69
   c.strokeStyle='#ffffff35';c.lineWidth=3;c.beginPath();c.moveTo(50,cy);c.lineTo(190,cy);c.stroke()
-  disk(x,cy,10,'#fafafa');disk(x,cy,7,'#143147');disk(x,cy,3,'#ffdc86')
+  const y137=cy-trajectory137*52
+  c.beginPath();c.moveTo(120,cy-50);c.lineTo(120,cy+50);c.stroke()
+  disk(x,y137,10,'#fafafa');disk(x,y137,7,'#143147');disk(x,y137,3,'#ffdc86')
+  c.fillStyle='white';c.font='bold 23px Arial';c.textAlign='center';c.fillText(abs(trajectory137)<.06?'MID':(trajectory137>0?'HIGH ':'LOW ')+round(abs(trajectory137)*100),120,24)
   if(shape){c.fillStyle='#07191fd9';c.fillRect(0,194,240,46);c.fillStyle='white';c.font='600 27px Barlow,Arial';c.textAlign='center';c.fillText($('shapeText').textContent.toUpperCase(),120,226)}
  }
 }
@@ -694,6 +700,36 @@ install24=function(html,player){
  .replace('pole(p,c);p=[];c=[]',`
   const tee116=current.tees[0].xyz,route116=current.routingXZ[1]
   const dir116=atan2(route116[0]-tee116[0],tee116[2]-route116[1])
+  // Run-length encode the sign face into the existing static marker buffer.
+  const panel136=window.board136(game.holes.indexOf(current)+1,current.par,Math.round(current.tees[0].meters/.9144))
+  const ctx136=document.createElement('canvas').getContext('2d')
+  ctx136.canvas.width=108;ctx136.canvas.height=144
+  ctx136.drawImage(panel136,0,0,108,144)
+  const pixels136=ctx136.getImageData(0,0,108,144).data
+  const sx136=cos(dir116),sz136=sin(dir116)
+  let offset136=-5.8,base136=tee116[1]
+  for(const offset of [-5.8,5.8,-4.9,4.9]){
+   const floor=sample(tee116[0]+offset*sx136,tee116[2]+offset*sz136)
+   if(Number.isFinite(floor.h)&&Math.abs(floor.h-tee116[1])<.8&&!/Water|Pond|Lake|Sand/.test(floor.name)){offset136=offset;base136=floor.h;break}
+  }
+  const point136=(u,v,d=0)=>[tee116[0]+(offset136+u)*sx136-d*sz136,base136+v,tee116[2]+(offset136+u)*sz136+d*sx136]
+  const frame136=(u,v,w,h,color)=>{
+   const corners=[[u,v],[u+w,v],[u+w,v+h],[u,v+h]]
+   const layer=d=>corners.map(([x,y])=>point136(x,y,d))
+   const front=layer(-.005),rear=layer(-.105)
+   quad(...front,color);quad(...rear.reverse(),color);rear.reverse()
+   for(let k=0;k<4;k++){let j=(k+1)%4;quad(front[k],rear[k],rear[j],front[j],color)}
+  }
+  const trim136=[.014,.036,.065],coast136=window.style136==='coast'
+  if(coast136)frame136(-.57,-.24,1.14,.69,[.54,.39,.24])
+  else frame136(-.085,-.3,.17,.78,trim136)
+  frame136(-.555,.425,1.11,1.47,trim136)
+  for(let row=0;row<144;row++)for(let col=0;col<108;){
+   const k=4*(108*row+col),start=col++
+   while(col<108&&[0,1,2].every(j=>Math.abs(pixels136[k+j]-pixels136[4*(108*row+col)+j])<14))col++
+   const at=(u,v)=>point136(u*.01-.54,1.88-v*.01)
+   quad(at(start,row),at(start,row+1),at(col,row+1),at(col,row),[0,1,2].map(j=>(pixels136[k+j]/255)**2.2))
+  }
   const canvas116=document.createElement('canvas');canvas116.width=canvas116.height=36
   const pen116=canvas116.getContext('2d');pen116.fillStyle='#fff';pen116.fillRect(0,0,36,36)
   window.fit116(pen116,window.marker116,3,3,30,30)
@@ -856,7 +892,7 @@ install24=function(html,player){
 function landing103(){
  const speed103=Math.hypot(vx,vz),safe103=Math.max(.001,speed103)
  const ux103=vx/safe103,uz103=vz/safe103
- const turf103=result==='Green',short103=turf103||result==='Fairway'||result==='Fringe'
+ const turf103=result==='Green',short103=turf103||result==='Fairway'||result==='Fringe'||result==='First cut'
  if(!short103){
   const loss103=result==='Sand'?.025:.105
   vx*=loss103;vz*=loss103;vy=0
@@ -867,14 +903,14 @@ function landing103(){
   const slope103=Number.isFinite(rise103)?lim(rise103,-.14,.14):0
   const down103=Math.max(0,-vy+speed103*slope103)
   const steep103=down103/Math.max(.01,Math.hypot(speed103,down103))
-  const clean103=(lie==='Rough'?.26:lie==='Sand'?.61:1)*(hit?.08:1)*lim(1-Math.abs(spin101)*.034,.38,1)
+  const clean103=(lie==='First cut'?.72:lie==='Rough'?.26:lie==='Sand'?.61:1)*(hit?.08:1)*lim(1-Math.abs(spin101)*.034,.38,1)
   const loft103=lim((club-4)/7)
   if(!bounce){
    const checkShot=style==='Chip',runner=style==='Bump'
    const grip103=clean103*(style==='Knockdown'?.78:style==='Stinger'?.35:1)
    const retain103=runner?.30:checkShot?.425:style==='Flop'?.18:
     lim(.49-.19*steep103-.125*loft103+(turf103?0:.055)+(1-grip103)*.09,.16,.64)
-   const skip103=Math.max(0,speed103*(retain103-slope103*.72))
+   const skip103=Math.max(0,speed103*(retain103-slope103*.72))*(result==='First cut'?.61:1)
    vx=ux103*skip103;vz=uz103*skip103
    vy=lim(down103*(low?.21:.119-.05*loft103)*(turf103?.9:1),0,3.45)
    if(skip103>1&&down103>1.4)vy=Math.max(.69,vy)
@@ -885,4 +921,38 @@ function landing103(){
    vx=ux103*run103;vz=uz103*run103;vy=0
   }
  }
+}
+
+const install136=install24
+install24=function(html,player){
+ return install136(html,player)
+ .replace('let shape=0',`let trajectory137=0
+ function stock137(){return pro.stock137==='fade'?.32:-.32}
+ let shape=stock137()
+ function flight137(){return club===13||!curveScale()?0:trajectory137}
+ function first137(x,z){
+  for(let j=0;j<8;j++){
+   const u=x+1.55*cos(j*PI/4),v=z+1.55*sin(j*PI/4)
+   if(typeof onCut==='function'?onCut(u,v,0):lies(course.fairways,u,v))return true
+  }
+  return false
+ }`)
+ .replace('shape=0;aim=reference','trajectory137=0;shape=stock137();aim=reference')
+ .replaceAll('shape=0;curveUI()','shape=stock137();trajectory137=0;curveUI()')
+ .replace('shape=+curve.value/100','shape=+curve.value/100||stock137()')
+ .replace('if(rail.hidden)shape=0','if(rail.hidden)shape=0;else if(!shape)shape=stock137()')
+ .replace("function curveUI(){","function curveUI(){if(curveScale()&&!shape)shape=stock137();")
+ .replace("return 'Rough'\n}","return first137(x,z)?'First cut':'Rough'\n}")
+ .replace("if(lie==='Sand'&&club!==13)effect(ball,time,'Exit')","")
+
+ .replace('if(club===13)suggest=puttPace()', 'if(auto&&club!==13&&curveScale())aim-=Math.atan(shape*shapeEnd105());if(club===13)suggest=puttPace()')
+ .replace('return clubs[i][1]*yd','return (lie==="First cut"?.956:1)*(1-.055*flight137())*clubs[i][1]*yd')
+ .replace('let T=sqrt(8*apex','apex*=1+.36*flight137();let T=sqrt(8*apex')
+ .replace('drag=low?.11:.166','drag=low?.11:.166+.023*flight137()')
+ .replace("result==='Sand'?7:3.2","result==='Sand'?7:result==='First cut'?2.04:3.2")
+ .replace("if(shot.result==='Water'||shot.result==='Sand'){","if(shot.result==='Water'||(shot.result==='Sand'&&shot.air>0&&lieAt(shot.track[shot.air])==='Sand')){")
+ .replace(/flagVisible:!put&&!\(going&&shot.result==="Holed"&&t>shot.drop-150\)/g,"flagVisible:lie!=='Green'")
+ .replace('if(!cached24&&z>3.5&&t<shot.drop','if(!cached24&&!put&&z>3.5&&t<shot.drop')
+ .replace("ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()","")
+ .replace("ctx.arc(a,b,6,0,7)","ctx.arc(a,b,max(1,.027*innerHeight/(project(pin)[2]*Math.tan(cam.fov*PI/360))),0,7)")
 }

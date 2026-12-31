@@ -2486,11 +2486,7 @@ for(const [i,r] of routes.entries()){
   }
  }
  const [x,z]=atLocal(tee.x,tee.z,a,side,0),y=ground(x,z)
- if(sh)sign63(x,z,a,i,r);else{
- for(let u of [-.46,.46])box(x+Math.cos(a)*u,y+.7,z-Math.sin(a)*u,.085,1.88,.085,wood,a)
- box(x,y+1.17,z,1.22,1.01,.09,wood,a)
- plaque(x+.05*Math.sin(a),y+1.17,z+.05*Math.cos(a),a,1.18,.97,"#67462d",[[emblem,49,.14],[String(i+1),171,.437],[r.title,40,.701],['PAR '+r.par+'     '+r.card+' YDS',34,.864,'#edd397']])
- }
+ window.sign136(T,scene,x,y,z,a,i+1,r.par,r.card)
  if([1,5,9,13,16].includes(i)){
  let [xx,zz]=atLocal(tee.x,tee.z,a,-2,park?10.45:8),b=frame(xx,zz,a)
  for(let j=0;j<4;j++)b(0,.48,j*.13,1.98,.066,.115,wood)
