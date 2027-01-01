@@ -31,7 +31,7 @@ w.validateSign138=m=>{
 }
 w.signFace138=(pack,i,im,number,par,yards)=>{
  const canvas=document.createElement('canvas');canvas.width=480;canvas.height=640
- const g=canvas.getContext('2d'),white='#ffffff'
+ const g=canvas.getContext('2d'),white='#d6dbd8'
  const [bg,accent,design]=pack.signs[i]
  const layout=design==='event'?({0:'coast',11:'table',13:'open'}[i]||'event'):design
  const fill=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)}
@@ -40,24 +40,41 @@ w.signFace138=(pack,i,im,number,par,yards)=>{
  }
  const logo=(x,y,w,h)=>{
   const scale=Math.min(w/im.width,h/im.height),a=im.width*scale,b=im.height*scale
-  // Strip only white connected to an opaque perimeter, preserving interior artwork.
+  // Work at source resolution before resampling so white matte never bleeds into edges.
   const c=document.createElement('canvas'),q=c.getContext('2d')
-  c.width=Math.ceil(a*2);c.height=Math.ceil(b*2);q.drawImage(im,0,0,c.width,c.height)
-  const img=q.getImageData(0,0,c.width,c.height),p=img.data,N=p.length/4,queue=[]
-  function visit(k){
-   const j=k*4
-   if(p[j+3]&&Math.min(p[j],p[j+1],p[j+2])>238){p[j+3]=0;queue.push(k)}
+  const ratio=Math.min(1,1024/Math.max(im.width,im.height))
+  c.width=Math.max(1,Math.round(im.width*ratio));c.height=Math.max(1,Math.round(im.height*ratio))
+  q.drawImage(im,0,0,c.width,c.height)
+  const img=q.getImageData(0,0,c.width,c.height),p=img.data
+  const base=g.getImageData(x+w/2,y+h/2,1,1).data,dark=base[0]+base[1]+base[2]<350
+  let paper=0,edges=0
+  function edge(j){
+   edges++
+   if(p[j+3]>230&&Math.min(p[j],p[j+1],p[j+2])>230)paper++
   }
-  if([0,c.width-1,N-c.width,N-1].every(k=>p[k*4+3]>245)){
-   for(let k=0;k<c.width;k++){visit(k);visit(N-1-k)}
-   for(let k=0;k<N;k+=c.width){visit(k);visit(k+c.width-1)}
-   while(queue.length){const k=queue.pop();if(k%c.width)visit(k-1);if((k+1)%c.width)visit(k+1);visit(k+c.width);visit(k-c.width)}
-  }
-  const base=g.getImageData(x+w/2,y+h/2,1,1).data
-  if(i!==7&&base[0]+base[1]+base[2]<350){
-   for(let k=0;k<p.length;k+=4)if(p[k]+p[k+1]+p[k+2]<425&&Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2])<118)p[k]=p[k+1]=p[k+2]=255
+  for(let k=0;k<c.width;k++){edge(4*k);edge(p.length-4*(1+k))}
+  for(let k=0;k<c.height;k++){edge(4*k*c.width);edge(4*((k+1)*c.width-1))}
+  const matte=paper>edges*.62
+  for(let k=0;k<p.length;k+=4){
+   if(!p[k+3])continue
+   const r=p[k],green=p[k+1],b=p[k+2],lo=Math.min(r,green,b),hi=Math.max(r,green,b)
+   if(matte){
+    // Recover fractional coverage even in disconnected counters and antialiased lettering.
+    const coverage=Math.max(0,Math.min(1,(248-lo)/(dark?(i===14?132:207):164)))
+    p[k+3]=Math.round(p[k+3]*coverage)
+    if(!p[k+3])continue
+    if(dark){
+     const gold=(r-b)>Math.max(12,(255-lo)*.36)&&r>green
+     if(!gold&&!(i===14&&b-r>55)){p[k]=230;p[k+1]=233;p[k+2]=231}
+    }else if(coverage<1){
+     for(let j=k;j<k+3;j++)p[j]=255-(255-p[j])/coverage
+    }
+   }else if(pack.signLogos[i]&&dark&&i!==7&&hi<135&&hi-lo<110){
+    p[k]=230;p[k+1]=233;p[k+2]=231
+   }
   }
   q.putImageData(img,0,0);g.drawImage(c,x+(w-a)/2,y+(h-b)/2,a,b)
+
  }
  const strip='PAR '+par+'     '+yards+' YARDS'
  fill(0,0,480,640,bg)
@@ -116,6 +133,13 @@ w.signFace138=(pack,i,im,number,par,yards)=>{
   fill(41,521,398,6,accent)
   text(strip,240,583,39,white,font)
  }
+ // Limit bright ink on custom palettes and already transparent white artwork too.
+ const pixels=g.getImageData(0,0,canvas.width,canvas.height),rgba=pixels.data
+ for(let k=0;k<rgba.length;k+=4){
+  const excess=Math.min(rgba[k],rgba[k+1],rgba[k+2])-216
+  if(excess>0){rgba[k]-=excess;rgba[k+1]-=excess;rgba[k+2]-=excess}
+ }
+ g.putImageData(pixels,0,0)
  return canvas
 }
 w.check115=p=>{
