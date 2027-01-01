@@ -19,6 +19,29 @@ function install24(html,player){html=html.replace("<head>","<head>"+window.boot1
  .replace('[1,.91,.74,.42][i]','(shortGame45()?.09:[1,.91,.74,.42][i])')
  h=h.replace('async function load(i,url){',texture35.toString()+'\nasync function load(i,url){').replace('await pic.decode()','await pic.decode();texture35(i,pic)').replace('await texel.decode()','await texel.decode();if(!layer)texture35(4,texel)')
  g=[pearl35,surface35,icon35,pad35,shot36].map(f=>f.toString()).join('\n')+'\n'+g
+ // Keep a conservative candidate list for each 48 m cell. Depth passes
+ // have their own origin. Preserve instance order and exact distance tests.
+ h=h.replace('function drawProps(depth,inLake){',`function candidates151(o,key,reach,depth){
+  const slot=depth?'shadow151':'view151',x=Math.floor(key[0]/48),z=Math.floor(key[2]/48)
+  let list=o[slot]
+  if(list&&list.x===x&&list.z===z&&list.reach===reach)return list
+  if(!list)list=o[slot]={ids:new Uint32Array(o.M.length/12)}
+  list.x=x;list.z=z;list.reach=reach;list.n=0
+  const limit=(reach+34)**2
+  for(let i=0;i<o.M.length;i+=12){
+   const dx=o.M[i+3]-(x*48+24),dz=o.M[i+11]-(z*48+24)
+   if(dx*dx+dz*dz<=limit)list.ids[list.n++]=i
+  }
+  return list
+ }
+ function drawProps(depth,inLake){`)
+ if(h.includes('function candidates151(')){
+  h=h.replace(/let key=depth\?sc:origin,j=0\s+for\(let i=0;i<M.length;i\+=12\)\{/, `let key=depth?sc:origin,j=0
+   const subset=M.length>=3072?candidates151(o,key,reach,depth):null
+   const count=subset?subset.n:M.length/12
+   for(let row=0;row<count;row++){
+    const i=subset?subset.ids[row]:row*12`)
+ }
  // The legacy WebGL courses already tile terrain and trees in prepare21.
  // Keep the atlas seed and the original order of every surviving plant.
  if(h.includes('function prepare21(')){
@@ -174,6 +197,7 @@ function install24(html,player){html=html.replace("<head>","<head>"+window.boot1
    const a=going?lim(time/.98):0,ease=a*a*(3-2*a)
    const k=base-extra*ease*.82
    const y=h*(k-1)*ease*.46
+   if(going){shot.launchEye151=eye;shot.launchLook151=target}
    cam.crop27={x:0,y,k}
    canvas.style.transform='translate3d(0,'+y+'px,0) scale('+k+')'
  }
@@ -280,7 +304,8 @@ function ball24(p,going,t){
 function chase31(t,p,f,r,origin,look,fov){
  const path=shot.track,last=path.length-1,air=shot.air||last
  function ease(q){q=lim(q);return q*q*(3-2*q)}
- const enter=ease((time-1.03)/.88)
+ // Spread the catch-up over more frames on long carries.
+ const enter=ease((time-1.03)/mix(.88,1.52,lim((air-320)/260)))
  const fall=ease((t-air+155)/171)
  const carry=dist(ball,path[air])
  const far=lim(5+carry*.083,7,22)
@@ -290,7 +315,7 @@ function chase31(t,p,f,r,origin,look,fov){
  // Ease off the ball's vertical bounce as it runs out.
  const groundEnd=path[air][1]
  follow[1]=mix(follow[1],groundEnd+high,.65*fall)
- const eye=blend(origin,follow,enter)
+ const eye=blend(shot.launchEye151||origin,follow,enter)
  const groundY=height(eye[0],eye[2])
  if(Number.isFinite(groundY))eye[1]=max(eye[1],groundY+1.55)
  const aimAt=add(p,f,mix(1.3,.65,fall))
@@ -301,7 +326,7 @@ function chase31(t,p,f,r,origin,look,fov){
  const base=club>=8?1.8:1.53
  const scale=1+(base-1)*.18
  const tan=Math.tan(fov*PI/360)*base/scale
- const startDir=unit(sub(look,origin))
+ const startDir=unit(sub(shot.launchLook151||look,shot.launchEye151||origin))
  const lift=unit(cross(cross(startDir,up),startDir))
  const start=unit(add(startDir,lift,.92*(scale-1)*tan))
  const dir=unit(blend(start,unit(sub(aimAt,eye)),ease((time-1.03)/.5)))
@@ -1445,6 +1470,8 @@ const life142=(()=>{
   }
  }
  function details(){
+  // Props are spawned within 18 m of the lie and drawn within 20 m.
+  if(window.airborne147&&hypot(cam.eye[0]-ball[0],cam.eye[2]-ball[2])>40)return
   if(lastHole!==hole||lastBall!==ball)build()
   ctx.save()
   for(const [p,k,n] of props){
@@ -1495,7 +1522,7 @@ install24=function(html,player){
  .replace("style=e.target.value;if(style==='Chip')club=12;", "const old142=club;style=e.target.value;if(style==='Chip')club=12;life142.change(old142);")
  .replace("if(!guides)air140.marks();","if(!guides){life142.details();air140.marks();}")
  .replace('air140.atmosphere();if(cached24','air140.atmosphere();life142.grass();if(cached24')
- .replace('if(p[1]-levels.ground(p[0],p[2])+.025<levels.grass96(p[0],p[2]))return',"if(going&&p[1]-levels.ground(p[0],p[2])+.025<levels.grass96(p[0],p[2]))return")
+ .replace('if(p[1]-levels.ground(p[0],p[2])+.025<levels.grass96(p[0],p[2]))return',"if(going){const clearance=p[1]-levels.ground(p[0],p[2])+.025;if(clearance<.62&&clearance<levels.grass96(p[0],p[2]))return}")
 
  .replace('let p=add(ball,up,teeLift()),track=', 'const contacts142=[];let lip142=false;let p=add(ball,up,teeLift()),track=')
  .replace('n[1]=y;result=lieAt(n)',`n[1]=y;result=lieAt(n)
@@ -1544,7 +1571,7 @@ install24=function(html,player){
  const chase150=window.airborne147&&time>=follow143()
  if(chase150&&cleared150){east.render(args,pin);return}
  cleared150=chase150
- const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=145").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=150').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
+ const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=145").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=151').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.32}\nfunction motion(){')
  .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
  .replace('function advance(dt){',`function advance(dt){
   // Repay short display stalls gradually. The simulation and all impact cues share one clock.
@@ -1552,7 +1579,9 @@ install24=function(html,player){
    const due=dt+(shot.delay147||0)
    const pace=shot.pace147||1/60
    shot.pace147=pace*.88+min(dt,.045)*.12
-   dt=min(due,min(.05,pace*1.45),dt+.002)
+   // Filter alternating short and long display intervals without
+   // changing the trajectory clock or losing fractional frames.
+   dt=min(due,.05,pace*1.24,shot.pace147+min(.0015,max(0,due-shot.pace147)*.16))
    shot.delay147=min(.13,due-dt)
   }`)
  .replace("abs(spin101)>8","abs(spin101)>5")
