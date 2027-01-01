@@ -1585,7 +1585,6 @@ function television154(){
  const T=window.Tour28,event=()=>typeof event28==='undefined'?null:event28
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let mode=localStorage.getItem('links.broadcast154')||'Balanced'
- let queue=[],current=null,expires=0,seen='',previous=[],lastRows=[],rainAt=0,delay=null
  const css=document.createElement('style')
  css.textContent=`
  #cin140 .tv154 strong{font:800 1em/1.25 Barlow,Arial,sans-serif;text-shadow:none} #cin140 .tv154{ text-shadow:none } .hidden155{opacity:0!important}.tv154{--navy:#092b43;--a:#297fb9;--b:#073454;--hi:#ffc642;--fg:white;--ink:#102c40;--score:#098ece;--body:white;--strip:#f6f8fb;--label:#17384a;position:fixed;left:2vw;bottom:17vh;z-index:1100;width:min(23em,88vw);font:700 clamp(12px,1.16vw,18px)/1.2 Barlow,Arial,sans-serif;pointer-events:none;box-shadow:0 4px 18px #04172745;text-align:left;color:var(--body);background:linear-gradient(105deg,var(--a),var(--b));overflow:hidden;isolation:isolate}
@@ -1607,15 +1606,8 @@ function television154(){
  .tv154 .foot154{justify-content:center;text-align:center;background:var(--strip);color:var(--label);padding:.45em;font-size:.94em}
  .tv154.players .foot154,.tv154.masters .head154,.tv154.tour .foot154{font-family:Georgia,serif}
  .tv154 .highlight154{color:var(--ink);background:var(--hi);text-align:center;padding:.5em}
- .tv154.sim154{position:relative;inset:auto;margin:.6em auto;grid-column:1/-1;font-size:clamp(11px,1vw,15px);width:min(30em,86vw)}
  .tv154.center154{left:50%;translate:-50% 0;bottom:22vh}
  .tv154.right154{left:auto;right:2vw;bottom:6vh}
- .tv154 .map154{display:grid;grid-template-columns:50% 50%;position:relative;overflow:hidden}
- .tv154 .map154 img{display:block;width:100%;aspect-ratio:1}
- .tv154 .map154:after{content:'';position:absolute;inset:-20%;animation:storm155 15s linear forwards;background:radial-gradient(ellipse 35% 24% at 12% 45%,#ed3c2aa8,#ffc83199 36%,#15de7b88 66%,transparent),radial-gradient(ellipse 30% 38% at 21% 8%,#ffdc4f88,#39d69288,transparent)}
- @keyframes storm155{from{translate:15% 18%}to{translate:calc(15% + var(--dx)) calc(18% + var(--dy))}} #delay154{padding:0;background:#082235;border:none;max-height:96vh;overflow:auto;margin:auto;inset:0;width:fit-content}
- #delay154::backdrop{background:#00132688}#delay154 button{display:block;width:100%;padding:12px;color:white;background:#104976;border:none;cursor:pointer;font-weight:bold}
- #delay154 #cin140 .tv154 strong{font:800 1em/1.25 Barlow,Arial,sans-serif;text-shadow:none} #cin140 .tv154{ text-shadow:none } .hidden155{opacity:0!important}.tv154{position:relative;inset:auto;width:min(84vw,50vh,390px)}
  @media(max-width:700px){.tv154:not(.sim154){bottom:27vh}.tv154.right154{bottom:10vh}}
  `
  document.head.append(css)
@@ -1647,18 +1639,7 @@ function television154(){
   if(theme==='pga'||theme==='playoffs')icon.style.filter='drop-shadow(0 0 1px white) brightness(1.35)'
   return el
  }
- function clear(){restore();queue=[];current?.remove();current=null;expires=0}
- function offer(priority,...args){
-  if(mode==='Off'||mode==='Minimal'&&priority<8||practice)return
-  queue.push({priority,args});queue.sort((a,b)=>b.priority-a.priority)
- }
- function enter(el){
-  if(!reduced&&el.textContent.includes('BIRDIE STREAK'))el.animate([{scale:'.9',opacity:0},{scale:'1.04',opacity:1},{scale:'1'}],{duration:460})
-  else if(!reduced)el.animate([{opacity:0,transform:'translateX(-35px)'},{opacity:1,transform:'none'}],{duration:290,easing:'ease-out'})
- }
  const avg=a=>a.reduce((s,x)=>s+x,0)/a.length
- const freq=()=>mode==='Full'?3:5
- const pick=(n,s)=>Math.floor((n-1)%freq())===Math.floor(Math.abs(Math.sin(roundData.seed*32+s+Math.floor((n-1)/freq())*5))*freq())%freq()
  function field(e){return T.rows(e).filter(a=>!a.p.out&&!a.p.wd)}
  function partners(rows,me){return rows.filter(a=>a!==me).sort((a,b)=>Math.abs(a.tee-me.tee)-Math.abs(b.tee-me.tee))}
  function win(rows){
@@ -1674,231 +1655,23 @@ function television154(){
    }
    for(const a of w)hits.set(a,(hits.get(a)||0)+1/w.length)
   }
-  let rem=100
-  return leaders.map(a=>[a,hits.get(a)||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([a,x])=>{const p=Math.min(rem,Math.round(x/6));rem-=p;return [name(a.p),p+'%',p]})
- }
- function news(rows,e,me){
-  const before=previous;previous=rows
-  if(!before.length||e.playoff)return
-  const leader=rows[0]
-  if(leader.p.id&&leader.total<rows[1]?.total&&before[0].p.id!==leader.p.id){
-   offer(9,'TOUR UPDATE',[[name(leader.p),signed(leader.total)]],'Takes the outright lead');return
-  }
-  for(const a of rows.slice(0,10)){
-   if(!a.p.id||a.total>leader.total+5)continue
-   const old=before.find(b=>b.p.id===a.p.id)
-   if(!old)continue
-   for(let j=old.thru;j<a.thru;j++){
-    const d=a.p.holes[e.r-1][j]
-    if(d<=-2){offer(9,'TOUR UPDATE',[[name(a.p),signed(a.total)]],(course.holes[j].par+d===1?'Ace':d===-2?'Eagle':'Albatross')+' at '+(j+1));return}
-   }
-  }
- }
- function teeCards(n,e){
-  if(!e||e.playoff)return
-  const rows=field(e),me=rows.find(a=>!a.p.id)
-  if(!me||rows.length<2)return
-  news(rows,e,me)
- }
- function between(finalSim=false){
-  const host=dialog.querySelector('.between86,#autoPaper'),e=event()
-  if(!host||!e||practice||mode==='Off'||!dialog.open)return
-  if(host.id==='autoPaper'&&!finalSim){
-   if(!host.dataset.recent){host.dataset.recent='1';recent(host,e)}
-   return
-  }
-  if(host.dataset.played)return
-  host.dataset.played='1'
-  const rows=field(e),me=rows.find(a=>!a.p.id)
-  if(!me||e.playoff)return
-  const n=finalSim?roundData.scores.filter(Boolean).length:hole.hole
-  const pal=partners(rows,me)[0],items=[]
-  if(!pal)return
-  if(!previous.length)previous=rows
-  news(rows,e,me)
-  const update=queue.find(a=>a.args[0]==='TOUR UPDATE')
-  queue=queue.filter(a=>a!==update)
-  const ds=moves(rows)
-  const cut=e.r===2&&T.hasCut(e.i)&&n%4===0&&roundData.cut155!==n&&mode!=='Minimal'
-  if(cut||update||ds.some((x,i)=>x&&(i<9||!rows[i].p.id))){
-   const panel=list(rows,cut)
-
-   items.push([panel.el,panel.k>0?9250:3200,()=>{
-    if(panel.k>0){roundData.cut155=n;return}
-    if(update){
-     spotlight(panel.el,update.args)
-    }else panel.all.slice(0,9).forEach((x,i)=>lift(x,ds[x.dataset.idx||i],!rows[x.dataset.idx||i].p.id))
-   }])
-   if(update&&panel.k>0)items.push([card(...update.args),3000])
-  }
-  if(mode!=='Minimal'){
-   if(n%6===0||finalSim){
-    let gain=0,count=0
-    for(let j=0;j<n;j++){
-     const pool=rows.filter(a=>a.p.id&&a.thru>j).map(a=>a.p.holes[e.r-1][j]).filter(Number.isFinite)
-     if(pool.length&&roundData.scores[j]){gain+=avg(pool)+course.holes[j].par-roundData.scores[j];count++}
-    }
-    if(count){
-     const cats=['Off the tee','Approach','Around green','Putting'],sg=roundData.sg155||[0,0,0,0]
-     const drift=(gain-sg.reduce((s,x)=>s+x,0))/4
-     const fmt=x=>(x>0?'+':'')+x.toFixed(2)
-     items.push([card(pro.name+' • STROKES GAINED',cats.map((v,i)=>[v,fmt(sg[i]+drift)]).concat([['Total',fmt(gain)]]),'Estimated split • '+count+' comparable holes'),4400,null,true])
-    }
-   }
-   if(n%9===0||finalSim){
-    const stats=a=>{
-     const h=a.p.holes[e.r-1].slice(0,a.thru).filter(Number.isFinite)
-     return [a.thru,signed(a.today||0),h.filter(x=>x<0).length,h.filter(x=>x===0).length,h.filter(x=>x>0).length]
-    }
-    const l=stats(me),r=stats(pal)
-    const comp=card('PLAYING PARTNERS',[])
-    ;['', 'Through','Today','Birdies or better','Pars','Bogeys or worse'].forEach((label,i)=>{
-     const line=document.createElement('div');line.className='row154';line.style.cssText='display:grid;grid-template-columns:42% 29% 29%;padding:.38em;text-align:center'
-     line.innerHTML='<span>'+label+'</span><span>'+esc(i?l[i-1]:name(me.p))+'</span><span>'+esc(i?r[i-1]:name(pal.p))+'</span>';comp.append(line)
-    })
-    items.push([comp,4300,null,true])
-   }
-   if(e.r===4&&n>=13&&n<18&&e.i!==15&&n%2){
-    const total=new Map(T.standings().map(a=>[a.me?null:a.name,a.points]))
-    const old=[...total.keys()]
-    for(const a of T.rows(e)){
-     const key=a.p.id?a.p.name:null
-     total.set(key,(total.get(key)||0)+T.points({...e,result:'Projected'},a))
-    }
-    const order=[...total].sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>[(i+1)+'   '+(k||pro.name),v,k]).filter((a,i)=>i<3||a[2]===null)
-    const pts=card(window.pack115.tour[0]?'PROJECTED FEDEXCUP':'PROJECTED SEASON POINTS',order.map(a=>a.slice(0,2)),'If current positions hold')
-    const prior=order.slice().sort((a,b)=>old.indexOf(a[2])-old.indexOf(b[2]))
-    pts.querySelectorAll('.row154').forEach((r,i)=>r.dataset.delta=prior.indexOf(order[i])-i)
-    items.push([pts,3400])
-   }
-   if(e.r>=3&&n<18&&n%3===0){
-    const best=win(rows),other=100-best.reduce((s,x)=>s+x[2],0)
-    items.push([card('WIN PROBABILITY',[...best,['Others',other+'%',other]],'Estimate • Round '+e.r),3400])
-   }
-  }
-  pending=items.filter(([el])=>!['LEADERBOARD','SECOND ROUND'].includes(el.firstChild.textContent))
-  const id=++epoch
-  const valid=()=>dialog.open&&host.isConnected&&epoch===id
-  async function play(){
-   const wait=t=>new Promise(resolve=>setTimeout(resolve,t))
-   for(const [panel,ms,start,extend] of items){
-    if(!valid())return
-    if(!extend){
-     motion(host,[{transform:'perspective(900px) rotateX(0)'},{transform:'perspective(900px) rotateX(90deg)'}],250)
-     await wait(245);if(!valid())return
-     host.style.display='none'
-    }
-    pending=pending.filter(entry=>entry[0]!==panel)
-    panel.classList.add('sim154')
-    panel.style.cssText='position:relative;inset:auto;margin:auto;grid-column:1/-1;width:min(85vw,48em);font-size:clamp(11px,1.35vw,17px)'
-    host.after(panel)
-    if(!extend)motion(panel,[{transform:'perspective(900px) rotateX(-90deg)'},{transform:'none'}],250)
-    else motion(panel,[{clipPath:'inset(0 0 100%)',scale:panel.textContent.includes('PARTNERS')?'.65 1':'1'},{clipPath:'inset(0)',scale:'1'}],600)
-    start?.();decorate(panel,panel.firstChild.textContent)
-    if(panel.firstChild.textContent.includes('STROKES GAINED'))motion(panel.firstChild,[{translate:'0 350%',background:'#f5bd31'},{translate:'0 0'}],600)
-    if(panel.firstChild.textContent.includes('WIN PROBABILITY')||panel.firstChild.textContent.startsWith('PROJECTED')){
-     panel.querySelectorAll('.row154').forEach((r,i)=>{
-      const col=r.querySelector('strong'),old=col.cloneNode()
-      old.textContent=rows[i]?signed(rows[i].total):'–'
-      old.style.cssText='position:absolute;inset:0 0 0 auto'
-      r.style.position='relative';r.append(old);motion(old,[{opacity:1},{opacity:0}],450);setTimeout(()=>old.remove(),435)
-     })
-    }
-    await wait(ms);if(!valid())return
-    if(!extend){motion(panel,[{transform:'none'},{transform:'perspective(900px) rotateX(-90deg)'}],250);await wait(245)}
-    panel.remove();host.style.display=''
-    if(!extend)motion(host,[{transform:'perspective(900px) rotateX(90deg)'},{transform:'none'}],250)
-    await wait(600)
-   }
-  }
-  if(window.weather140.rain>.88&&rainAt!==roundData.seed){rainAt=roundData.seed;delayRain(host);delay.addEventListener('close',play,{once:true})}
-  else play()
- }
- function recent(host,e){
-  const results=T.db.history.flat().map(a=>[a[0],a[1]==='Finished'?a[2]:a[1]])
-  for(const ev of Object.values(T.db.events))if(ev.result&&ev!==e)results.push([T.events[ev.i].name,ev.result==='Finished'?T.rows(ev).find(a=>!a.p.id)?.pos:ev.result])
-  if(!results.length)return
-  const strip=card('LAST FIVE STARTS',[],results.slice(-5).reverse().map(a=>a[1]).join('   •   '),'sim154')
-  host.after(strip);motion(strip,unfold);setTimeout(()=>{motion(strip,unfold.slice().reverse());setTimeout(()=>strip.remove(),400)},2600)
- }
- function spotlight(el,args){
-  const rows=[...el.querySelectorAll('.row154')]
-  const target=rows.find(r=>r.textContent.includes(args[1][0][0]))
-  for(const r of rows)if(r!==target)motion(r,[{scale:'1'},{scale:'1 0',opacity:0}],330)
-  setTimeout(()=>{if(!el.isConnected)return
-   const big=card(...args);el.replaceChildren(...big.children)
-   motion(el.children[1],[{scale:'.7'},{scale:'1'}]);motion(el.lastChild,unfold,400,260)
-  },320)
+  return new Map(rows.map(a=>[a,Math.round((hits.get(a)||0)/6)]))
  }
  function history(n){
-  const e=event(),key='links.holes154.'+index
-  let data={}
-  try{data=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
-  if(e&&!e.playoff){
-   const record=data[e.seed]??={}
-   for(let j=0;j<e.r-1;j++){
-    if(record[j])continue
-    record[j]=course.holes.map((h,k)=>e.field.filter(p=>!p.wd&&!(p.out&&j>1)&&Number.isFinite(p.holes[j][k])).map(p=>h.par+p.holes[j][k])).map(a=>[a.reduce((s,v)=>s+v,0),a.length])
-   }
-   if(e.r>1)try{localStorage.setItem(key,JSON.stringify(data))}catch{}
-  }
-  let total=0,count=0
-  for(const ev of Object.values(data))for(const rd of Object.values(ev)){
-   total+=rd[n-1][0];count+=rd[n-1][1]
-  }
+  const e=event()
+  if(n!==(roundData.first42||1)||e?.playoff)return
   if(mode==='Off'||mode==='Minimal'||!e)return
   const rows=field(e),me=rows.find(a=>!a.p.id)
   if(!me)return
   let el
-  if(n===1){
+  {
    const order=rows.slice().sort((a,b)=>b.tee-a.tee),pairs=[]
    for(let j=0;j+1<Math.min(6,order.length);j+=2)pairs.unshift([name(order[j+1].p)+' / '+name(order[j].p),T.clock(order[j+1].tee)])
-   el=e.r===4?card('SUNDAY PAIRINGS',pairs,'Projected groups • Local time'):card('FEATURED GROUP',[me,...partners(rows,me).slice(0,e.r===3?1:2)].map(a=>[name(a.p),signed(a.total)]),'Round '+e.r+' • '+T.clock(me.tee))
+   el=e.r===4?card('FINAL PAIRINGS',pairs,'Projected groups • Local time'):card('FEATURED GROUP',[me,...partners(rows,me).slice(0,e.r===3?1:2)].map(a=>[name(a.p),signed(a.total)]),'Round '+e.r+' • '+T.clock(me.tee))
    el.style.cssText='position:absolute;left:0;bottom:105%;width:min(65vw,26em)'
-   ;[...el.querySelectorAll('.row154')].reverse().forEach((r,i)=>motion(r,[{translate:'0 100%',opacity:0},{translate:'0 0'}],400,i*220))
-  }else{
-   const av=course.holes.map((h,j)=>{
-    const sample=rows.filter(a=>a.thru>j).map(a=>a.p.holes[e.r-1][j]).filter(Number.isFinite)
-    return sample.length?avg(sample):null
-   }),d=av[n-1]
-   if(count&&(n%2||d==null))el=card('HISTORICAL SCORING',[['Average',(total/count).toFixed(2)]],count+' recorded field scores')
-   else if(d!=null)el=card('HOLE DIFFICULTY',[['Rank '+(1+av.filter(x=>x!=null&&x>d).length)+' / '+av.filter(x=>x!=null).length,(hole.par+d).toFixed(2)]],'Field scoring average')
-   if(!el)return
-   el.style.cssText='position:absolute;bottom:0;left:calc(100% + 1rem);width:min(42vw,23em)'
-   const wipe=[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}]
-   motion(el,wipe,430);setTimeout(()=>{if(el.isConnected){motion(el,wipe.reverse(),380);setTimeout(()=>el.remove(),375)}},2140)
+   ;[...el.querySelectorAll('.row154')].reverse().forEach((r,i)=>move(r,[{translate:'0 100%',opacity:0},{translate:'0 0'}],400,i*220))
   }
   return el
- }
- function pressure(){
-  const e=event()
-  if(!e||lie!=='Green'||(!e.playoff&&(e.r!==4||hole.hole!==18)))return
-  const rows=field(e),me=rows.find(a=>!a.p.id),others=rows.filter(a=>a.p.id)
-  if(!me||!others.length||(!e.playoff&&!others.every(a=>a.thru===18)))return
-  if(e.playoff&&roundData.strokes+1>hole.par+1)return
-  const diff=me.total+roundData.strokes+1-hole.par-others[0].total
-  if(!e.playoff&&diff!==0&&diff!==-1)return
-  const delta=roundData.strokes+1-hole.par
-  offer(11,e.playoff?'SUDDEN DEATH':diff?'MUST MAKE TO WIN':'MUST MAKE TO FORCE A PLAYOFF',[[({'-2':'Eagle','-1':'Birdie',0:'Par',1:'Bogey'})[delta]||signed(delta),fmt(dist(ball,pin))]],e.playoff?'Playoff putt':'Final round')
- }
- function shotEnd(){
-  clear()
-  if(practice||mode==='Off')return
-  const e=event(),n=hole.hole,y=Math.round(dist(ball,shot.p)/yd)
-  const expectation=(d,green)=>d<.1?0:green?1+Math.min(1.5,1.35*(1-Math.exp(-d/5))):2.15+Math.sqrt(d)*.106
-  const sg=roundData.sg155??=[0,0,0,0],before=dist(ball,pin)
-  sg[lie==='Green'?3:!roundData.strokes&&hole.par>3?0:before<28?2:1]+=expectation(before,lie==='Green')-1-(behind(shot.result)?1+expectation(before,lie==='Green'):expectation(dist(shot.p,pin),shot.result==='Green'))
-  if(!roundData.strokes&&club===0&&lie==='Tee'&&!behind(shot.result)&&y>(roundData.drive154||0)){
-   roundData.drive154=y
-   offer(6,'YOUR LONGEST DRIVE TODAY',[[pro.name,y+' YD']],'Hole '+n+' • '+Math.round(shot.carry/yd)+' carry  •  '+(y-Math.round(shot.carry/yd))+' net roll')
-  }
-  if(shot.result==='Green'){
-   const feet=dist(shot.p,pin)/.3048
-   if(club!==13&&shot.carry>30){
-    const yards=Math.round(before/yd)
-    offer(7,'APPROACH PROXIMITY',[['To the pin',Math.floor(feet)+' ft '+Math.floor(feet%1*12)+' in'],['Shot distance',y+' yd'],['Est. field avg.',Math.round(6+.13*yards)+' ft']], 'From '+yards+' yd')
-   }
-  }
  }
  function trace(t){
   if(mode==='Off'||!shot.air||shot.air<75)return
@@ -1917,232 +1690,375 @@ function television154(){
   ctx.fillStyle=({masters:'#006747',open:'#090b24',playoffs:'#075957'})[theme]||'#073454'
   ctx.beginPath();ctx.rect(left,top,w*lim((t-k)/18),26);ctx.clip();ctx.fillRect(left,top,w,26);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(label,left+9,top+18);ctx.restore()
  }
- const motion=(el,frames,duration=400,delay=0)=>!reduced&&el.animate(frames,{duration,delay,easing:'ease-in-out',fill:'backwards'})
- const unfold=[{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0)'}]
- const slide=[{opacity:0,transform:'translateX(35px)'},{opacity:1,transform:'none'}]
- const rowSel='.line80,.tvRow'
- function moves(rows){
-  const prev=new Map(lastRows)
-  lastRows=rows.map(a=>[a.p.id,Number(String(a.pos).replace(/^T/,''))])
-  return lastRows.map(([id,rank])=>prev.has(id)?prev.get(id)-rank:0)
- }
- function lift(x,d,mine){
-  if(!d)return
-  x.style.position='relative';x.style.zIndex=mine?4:2
-  motion(x,[{transform:'translateY('+Math.max(-8,Math.min(8,d))*100+'%)'},{transform:'none'}],600)
-  if(mine)motion(x,[{boxShadow:'inset 0 0 20px #ffd345'}, {boxShadow:'none'}],2400)
-  const tag=document.createElement('small')
-  tag.style.cssText='position:absolute;right:0;top:0;height:100%;display:grid;place-items:center;background:#092338;color:'+(d>0?'#8dffbc':'#ff9282')+';width:3em;font:bold 12px Arial'
-  tag.textContent=(d>0?'▲':'▼')+Math.abs(d);x.append(tag);setTimeout(()=>tag.remove(),3000)
- }
- let pending=[],firstFly='',lastKey='',epoch=0
+ const boardEl=()=>$('tourButton'),bug=()=>$('score')?.querySelector('.dist80,.tvDistance')
+ const line='.line80,.tvRow'
+ const nodes=()=>[...boardEl().querySelectorAll(line)]
+ const move=(x,frames,ms=400,delay=0)=>!reduced&&x.animate(frames,{duration:ms,delay,easing:'ease-in-out',fill:'backwards'})
+ const reveal=[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}]
+ const style=document.createElement('style')
+ style.textContent=`
+ #hud #tourButton[data-live] {overflow:hidden;display:block}
+ #hud #tourButton[data-live] :is(.line80,.tvRow){display:grid!important;position:relative}
+ #hud #tourButton[data-live] :is(.line80,.tvRow)>*{position:relative;z-index:1}
+ #hud #tourButton[data-live] .fill156:before{content:'';position:absolute;inset:0 0 0 auto;width:var(--width);background:#00244c;animation:bar156 .8s ease-out;transform-origin:right}
+ @keyframes bar156{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ #hud #tourButton[data-live] .fill156 :is(b,em){background:transparent!important;color:white;box-shadow:none;border:none;white-space:nowrap}
+ #hud #tourButton[data-live] .fill156 span{color:white}
+ #hud #tourButton .title156{background:#102d41;color:white;text-align:center;font:bold .93em/1.65 Georgia}
+ #hud #tourButton .stripe156{text-align:center;background:#ffc738;color:#10243a;font-weight:700}
+ #hud #tourButton .dual156{display:grid;grid-template-columns:24% 52% 24%;align-items:center;text-align:center;border-bottom:1px solid #fff4;font:inherit}
+ #hud #tourButton .dual156 span{font-size:.82em}
+ #hud #score:has(.streak156){grid-template-rows:1.61em 1.27em auto!important;overflow:visible!important;height:auto!important}
+ #hud #score .streak156{width:100%!important;display:block!important;padding:.32em 0;line-height:1.35!important;height:auto!important}
+ .streak156 div{display:flex;justify-content:center;gap:1.1em;flex-wrap:wrap}
+ .streak156 i{font:inherit}.streak156 b{display:inline-grid;place-content:center;margin-left:.28em;width:1.35em;height:1.35em;border:1px solid;border-radius:50%}
+ #hud #tourButton[data-live=rain]{width:min(38vh,65vw,360px);pointer-events:auto}
+ #tourButton .radar156{position:relative;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+ #tourButton .radar156 img{width:100%;height:auto;display:block;aspect-ratio:1}
+ .radar156:after{content:'';position:absolute;inset:-40%;background:radial-gradient(ellipse 20% 12%,#cd171ddc,#ffbb0099 40%,#00af7188 76%,transparent);animation:storm156 15s linear forwards}
+ @keyframes storm156{from{translate:calc(-1 * var(--x)) calc(-1 * var(--y))}to{translate:var(--x) var(--y)}}
+ @media(prefers-reduced-motion:reduce){.fill156:before,.radar156:after{animation:none!important}}
+ `
+ document.head.append(style)
+ let saved=null,prior=[],seen='',first='',due=[],active=null,until=0,readyAt=0,movement=new Map(),streakUntil=0,nearUntil=0,storm='',rainTimer,drive=0
+ const rank=a=>parseInt(String(a.pos).replace('T',''),10)
+ const mine=x=>x.matches('.mine80,.top81,.extra32')
  function board(){
-  const b=$('tourButton'),e=event()
-  if(!b||!e||mode==='Off')return
-  const rows=field(e),key=e.r+':'+rows.map(a=>a.p.id+':'+a.pos).join('/')
-  if(key===lastKey)return
-  lastKey=key
-  const ds=moves(rows)
-  b.querySelectorAll(rowSel).forEach((x,i)=>{
-   if(x.matches('.mine80,.top81,.extra32'))i=rows.findIndex(a=>!a.p.id)
-   if(rows[i])lift(x,ds[x.dataset.idx||i],!rows[x.dataset.idx||i].p.id)
-  })
- }
- function list(rows,cut=false){
-  const el=card(cut?'SECOND ROUND':'LEADERBOARD',[])
-  el.style.cssText='position:relative;inset:auto;width:100%;font-size:inherit'
-  const viewport=document.createElement('div'),strip=document.createElement('div')
-  viewport.style.overflow='hidden';viewport.append(strip);el.append(viewport)
-  let limit,k=-1
-  if(cut&&rows.length>50){
-   limit=Math.max(rows[49].total,T.hosted(event().i)?rows[0].total+10:-Infinity)
-   k=rows.findIndex(a=>a.total>limit)
-  }
-  const myIndex=rows.findIndex(a=>!a.p.id)
-  if(!cut&&rows.findIndex(a=>!a.p.id)>=9)rows=[...rows.slice(0,8),rows.find(a=>!a.p.id)]
-  const all=rows.map((a,i)=>{
-   if(i===k){
-    const bar=document.createElement('div');bar.className='highlight154';bar.style.cssText='height:1.65em;padding:0;line-height:1.65em'
-    bar.textContent='PROJECTED CUT   '+signed(limit);strip.append(bar)
-    motion(bar,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],470,4000)
+  const e=event(),b=boardEl()
+  if(!e||!b||mode==='Off'||practice)return
+  const rows=field(e),now=performance.now()
+  if(active&&!b.querySelector('[data-part156]'))stop()
+  nodes().forEach((r,i)=>{
+   const a=mine(r)?rows.find(x=>!x.p.id):rows[i]
+   if(!a)return
+   const old=prior.findIndex(x=>x.p.id===a.p.id)
+   if(old>=0&&rank(prior[old])!==rank(a)&&!movement.has(a.p.id)){
+    movement.set(a.p.id,{d:rank(prior[old])-rank(a),end:now+3000})
+    const offset=Math.max(-8,Math.min(8,old-rows.indexOf(a)))
+    r.style.position='relative';r.style.zIndex=mine(r)?3:2
+    move(r,[{translate:'0 '+offset*100+'%'},{translate:'0 0'}],600)
+    if(mine(r))move(r,[{boxShadow:'inset 0 0 20px #ffdb44'},{boxShadow:'none'}],2400)
    }
-   const r=document.createElement('div');r.className='row154';if(!a.p.id)r.dataset.idx=myIndex
-   r.style.cssText='height:1.65em;padding:0 .5em;display:grid;grid-template-columns:2.4em 1fr 3em 2em;align-items:center;white-space:nowrap;text-align:left'
-   if(!a.p.id){r.style.background='#ffc946';r.style.color='#092338'}
-   const pos=i&&rows[i-1].total===a.total?'':String(a.pos).replace(/^T/,'')
-   r.innerHTML='<span>'+esc(pos)+'</span><span style="overflow:hidden">'+esc(name(a.p))+'</span><span>'+signed(a.total)+'</span><span>'+(a.thru===18?'F':a.thru||'–')+'</span>'
-   strip.append(r);return r
+   const cue=movement.get(a.p.id),em=r.querySelector('em')
+   if(cue&&cue.end>now&&em){
+    const value=em.textContent
+    em.dataset.thru=value;em.textContent=(cue.d>0?'↑':'↓')+Math.abs(cue.d)
+    em.style.color=cue.d>0?'#a7ffc4':'#ffada2'
+    setTimeout(()=>{em.textContent=value;em.style.color='';delete em.dataset.thru},cue.end-now)
+   }
   })
-  viewport.style.height='14.85em'
-  if(k>0){
-   const target=i=>'translateY(-'+Math.max(0,Math.min(rows.length-8,i-4))*1.65+'em)'
-   const me=rows.findIndex(a=>!a.p.id)
-   strip.style.transform=target(k)
-   motion(strip,[{transform:'none'},{transform:target(k)}],4000)
-   for(const r of all.slice(k-2,k+2))motion(r,[{filter:'none'},{filter:'brightness(1.85)'},{filter:'none'}],700,4400)
-   if(!reduced)strip.animate([{transform:target(k)},{transform:target(me+(me>=k?1:0))}],{delay:7470,duration:1000,easing:'ease-in-out',fill:'forwards'})
-  }
-  return {el,all,k}
+  pressure(e,rows)
  }
- function scrollCut(e,n){
-  if(!e||e.r!==2||!T.hasCut(e.i)||n%4||roundData.strokes||mode==='Minimal'||roundData.cut155===n)return
-  const panel=list(field(e),true)
-  if(panel.k<1)return
-  roundData.cut155=n
-  current=panel.el;mount(current,'CUT');expires=performance.now()+9150
+ function stop(){
+  if(!active)return
+  active=null;clearInterval(rainTimer)
+  const b=boardEl()
+  delete b.dataset.live;b.style.removeProperty('width')
+  if(saved&&b.querySelector('[data-part156]'))b.replaceChildren(...saved)
+  saved=null
  }
- function mount(el,title){
-  const bug=/STREAK|MUST MAKE/.test(title),prox=title==='APPROACH PROXIMITY'
-  const source=$(bug?'score':prox?'distance34':'tourButton')
-  const r=source?.getBoundingClientRect()
-  document.body.append(el)
-  el.style.cssText='position:fixed;inset:auto;font-size:clamp(11px,1vw,15px);width:min(90vw,24em);text-align:left'
-  if(bug&&r?.width){
-   Object.assign(el.style,{left:r.left+'px',top:r.bottom+'px',width:r.width+'px'})
-   motion(el,unfold)
+ function title(text){
+  const b=boardEl()
+  let h=b.querySelector('.tvRound,section')
+  if(!h){h=document.createElement('div');h.className='title156';nodes()[0].before(h)}
+  h.textContent=text;h.dataset.part156='1';move(h,[{opacity:0},{opacity:1}])
+ }
+ function label(text,cls=''){
+  const x=document.createElement('div');x.className=cls;x.textContent=text;return x
+ }
+ function pressure(e,rows){
+  const box=bug()
+  if(!box||lie!=='Green'||(!e.playoff&&(e.r!==4||hole.hole!==18)))return
+  const me=rows.find(a=>!a.p.id),others=rows.filter(a=>a.p.id)
+  if(!me||!others.length)return
+  let diff
+  if(e.playoff){
+   // Use the same seeded hole scores as Tour28.extra without advancing the playoff.
+   let seed=e.seed+e.playoff.n*98371
+   const scores=e.playoff.ids.map(id=>{
+    const x=((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+    return id===0?Infinity:x<.21?-1:x<.85?0:1
+   })
+   diff=roundData.strokes+1-hole.par-Math.min(...scores)
   }else{
-   Object.assign(el.style,{bottom:Math.max(12,r?.height?innerHeight-r.bottom:20)+'px',[prox?'left':'right']:prox?'2vw':'2vw'})
-   if(r?.width){
-    if(!prox)el.style.right=Math.max(5,innerWidth-r.right)+'px'
-    else el.style.bottom=Math.max(10,innerHeight-r.top+6)+'px'
-    if(title==='CUT')el.style.width=Math.max(212,r.width)+'px'
-    const dest=el.getBoundingClientRect()
-    if(!prox){
-     source.classList.add('hidden155')
-     el.cleanup=()=>source.classList.remove('hidden155')
-    }
-    motion(el,[{transform:'translate('+(r.left-dest.left)+'px,'+(r.top-dest.top)+'px) scale('+r.width/dest.width+','+r.height/dest.height+')',transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],450)
-   }else enter(el)
+   if(others.some(a=>a.thru!==18))return
+   diff=me.total+roundData.strokes+1-hole.par-others[0].total
   }
-  decorate(el,title)
- }
- function decorate(el,title){
-  if(title==="SECOND ROUND"||title==="LEADERBOARD"||title==="CUT"||title==="TOUR UPDATE")return
-  el.querySelectorAll(".row154").forEach((r,i)=>{
-   if(title==='WIN PROBABILITY'){
-    const bar=document.createElement('div')
-    bar.style.cssText='position:absolute;inset:0 auto 0 0;background:#ffffff35;pointer-events:none;transform-origin:left;width:var(--v)'
-    r.style.position='relative';r.prepend(bar);motion(bar,[{scale:'0 1'},{scale:'1'}],800)
-   }else if(title.startsWith('PROJECTED')){
-    const v=r.querySelector('strong'),to=Number(v.textContent),start=performance.now()
-    if(!reduced)requestAnimationFrame(function count(t){if(!v.isConnected)return;const u=lim((t-start)/800);v.textContent=Math.round(to*u);if(u<1)requestAnimationFrame(count)})
-    motion(r,[{opacity:0,transform:'translateY('+r.dataset.delta+'00%)'},{opacity:1,transform:'none'}],800)
-   }else motion(r,slide,340,i*100)
-  })
-  if(el.querySelector('.foot154'))motion(el.lastChild,unfold,350,400)
-  if(title==='BIRDIE STREAK'){
-   const row=el.querySelector('.row154');row.replaceChildren()
-   row.style.cssText='display:flex;justify-content:center;gap:.35em;padding:.45em;flex-wrap:wrap'
-   let i=0
-   for(const s of streak()){const c=document.createElement('span');c.textContent=s;c.style.cssText='border:2px solid currentColor;border-radius:50%;width:1.6em;line-height:1.6em;text-align:center';row.append(c);motion(c,[{scale:'0'},{scale:'1.2'},{scale:'1'}],280,300+i++*150)}
-  }
+  if(diff!==0&&diff!==-1)return
+  const majors=[5,9,11,13],wins=T.wins()
+  const firstMajor=majors.includes(e.i)&&!majors.some(i=>wins[i]?.length)
+  box.textContent=diff===0?(e.playoff?'To Extend Playoff':'To Force a Playoff'):firstMajor?'For First Major Win':!wins.some(w=>w.length)?(window.pack115.tour[0]?'For First PGA Tour Win':'For First Tour Win'):'For the Win'
+  box.style.width='100%'
  }
  function streak(){
-  const a=[]
-  for(let i=roundData.n-2;i>=0&&roundData.scores[i]===course.holes[i].par-1;i--)a.unshift(roundData.scores[i])
-  return a
+  const arr=[],box=bug()
+  for(let j=roundData.n-2;j>=0&&roundData.scores[j]===course.holes[j].par-1;j--)arr.unshift([j+1,roundData.scores[j]])
+  if(arr.length<3||!box)return
+  box.clean156=box.cloneNode(true);box.classList.add('streak156');box.textContent=arr.length+' birdies in a row'
+  const group=label('');box.append(group)
+  arr.forEach(([n,s],i)=>{
+   const q=document.createElement('i');q.textContent='#'+n
+   const c=document.createElement('b');c.textContent=s;q.append(c);group.append(q)
+   move(c,[{scale:'0'},{scale:'1.2'},{scale:'1'}],340,i*170)
+  })
+  move(box,reveal);streakUntil=performance.now()+5100
  }
- function restore(){current?.cleanup?.()}
- function delayRain(origin=$('tourButton')){
-  const el=delay=document.createElement('dialog');el.id='delay154'
-  const radar=card('WEATHER DELAY',[],venue.file+' • Simulated radar')
-  const map=document.createElement('div');map.className='map154'
-  for(const suffix of ['00','10','01','11']){
-   const tile=new Image();tile.src='radar154/'+index+'-'+suffix+'.jpg';map.append(tile)
+ function shotEnd(){
+  if(practice||mode==='Off')return
+  const y=Math.round(dist(ball,shot.p)/yd),n=hole.hole
+  const stats=roundData.stats156??={}
+  const stat=stats[n]??={}
+  if(!roundData.strokes&&hole.par>3&&!behind(shot.result)){
+   stat.drive=y
+   if(club===0&&y>(roundData.drive154||0)){roundData.drive154=y;drive=y}
   }
-  radar.firstChild.after(map);radar.lastChild.textContent='Esri World Imagery • Simulated radar'
-  const skip=document.createElement('button');skip.textContent='Skip delay • Resume play'
-  el.append(radar,skip);document.body.append(el)
-  let seconds=15
-  const timer=setInterval(()=>{status.textContent='Resuming in '+(--seconds)+'s • Moving '+bearing;if(!seconds)el.close()},1000)
-  skip.onclick=()=>el.close()
-  el.onclose=()=>{clearInterval(timer);el.remove();delay=null;stamp=performance.now();render()}
-  const from=origin?.getBoundingClientRect()
-  el.showModal()
-  const to=el.getBoundingClientRect()
-  if(from?.width)motion(el,[{translate:(from.left-to.left)+'px '+(from.top-to.top)+'px',scale:from.width/to.width+' '+from.height/to.height,transformOrigin:'top left'},{translate:'0 0',scale:'1',transformOrigin:'top left'}],650)
-  const dir=Math.round(windDir*4/Math.PI+8)%8
-  const bearing=['N','NE','E','SE','S','SW','W','NW'][(dir+8)%8]
-  map.style.setProperty('--dx',Math.sin(windDir)*55+'%');map.style.setProperty('--dy',-Math.cos(windDir)*55+'%')
-  const status=document.createElement('div');status.className='foot154';status.textContent='15 s delay • Moving '+bearing
-  map.after(status)
+  if(['Green','Holed'].includes(shot.result)&&roundData.strokes+1<=hole.par-2)stat.gir=true
+  if(shot.result==='Green'&&lie!=='Green')nearUntil=performance.now()+4000
+  const expected=(d,g)=>d<.1?0:g?1+Math.min(1.5,1.35*(1-Math.exp(-d/5))):2.15+Math.sqrt(d)*.106
+  const sg=roundData.sg155??=[0,0,0,0],d=dist(ball,pin)
+  sg[lie==='Green'?3:!roundData.strokes&&hole.par>3?0:d<28?2:1]+=expected(d,lie==='Green')-1-(behind(shot.result)?1+expected(d,lie==='Green'):expected(dist(shot.p,pin),shot.result==='Green'))
  }
- let puttKey=""
+ function proximity(){
+  if(!nearUntil||phase!=='ready'||lie!=='Green'||scouting)return
+  const box=$('pin')
+  if(performance.now()>nearUntil){nearUntil=0;box.innerHTML=box.dataset.old156||box.innerHTML;delete box.dataset.old156;return}
+  if(!box.dataset.old156){box.dataset.old156=box.innerHTML;move(box,[{opacity:0},{opacity:1}])}
+  const text=fmt(dist(ball,pin))+'  ·  '+lie
+  if(box.textContent!==text)box.textContent=text
+  const [x,y,z]=project(ball)
+  if(z>0){box.style.left=lim(x+85,72,innerWidth-80)+'px';box.style.top=lim(y-36,90,innerHeight-56)+'px'}
+ }
+ function present(type,data){
+  const e=event(),b=boardEl(),rows=field(e),lines=nodes(),me=rows.find(a=>!a.p.id)
+  if(!lines.length||!me)return
+  const h=lines[0].getBoundingClientRect().height||22
+  const own=lines.find(mine)||lines[rows.indexOf(me)]
+  saved=Array.from(b.childNodes,n=>n.cloneNode(true))
+  saved.forEach((x,i)=>{
+   if(!x.matches?.(line))return
+   const cell=x.querySelector('em')
+   if(cell?.dataset.thru){cell.textContent=cell.dataset.thru;cell.style.color='';delete cell.dataset.thru}
+  })
+  active=type;b.dataset.live=type;lines[0].dataset.part156='1';until=performance.now()+5100
+  function dual(l,c,r){
+   const x=label('','dual156');x.style.height=h*2+'px'
+   for(const v of [l,c,r])x.append(label(v))
+   b.append(x);move(x,reveal,420,b.querySelectorAll('.dual156').length*95)
+  }
+  if(type==='cut'){
+   const limit=Math.max(rows[49].total,T.hosted(e.i)?rows[0].total+10:-Infinity)
+   const k=rows.findIndex(a=>a.total>limit)
+   if(k<1)return stop()
+   const viewport=label(''),track=label('')
+   viewport.dataset.part156='1';viewport.style.cssText='overflow:hidden;height:'+9*h+'px';viewport.append(track)
+   lines[0].before(viewport);lines.forEach(r=>r.remove())
+   rows.forEach((a,i)=>{
+    if(i===k){
+     const bar=label('Projected Cut   '+signed(limit),'stripe156');bar.style.lineHeight=h+'px';track.append(bar)
+     move(bar,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],430,4000)
+    }
+    const r=lines[0].cloneNode(true);r.style.cssText='height:'+h+'px;box-sizing:border-box'
+    if(!a.p.id)r.classList.add(r.matches('.tvRow')?'top81':'mine80')
+    ;[i&&a.total===rows[i-1].total?'':rank(a),name(a.p),signed(a.total),a.thru===18?'F':a.thru||'–'].forEach((v,j)=>{r.children[j].textContent=v;r.children[j].style.color=''})
+    track.append(r)
+    if(Math.abs(i-k+.5)<2)move(r,[{backgroundColor:'transparent'},{backgroundColor:'#ffffff66'},{backgroundColor:'transparent'}],750,4440)
+   })
+   const pos=i=>'translateY(-'+Math.max(0,Math.min(rows.length-8,i-4))*h+'px)'
+   track.style.transform=pos(k);move(track,[{transform:'none'},{transform:pos(k)}],4000)
+   const ix=rows.indexOf(me)
+   if(!reduced)track.animate([{transform:pos(k)},{transform:pos(ix+(ix>=k?1:0))}],{delay:7450,duration:900,easing:'ease-in-out',fill:'forwards'})
+   until+=3900
+  }else if(type==='rain'){
+   title('Rain Delay');lines.forEach(x=>x.remove());until=Infinity
+   const map=label('','radar156')
+   for(const suffix of ['00','10','01','11']){const tile=new Image();tile.src='radar154/'+index+'-'+suffix+'.jpg';map.append(tile)}
+   map.style.setProperty('--x',Math.sin(windDir)*30+'%');map.style.setProperty('--y',-Math.cos(windDir)*30+'%')
+   const direction=['N','NE','E','SE','S','SW','W','NW'][(Math.round(windDir*4/Math.PI)%8+8)%8]
+   const status=label(''),skip=label('Skip delay','stripe156')
+   skip.style.cssText='padding:.5em;cursor:pointer';status.style.fontSize='.83em'
+   const credit=label('Esri World Imagery • Simulated radar')
+   credit.style.cssText='font-size:.76em;text-align:center;padding:.35em 0 0'
+   status.style.cssText='font-size:.88em;text-align:center;padding:.3em'
+   b.append(map,credit,status,skip);move(map,reveal)
+   let sec=15
+   const update=()=>status.textContent='Moving '+direction+' · '+sec+'s'
+   update();rainTimer=setInterval(()=>{if(--sec<=0)stop();else update()},1000)
+  }else if(type==='drive'||type==='news'){
+   const idx=type==='drive'?lines.indexOf(own):rows.findIndex(a=>a.p.id===data.id)
+   const r=lines[idx]
+   if(!r)return stop()
+   r.style.height=2*h+'px';r.style.gridTemplateColumns='10% 55% 35%'
+   r.children[1].style.cssText='font-size:1.16em!important;white-space:normal;line-height:1.05;overflow-wrap:anywhere'
+   move(r.children[1],[{scale:'.86'},{scale:'1'}],500)
+   r.children[2].style.cssText='display:grid;align-content:center;height:100%;font-size:1em'
+   r.children[2].style.gridColumn='3 / -1';r.children[3].style.display='none'
+   move(r,[{height:h+'px'},{height:h*2+'px'}],500)
+   if(type==='drive'){r.children[2].textContent=data+' YD';return}
+   lines.slice(idx+1).forEach(x=>{move(x,[{translate:'0 0'},{translate:'110% 0'}],420);setTimeout(()=>x.remove(),415)})
+   const details=label('');details.style.cssText='text-align:center;padding:.55em;background:#041d3680;color:white'
+   if(data.score!=null){
+    const score=label(data.score)
+    score.style.cssText='margin:.3em auto;width:1.65em;line-height:1.65em;border:2px solid;border-radius:50%;outline:1px solid;outline-offset:3px;font-size:1.4em'
+    details.append(score,label(data.label+' • Hole '+data.hole))
+   }else details.textContent='Takes the lead'
+   setTimeout(()=>{if(r.isConnected){r.after(details);move(details,reveal)}},420)
+  }else if(type==='win'||type==='points'){
+   const points=type==='points'
+   title(points?'Projected Standings':'Win Probability')
+   const order=points?projected(e):rows.slice(0,8),prob=points?null:win(rows)
+   lines.forEach((r,i)=>{
+    if(i>=8||!order[i]){r.remove();return}
+    const a=order[i],v=points?a.points:prob.get(a)||0
+    const share=points?v/Math.max(1,order[0].points)*100:v
+    r.style.setProperty('--width',share+'%');r.classList.add('fill156')
+    if(points){
+     r.classList.remove('mine80','extra32','top81')
+     r.children[0].textContent=i+1;r.children[1].textContent=name(a)
+     r.style.setProperty('grid-template-columns','10% 44% 26% 20%','important')
+     r.children[2].textContent=Math.round(v);r.children[3].textContent=a.delta?(a.delta>0?'↑':'↓')+Math.abs(a.delta):'–'
+    }else{
+     r.children[2].style.gridColumn='3 / -1';r.children[2].textContent=v+'%';r.children[3].style.display='none'
+    }
+    move(r.children[2],[{opacity:0},{opacity:1}],650)
+   })
+  }else if(type==='sg'){
+   title('Strokes Gained')
+   if(!own)return stop()
+   const offset=own.offsetTop-lines[0].offsetTop
+   lines.filter(x=>x!==own).forEach(x=>x.remove());move(own,[{translate:'0 '+offset+'px'},{translate:'0 0'}],600)
+   let total=0,count=0
+   for(let j=0;j<roundData.n-1;j++){
+    const sample=rows.filter(a=>a.p.id&&a.thru>j).map(a=>a.p.holes[e.r-1][j]).filter(Number.isFinite)
+    if(sample.length&&roundData.scores[j]){total+=avg(sample)+course.holes[j].par-roundData.scores[j];count++}
+   }
+   const sg=roundData.sg155||[0,0,0,0],sum=sg.reduce((a,b)=>a+b,0)
+   if(!count)total=sum
+   ;['Off the tee','Approach','Around green','Putting','Total'].forEach((key,i)=>{
+    const v=i===4?total:sg[i]+(total-sum)/4,x=label('')
+    x.style.cssText='display:flex;justify-content:space-between;padding:.2em .6em;border-top:1px solid #fff4'
+    x.append(label(key),label((v>0?'+':'')+v.toFixed(2)));b.append(x);move(x,reveal,320,500+i*90)
+   })
+   b.append(label('Estimated breakdown'))
+  }else if(type==='compare'){
+   const other=partners(rows,me)[0];if(!other)return stop()
+   title('');const head=b.querySelector('.tvRound,section,.title156')
+   head.style.cssText='display:flex;justify-content:space-between;padding:.25em .5em'
+   head.append(label(name(me.p)),label(name(other.p)))
+   lines.forEach(x=>x.remove())
+   b.style.width='min(17em,70vw)'
+   const stats=Object.values(roundData.stats156||{}),drives=stats.map(a=>a.drive).filter(Number.isFinite)
+   const scores=a=>a.p.holes[e.r-1].slice(0,a.thru).filter(Number.isFinite)
+   // Opponents only have hole scores. Derive stable simulated shot stats for this round.
+   const partnerScores=scores(other),lengths=[]
+   let seed=(e.seed+other.p.id*281+e.r*4099)>>>0,gir=0
+   const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+   const base=282+random()*29
+   partnerScores.forEach((delta,j)=>{
+    if(course.holes[j].par>3)lengths.push(base+random()*36-18)
+    if(random()<(delta<0?.94:delta===0?.7:.27))gir++
+   })
+   dual(drives.length?Math.round(avg(drives)):'–','AVG DRIVE',lengths.length?Math.round(avg(lengths)):'–')
+   dual(stats.length?stats.filter(x=>x.gir).length+'/'+stats.length:'–','GIR',partnerScores.length?gir+'/'+partnerScores.length:'–')
+   dual(scores(me).filter(v=>v<0).length,'BIRDIE OR BETTER',scores(other).filter(v=>v<0).length)
+   dual(signed(me.today||0),'TODAY',signed(other.today||0))
+   const note=label('Partner drive and GIR simulated');note.style.cssText='font-size:.8em;text-align:center;padding:.3em';b.append(note)
+  }
+ }
+ function projected(e){
+  const table=new Map(T.standings().map((v,i)=>[v.me?null:v.name,{name:v.name,points:v.points,old:i+1}]))
+  for(const a of T.rows(e)){
+   const key=a.p.id?a.p.name:null
+   const entry=table.get(key)||{name:a.p.name,points:0}
+   entry.points+=T.points({...e,result:'Projected'},a);table.set(key,entry)
+  }
+  return [...table.values()].sort((a,b)=>b.points-a.points).slice(0,8).map((a,i)=>({...a,delta:a.old?a.old-i-1:0}))
+ }
+ function schedule(e,n){
+  const rows=field(e)
+  const changed=prior.length&&rows.some((a,i)=>(i<8||!a.p.id)&&rank(a)!==rank(prior.find(o=>o.p.id===a.p.id)||a))
+  if(prior.length&&!e.playoff){
+   let story
+   for(const a of rows.slice(0,8)){
+    const old=prior.find(b=>b.p.id===a.p.id)
+    if(!old)continue
+    for(let j=old.thru;j<a.thru;j++){
+     const delta=a.p.holes[e.r-1][j]
+     if(delta<=-2)story={id:a.p.id,score:course.holes[j].par+delta,hole:j+1,label:delta===-2?'Eagle':'Albatross'}
+    }
+   }
+   if(!story&&rows[0].total<rows[1]?.total&&(rows[0].p.id!==prior[0].p.id||prior[0].total===prior[1]?.total))story={id:rows[0].p.id}
+   if(story)due.push(['news',story])
+  }
+  if(changed){
+   movement.clear()
+   bug29();board()
+  }
+  prior=rows
+  readyAt=performance.now()+(changed?3100:300)
+  if(mode==='Minimal'||e.playoff||roundData.strokes)return
+  if(e.r===2&&T.hasCut(e.i)&&rows.length>50&&n%4===0)due.unshift(['cut'])
+  if(e.r===4&&n>=10&&n%2===0)due.unshift(['win'])
+  if(e.r===4&&n>=13&&n%2&&e.i!==15)due.push(['points'])
+  if(n>1&&(n-1)%6===0)due.push(['sg'])
+  if(n>1&&(n-1)%9===0)due.push(['compare'])
+ }
  function tick(){
-  if(!roundData||!hole||practice||document.hidden)return
+  if(!roundData||!hole||practice||document.hidden||mode==='Off')return
   const e=event(),n=hole.hole,now=performance.now()
-  if(phase!=='ready'||dialog.open||scouting||air140.active()||delay)restore()
-  if(mode==='Off'||phase!=='ready'||dialog.open||scouting||air140.active()||delay){
-   if(current){current.remove();current=null}
+  if(phase!=='ready'||dialog.open||scouting||air140.active()){
+   if(active&&active!=='rain')stop()
    return
-  }
-  if(n===1&&e&&!e.playoff&&!roundData.strokes&&firstFly!==e.seed+'/'+e.r&&mode!=='Minimal'){
-   firstFly=e.seed+'/'+e.r
-   if(!reduced){air140.startCut(false);return}
   }
   const key=[roundData.seed,e?.r,n,e?.playoff?.n].join('/')
   if(seen!==key){
-   if(seen.split('/')[1]!==String(e?.r))previous=[]
-   seen=key;clear()
-   if(!roundData.strokes){
-    teeCards(n,e)
-    if(streak().length>=3)offer(8,'BIRDIE STREAK',[[pro.name,streak().length+' straight']])
+   if(active)stop()
+   if(seen.split('/')[1]!==String(e?.r))prior=[]
+   seen=key;due=[];streakUntil=0
+   if(e)schedule(e,n)
+   if(!roundData.strokes&&n===(roundData.first42||1)&&!e?.playoff&&first!==key){
+    first=key
+    if(!reduced){air140.startCut(false);return}
    }
-   pressure()
   }
-  if(lie==='Green'&&puttKey!==key+'/'+roundData.strokes){
-   puttKey=key+'/'+roundData.strokes
-   if(!queue.some(x=>x.priority===11))pressure()
+  if(streakUntil===0&&!roundData.strokes){streakUntil=-1;streak()}
+  if(streakUntil>0&&now>=streakUntil){streakUntil=-1;const x=bug();if(x?.classList.contains('streak156'))x.replaceWith(x.clean156)}
+  if(!e)return
+  if(active&&now>=until)stop()
+  if(active)return
+  if(window.weather140.rain>.88&&storm!==roundData.seed&&!roundData.strokes){
+   storm=roundData.seed;present('rain');return
   }
-  if(window.weather140.rain>.88&&rainAt!==roundData.seed&&!roundData.strokes){
-   rainAt=roundData.seed;delayRain();return
-  }
-  if(current&&now>expires){restore();
-   const el=current;current=null
-   if(reduced)el.remove()
-   else el.animate([{opacity:1,clipPath:'inset(0)'},{opacity:0,clipPath:'inset(90% 0 0)'}],{duration:200}).onfinish=()=>el.remove()
-  }
-  if(current)return
-  if(pending.length&&!roundData.strokes&&e&&(!queue.length||queue[0].priority<8)){
-   const [el,ms]=pending.shift();current=el
-   mount(el,el.firstChild.textContent);expires=now+ms
-   return
-  }
-  if(!queue.length||queue[0].priority<8)scrollCut(e,n)
-  if(current||!queue.length)return
-  const {args,priority}=queue.shift()
-  $('air140')?.remove()
-  if(args[0]==='TOUR UPDATE'&&e){current=list(field(e)).el;spotlight(current,args)}
-  else current=card(...args)
-  mount(current,args[0])
-  if(args[0]==='YOUR LONGEST DRIVE TODAY'){
-   const from=$('tourButton')?.querySelector('.mine80,.top81,.extra32')
-   if(from)motion(current.children[1],[{scale:'1 .45',translate:'0 15px'},{scale:'1',translate:'0 0'}],510)
-  }
-  expires=priority===11?Infinity:now+(priority>=8?6000:4200)
+  if(drive){present('drive',drive);drive=0;return}
+  if(due.length&&now>=readyAt)present(...due.shift())
  }
- function cancel(){pending=[];clear();restore();$('air140')?.remove()}
- return {tick,cancel,board,trace,shotEnd,between,history,get mode(){return mode}}
+ function cancel(){
+  due=[];drive=0;stop()
+  const x=bug()
+  if(x?.clean156)x.replaceWith(x.clean156)
+  if(nearUntil){const p=$('pin');if(p.dataset.old156)p.innerHTML=p.dataset.old156;delete p.dataset.old156;nearUntil=0}
+ }
+ document.addEventListener('click',ev=>{
+  if(active==='rain'&&boardEl().contains(ev.target)){ev.stopImmediatePropagation();ev.preventDefault();stop()}
+ },true)
+ return {tick,cancel,board,trace,shotEnd,proximity,history,get rain(){return active==='rain'},get mode(){return mode}}
 }
 const base154=install24
 install24=function(html,player){
  return base154(html,player)
  .replace('const air140=(()=>{',()=>television154.toString()+'\nconst tv154=television154()\nconst air140=(()=>{')
- .replace('step.onclick=tick\n  schedule()', 'step.onclick=tick\n  if(dialog.querySelector(".sim154"))timer=setTimeout(schedule,3000);else schedule()')
- .replace('function note(tag,title){','function note(tag,title){if(tv154.mode==="Off")return;')
- .replace('pace.remove()', 'tv154.between(true);pace.remove()')
+ .replace('function situation(){','function situation(){return;')
  .replace('fade=lim(1-(clockShot()-air)/30)', 'fade=t<air?1:lim(1-(performance.now()-(shot.landed155??=performance.now())-2000)/450)')
  .replace(/const start=Math.max\(0,end-Math.round\(mix\(135,32,.*$/m,'const start=0')
- .replace('function act(){',"function act(){if(phase==='ready'&&!dialog.open&&!scouting)tv154.cancel();")
+ .replace('function act(){',"function act(){if(tv154.rain)return;if(phase==='ready'&&!dialog.open&&!scouting)tv154.cancel();")
  .replace('function swing(error){','function swing(error){tv154.cancel();')
  .replace('function finish(){','function finish(){tv154.shotEnd();')
  .replace('for(let k=start+(3-start%3)%3;k<=end;k+=3)', 'for(let k=start;k<=end;k+=Math.max(3,Math.ceil(air/125)))')
  .replace('function track30(p,t){','function track30(p,t){tv154.trace(t);')
  .replace('if(fade>0&&end>1)',"if(tv154.mode!=='Off'&&fade>0&&end>1)")
+
+ .replace(/(if\(!going\)\{\$\('pin'\).style.left[^\n]+)/,'$1;tv154.proximity()')
  .replace('map();bug29()','map();bug29();tv154.board()')
- .replace('air140.settings();','air140.settings();tv154.between();')
  .replace('if(!walk)el.prepend(badge144("Presented by"))','if(!walk){el.prepend(badge144("Presented by"));const stat=tv154.history(n);if(stat)el.querySelector("section").append(stat)}')
  .replace('cut={walk,el,direction,start:performance.now()};el.lastChild.onclick=stop','cut={walk,el,direction,start:performance.now()};el.querySelector("button").onclick=stop')
- .replace("if(dialog.open)return\n if(!ac", "if(dialog.open||document.getElementById('delay154'))return\n if(!ac")
  .replace("function setup(restore){", "setInterval(()=>tv154.tick(),240);function setup(restore){")
 }
