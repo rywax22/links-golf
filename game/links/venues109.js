@@ -498,26 +498,31 @@ function fineHeight(x,z){
  return .01*(j%1===0?row(k):midpoint(row(k-W),row(k),row(k+W),row(k+2*W)))
 }
 const reuse121=new Map()
-function buildTile(tile,step){
+function buildTile(tile,step){build147(tile,step,false).next()}
+function* build147(tile,step,slice){
  const tag=tile.origin.join()+':'+step,hit=reuse121.get(tag)
  if(hit)reuse121.delete(tag)
+ function retire(){
  if(tile.step){
   reuse121.set(tile.origin.join()+':'+tile.step,tile.geometry)
   if(reuse121.size>64){const first=reuse121.keys().next().value;reuse121.get(first).dispose();reuse121.delete(first)}
  }
- if(hit){tile.geometry=hit;tile.step=step;if(step<=1)renderer.shadowMap.needsUpdate=true;return}
+ }
+ if(hit){retire();tile.geometry=hit;tile.step=step;if(!slice&&step<=1)renderer.shadowMap.needsUpdate=true;return}
 
  const [x,z]=tile.origin,N=64/step,L=N+1,a=new Float32Array((L*L+4*L)*3),idx=indices[step]?null:[]
  let k=0
  for(let j=0;j<L;j++)for(let i=0;i<L;i++){
+  if(slice&&i===0&&j%12===0)yield
   const u=x+i*step,v=z+j*step
   a[k++]=u;a[k++]=step===.25?fineHeight(u,v):ground(u,v);a[k++]=v
   if(idx&&i<N&&j<N){let b=i+j*L;idx.push(b,b+L,b+1,b+1,b+L,b+L+1)}
  }
  // Sample each normal height once. Quarter-metre normals use the original bilinear field.
  const normals=new Float32Array(a.length),raw=step===.25?new Float64Array(L*L):null
- if(raw)for(let i=0;i<raw.length;i++)raw[i]=ground(a[i*3],a[i*3+2])
+ if(raw)for(let i=0;i<raw.length;i++){if(slice&&i%4096===0)yield;raw[i]=ground(a[i*3],a[i*3+2])}
  for(let i=0;i<L*L;i++){
+ if(slice&&i%4096===0)yield
  const u=a[i*3],v=a[i*3+2]
  const dx=i%L>0&&i%L<N?(raw?raw[i-1]-raw[i+1]:a[i*3-2]-a[i*3+4]):ground(u-step,v)-ground(u+step,v)
  const dz=i>=L&&i<L*N?(raw?raw[i-L]-raw[i+L]:a[(i-L)*3+1]-a[(i+L)*3+1]):ground(u,v-step)-ground(u,v+step)
@@ -532,8 +537,9 @@ function buildTile(tile,step){
  }
  if(idx)indices[step]=L>255?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1)
  let g=new T.BufferGeometry();g.setIndex(indices[step]);g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('normal',new T.BufferAttribute(normals,3));bio89?.rim?.(g,a)
+ retire()
  if(!tile.step&&tile.geometry)tile.geometry.dispose()
- if(tile.castShadow||step<=1)renderer.shadowMap.needsUpdate=true
+ if(!slice&&(tile.castShadow||step<=1))renderer.shadowMap.needsUpdate=true
  let low144=Infinity,high144=-Infinity
  for(let j=1;j<a.length;j+=3){low144=Math.min(low144,a[j]);high144=Math.max(high144,a[j])}
  g.boundingBox=new T.Box3(new T.Vector3(x,low144,z),new T.Vector3(x+64,high144,z+64)).expandByScalar(.65)
@@ -577,13 +583,15 @@ function batchTerrain141(){
 // Prioritize nearby terrain and retain the previous mesh while distant LODs build.
 const waiting144=[]
 function stream144(){
- const end=performance.now()+2.5
  if(!waiting144.length)return
+ const end=performance.now()+(window.airborne147?2.1:4)
+ let changed=false
  do{
-  const {tile,step}=waiting144.pop()
-  buildTile(tile,step)
+  const job=waiting144[waiting144.length-1]
+  if(!job.work)job.work=build147(job.tile,job.step,true)
+  if(job.work.next().done){waiting144.pop();changed=true}
  }while(waiting144.length&&performance.now()<end)
- batchTerrain141()
+ if(changed)batchTerrain141()
 }
 function terrain(moving){
  waiting144.length=0
@@ -591,10 +599,10 @@ function terrain(moving){
  for(let tile of tiles){const [x,z]=tile.origin,d=Math.hypot(x+32-camera.position.x,z+32-camera.position.z,(camera.position.y-base121)*.73)
  let step=d<53?.25:d<151?.5:d<260?1:d<430?2:d<810?4:8
  if(step!==tile.step){
-   if(moving&&tile.step&&d>110&&step>=.5)waiting144.push({tile,step,d})
+   if(moving&&tile.step&&(window.airborne147||d>110&&step>=.5))waiting144.push({tile,step,d})
    else buildTile(tile,step)
   }}
- waiting144.sort((a,b)=>b.d-a.d)
+ waiting144.sort((a,b)=>(b.d+(b.step>b.tile.step?240:0))-(a.d+(a.step>a.tile.step?240:0)))
 }
 
 const obj=new T.Object3D
@@ -2549,9 +2557,9 @@ function* detail(moving){
  const verts=positions141.reset(),colors=colors141.reset()
  let seed=84045
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- let deadline=performance.now()+4
+ let deadline=performance.now()+1.5
  for(let k=0;k<47000;k++){
- if(moving&&(k&511)===0&&performance.now()>deadline){yield;deadline=performance.now()+4}
+ if(moving&&(k&511)===0&&performance.now()>deadline){yield;deadline=performance.now()+1.5}
  const a=rand()*72,b=rand()*72,i=((b*2|0)*144+(a*2|0))*4,j=((b|0)*72+(a|0))*4
  if(bio89?.onPath(X+a,Z+b))continue
  if(lie[i+2]>101&&lie[i+2]<(id==='cv'?113:127)&&cut[i+1]<95&&lie[i]<108&&lie[i+1]<100){
@@ -2611,7 +2619,19 @@ const copies79=pins.children.map((p,i)=>{
  m.matrixAutoUpdate=false;moving79.add(m);return m
 })
 let lastPin79='',backup79=null
+let flightShadow147=false
 function updatePin79(){
+ // In flight the pin stays fixed. Let the scene pass draw it into the shadow map
+ // directly, without reading framebuffer state back or blitting the static map.
+ if(window.airborne147||(flightShadow147&&window.busy141)){
+  flightShadow147=true
+  return
+ }
+ if(flightShadow147){
+  flightShadow147=false
+  renderer.shadowMap.needsUpdate=true
+ }
+
  const stamp=[pins.visible,...pins.position.toArray(),...pins.children.map(p=>+p.visible)].join(',')
  const rebuild=renderer.shadowMap.needsUpdate||!sun.shadow.map
  if(!rebuild&&lastPin79===stamp)return
@@ -2691,6 +2711,7 @@ function mainPass141(){
  finally{for(const tile of hidden141)tile.visible=true;hidden141.length=0}
 }
 window.layer141=true;let painted=0
+let settle147=false
 function idleWater(t){
  if(!window.busy141&&!document.hidden)stream144()
  if(pending143&&!window.busy141&&!document.hidden)step143()
@@ -2708,12 +2729,13 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
  if(window.busy141)stream144()
  back.style.transform=screen.style.transform
  const now=[...eye,...target,fov,golden,hole,flagVisible,dpr,innerWidth,innerHeight,...pos].join()
- if(key===now&&!dirty&&(window.busy141||performance.now()-painted<350))return
+ if(key===now&&!dirty&&!(settle147&&!window.busy141)&&(window.busy141||performance.now()-painted<350))return
  key=now;dirty=false;rough89?.(eye,target)
  if(back.width!==Math.floor(innerWidth*dpr)||back.height!==Math.floor(innerHeight*dpr)){renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false)}
  camera.position.fromArray(eye);camera.lookAt(...target);camera.aspect=innerWidth/innerHeight;camera.near=.04;camera.fov=fov;camera.updateProjectionMatrix()
  const moving143=current===hole&&night===golden&&window.busy141
- if(current!==hole||last.distanceTo(camera.position)>29||night!==golden){
+ if(current!==hole||last.distanceTo(camera.position)>29||night!==golden||(!window.busy141&&settle147)){
+ settle147=!!window.airborne147
  if(hole===18)updateBoard63();current=hole;last.copy(camera.position);night=golden
  terrain(moving143);batchTerrain141();pending143=detail(moving143);step143()
  scene.background=golden?dusk:day;sky.intensity=golden?1.36:1.66;sun.color.setHex(golden?0xffba77:({riv:0xffdfae,ht:0xfff5e4,qh:0xfff9ed,mv:0xffe4b9,rh:0xfff8ea})[id])
