@@ -40,7 +40,24 @@ w.signFace138=(pack,i,im,number,par,yards)=>{
  }
  const logo=(x,y,w,h)=>{
   const scale=Math.min(w/im.width,h/im.height),a=im.width*scale,b=im.height*scale
-  g.drawImage(im,x+(w-a)/2,y+(h-b)/2,a,b)
+  // Strip only white connected to an opaque perimeter, preserving interior artwork.
+  const c=document.createElement('canvas'),q=c.getContext('2d')
+  c.width=Math.ceil(a*2);c.height=Math.ceil(b*2);q.drawImage(im,0,0,c.width,c.height)
+  const img=q.getImageData(0,0,c.width,c.height),p=img.data,N=p.length/4,queue=[]
+  function visit(k){
+   const j=k*4
+   if(p[j+3]&&Math.min(p[j],p[j+1],p[j+2])>238){p[j+3]=0;queue.push(k)}
+  }
+  if([0,c.width-1,N-c.width,N-1].every(k=>p[k*4+3]>245)){
+   for(let k=0;k<c.width;k++){visit(k);visit(N-1-k)}
+   for(let k=0;k<N;k+=c.width){visit(k);visit(k+c.width-1)}
+   while(queue.length){const k=queue.pop();if(k%c.width)visit(k-1);if((k+1)%c.width)visit(k+1);visit(k+c.width);visit(k-c.width)}
+  }
+  const base=g.getImageData(x+w/2,y+h/2,1,1).data
+  if(i!==7&&base[0]+base[1]+base[2]<350){
+   for(let k=0;k<p.length;k+=4)if(p[k]+p[k+1]+p[k+2]<425&&Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2])<118)p[k]=p[k+1]=p[k+2]=255
+  }
+  q.putImageData(img,0,0);g.drawImage(c,x+(w-a)/2,y+(h-b)/2,a,b)
  }
  const strip='PAR '+par+'     '+yards+' YARDS'
  fill(0,0,480,640,bg)
@@ -70,7 +87,7 @@ w.signFace138=(pack,i,im,number,par,yards)=>{
    fill(0,0,480,190,accent)
    logo(48,8,384,174)
   }else{
-   fill(pad,pad?31:0,480-2*pad,pad?148:186,white)
+   
    logo(50,39,380,128)
   }
   if(i===1||i===7||i===14){
@@ -90,8 +107,8 @@ w.signFace138=(pack,i,im,number,par,yards)=>{
   const serif=layout==='classic',rail=layout==='rail',light=layout==='light'
   const font=serif?'Georgia':'Arial'
   if(light)fill(0,0,480,525,white)
-  else if(rail){fill(0,0,24,640,accent);fill(24,0,456,184,white)}
-  else{fill(22,22,436,163,white);fill(22,185,436,8,accent)}
+  else if(rail){fill(0,0,24,640,accent);}
+  else{fill(22,185,436,8,accent)}
   logo(50,32,380,141)
   if(serif){g.strokeStyle=accent;g.lineWidth=4;g.strokeRect(9,9,462,622)}
   if(layout==='split'){fill(0,205,480,319,accent);fill(0,205,20,319,bg)}

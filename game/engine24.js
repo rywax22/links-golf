@@ -238,7 +238,12 @@ function ball24(p,going,t){
  if(z<=.02)return
  const r=max(club===13||lie==="Green"?.35:going?3.1:3.3,(cam.crop27?.k||1)*.010675*innerHeight/(z*Math.tan(cam.fov*PI/360)))
  ctx.save()
- if(made&&t>=shot.drop-1){
+ if(!going&&club===0&&lie==='Tee'){
+  const foot=project(add(ball,up,-R)),bottom=max(foot[1],y+2.15*r)
+  ctx.fillStyle='rgba(16,33,12,.4)';ctx.beginPath();ctx.ellipse(x+r*.5,bottom,r*1.1,r*.29,0,0,7);ctx.fill()
+  ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.moveTo(x-.62*r,y+.73*r);ctx.lineTo(x+.62*r,y+.73*r)
+  ctx.lineTo(x+.22*r,y+1.25*r);ctx.lineTo(x+.15*r,bottom);ctx.lineTo(x-.15*r,bottom);ctx.lineTo(x-.22*r,y+1.25*r);ctx.fill()
+ }else if(made&&t>=shot.drop-1){
  const [,cy]=project(pin)
  ctx.beginPath();ctx.rect(0,0,innerWidth,cy+r*.65);ctx.clip()
  }else if(!going||club===13||p[1]-height(p[0],p[2])<.07){
@@ -691,7 +696,7 @@ install24=function(html,player){
 }
 const build99=install24
 install24=function(html,player){
- let game=build99(html,player).replace('<style>', '<script src="flags100.js"></script><style>')
+ let game=build99(html,player).replace('<style>', '<script src="flags100.js?v=144"></script><style>')
  .replace('function turf(){','function turf(){if(typeof levels!=="undefined"&&levels?.grass96?.(ball[0],ball[2])>.04)return;')
  .replace("result==='Fairway'?1.47","result==='Fairway'?1.17")
  if(location.pathname.includes('Old%20Harbour'))game=game.replace('step=max(.75,radius/17)','step=.75')
@@ -710,12 +715,10 @@ install24=function(html,player){
   ctx136.drawImage(panel136,0,0,108,144)
   const pixels136=ctx136.getImageData(0,0,108,144).data
   const sx136=cos(dir116),sz136=sin(dir116)
-  let offset136=-5.8,base136=tee116[1]
-  for(const offset of [-5.8,5.8,-4.9,4.9]){
-   const floor=sample(tee116[0]+offset*sx136,tee116[2]+offset*sz136)
-   if(Number.isFinite(floor.h)&&Math.abs(floor.h-tee116[1])<.8&&!/Water|Pond|Lake|Sand/.test(floor.name)){offset136=offset;base136=floor.h;break}
-  }
-  const point136=(u,v,d=0)=>[tee116[0]+(offset136+u)*sx136-d*sz136,base136+v,tee116[2]+(offset136+u)*sz136+d*sx136]
+  const offset136=2.24,forward144=2.65
+  const px144=tee116[0]+offset136*sx136+forward144*sz136,pz144=tee116[2]+offset136*sz136-forward144*sx136
+  const floor144=sample(px144,pz144).h,base136=Number.isFinite(floor144)?floor144:tee116[1]
+  const point136=(u,v,d=0)=>[px144+u*sx136-d*sz136,base136+v,pz144+u*sz136+d*sx136]
   const {vertices:v138,faces:f138,panel:rect138}=window.signModel138,points138=[]
   for(let k=0;k<v138.length;k+=3)points138.push(point136(v138[k]*.001,v138[k+1]*.001,v138[k+2]*.001))
   for(let k=0;k<f138.length;k+=4){
@@ -745,7 +748,7 @@ install24=function(html,player){
    if(window.model122){
     const {vertices:v,faces:f}=window.model122,pts=[]
     for(let j=0;j<v.length;j+=3){
-     const dx=side*1.65+v[j]*.001,dz=v[j+2]*.001
+     const truck144=/truck/i.test(window.model122.name),dx=side*1.65+(truck144?v[j+2]:v[j])*.001,dz=(truck144?-v[j]:v[j+2])*.001
      pts.push([tee116[0]+dx*cos(dir116)-dz*sin(dir116),(Number.isFinite(base121)?base121:tee116[1])+v[j+1]*.001-.002,tee116[2]+dx*sin(dir116)+dz*cos(dir116)])
     }
     for(let j=0;j<f.length;j+=4){
@@ -1014,13 +1017,20 @@ const air140=(()=>{
  }
  function sponsor(){
   if(!dialog.querySelector('.between86,#autoPaper')||!hole||!tee||!pin)return
+  dialog.append(badge144('Blimp view'))
+  blimp144()
+ }
+ function badge144(label){
   const badge=document.createElement('div'),logo=window.pack115?.blimp?.[0]
   badge.id='blimp140'
-  badge.innerHTML='<span>Blimp view</span>'
+  badge.innerHTML='<span>'+label+'</span>'
   if(logo){
    const img=new Image();img.alt='Blimp sponsor';img.src=logo;badge.append(img)
   }else badge.insertAdjacentHTML('beforeend','<b><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path fill="#f3c46b" d="M1 18L16 2H33L28 7H18L15 10H26L21 15H11L8 18Z"/></svg>ALTAVANE</b>')
-  dialog.append(badge)
+  return badge
+ }
+ function blimp144(){
+  const badge=dialog.querySelector("#blimp140")
   const start=performance.now(),base=sceneTime,d=dist(tee.xyz,pin),side=right(angle(tee.xyz,pin)),n=hole.hole,day=hole.pins[roundData.di]?.day||hole.pins[0].day
   const origin=tee.xyz,goal=pin
   let last=-100
@@ -1217,6 +1227,7 @@ const air140=(()=>{
    if(best===-Infinity)return
    direction=chosen
   }
+  if(!walk)el.prepend(badge144("Presented by"))
   cut={walk,el,direction,start:performance.now()};el.lastChild.onclick=stop
   document.body.classList.add('cinema140');document.body.append(el)
   if(walk)score()
@@ -1418,21 +1429,6 @@ const life142=(()=>{
     if(isFinite(p[1])&&lieAt(p)==='Rough')props.push([p,j%5===0?'stone':j%3===0?'leaf':'straw',a])
    }
   }
-  const dir=angle(pin,tee.xyz)
-  for(const yards of [50,75,100,125,150,175,200,225,250,275,300]){
-   if(yards*yd>dist(pin,tee.xyz)-6)continue
-   for(const side of [-1,1]){
-    let found
-    for(let j=0;j<=60;j+=2){
-     const p=ground(add(pin,forward(dir+side*j/(yards*yd)),yards*yd))
-     if(!isFinite(p[1]))continue
-     const s=lieAt(p)
-     if(s==='Fairway')found=p
-     else if(found)break
-    }
-    if(found&&dist(found,ball)>.6)props.push([found,'head',yards])
-   }
-  }
   for(let i=-12;i<=12;i+=3)for(let j=-12;j<=12;j+=3){
    const x=Math.round(ball[0]/3)*3+i,z=Math.round(ball[2]/3)*3+j
    if(props.some(([p,k])=>k==='drain'&&hypot(p[0]-x,p[2]-z)<10)||!pathAt(x,z))continue
@@ -1444,15 +1440,14 @@ const life142=(()=>{
   ctx.save()
   for(const [p,k,n] of props){
    const [x,y,z]=project(p)
-   if(z<.4||z>(k==='head'?40:20)||x<0||y<0||x>innerWidth||y>innerHeight)continue
+   if(z<.4||z>(20)||x<0||y<0||x>innerWidth||y>innerHeight)continue
    const scale=innerHeight/(2*z*Math.tan(cam.fov*PI/360))*(cam.crop27?.k||1)
-   const size=scale*(k==='head'?.14:k==='drain'?.24:k==='stone'?.023:.045)
+   const size=scale*(k==='drain'?.24:k==='stone'?.023:.045)
    if(size<.7)continue
    ctx.save();ctx.translate(x,y);ctx.scale(size,size*lim((cam.eye[1]-p[1])/z,.16,1))
-   if(k==='head'||k==='drain'){
+   if(k==='drain'){
     ctx.fillStyle='#26352e';ctx.beginPath();ctx.arc(0,0,1,0,7);ctx.fill();ctx.strokeStyle='#949685';ctx.lineWidth=.085;ctx.stroke()
-    if(k==='head'){ctx.fillStyle=n===150?'white':n===100?'#ff866b':n===200?'#84c5ff':'#ffdb73';ctx.font='bold .76px Arial';ctx.textAlign='center';ctx.fillText(n,0,.26)}
-    else for(let i=-3;i<=3;i++){let w=sqrt(.85-(i*.24)**2);ctx.fillStyle='#858978';ctx.fillRect(-w,i*.24,2*w,.115)}
+    for(let i=-3;i<=3;i++){let w=sqrt(.85-(i*.24)**2);ctx.fillStyle='#858978';ctx.fillRect(-w,i*.24,2*w,.115)}
    }else{
     ctx.rotate(n);ctx.fillStyle=k==='leaf'?'#ab7839':k==='stone'?'#978f79':'#ad864a'
     ctx.beginPath();ctx.ellipse(0,0,1,k==='straw'?.055:k==='stone'?.78:.42,0,0,7);ctx.fill()
@@ -1533,7 +1528,7 @@ install24=function(html,player){
 const install142=install24
 install24=function(html,player){
  const game=install142(html,player)
- return game.replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=143').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
+ return game.replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=144").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=144').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
  .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
  .replace("abs(spin101)>8","abs(spin101)>5")
  .replace("if(dry141)air140.sky();",`if(dry141){
