@@ -6,7 +6,7 @@ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 export async function start(){await window.flagReady100;
 const grass113=({"riv":[0.42,0.64,1.22,59,111,29,0.054,0.029],"qh":[1.02,0.8,1.47,58,108,30,0.045,0.04],"ht":[0.2,0.61,1.75,72,117,24,0.045,0.011],"rh":[-0.36,0.91,1.32,62,120,37,0.056,0.033],"mv":[0.75,0.72,1.6,65,114,24,0.064,0.027],"bh":[0.14,0.74,1.59,65,116,28,0.046,0.022],"ar":[-0.44,0.66,1.42,68,117,28,0.055,0.021],"cv":[0.61,0.78,1.52,62,108,28,0.061,0.031],"sa":[0.22,0.48,1.32,82,114,39,0.022,0.008],"sh":[-0.73,0.55,1.47,76,113,30,0.034,0.015],"el":[-0.21,0.81,1.84,64,115,31,0.062,0.033]})[id]
 const screen=document.querySelector('#scene'),back=document.createElement('canvas')
-screen.before(back);back.style.pointerEvents='none'
+screen.before(back);back.style.willChange='transform';screen.style.willChange='transform';back.style.pointerEvents='none'
 const renderer=new T.WebGLRenderer({canvas:back,antialias:true,powerPreference:'high-performance'})
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
 renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -518,7 +518,7 @@ function* build147(tile,step,slice){
  const [x,z]=tile.origin,N=64/step,L=N+1,a=new Float32Array((L*L+4*L)*3),idx=indices[step]?null:[]
  let k=0
  for(let j=0;j<L;j++)for(let i=0;i<L;i++){
-  if(slice&&i===0&&j%12===0)yield
+  if(slice&&i===0&&j%6===0)yield
   const u=x+i*step,v=z+j*step
   a[k++]=u;a[k++]=step===.25?fineHeight(u,v):ground(u,v);a[k++]=v
   if(idx&&i<N&&j<N){let b=i+j*L;idx.push(b,b+L,b+1,b+1,b+L,b+L+1)}
@@ -542,11 +542,11 @@ function* build147(tile,step,slice){
  }
  if(idx)indices[step]=L>255?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1)
  let g=new T.BufferGeometry();g.setIndex(indices[step]);g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('normal',new T.BufferAttribute(normals,3));bio89?.rim?.(g,a)
+ let low144=Infinity,high144=-Infinity
+ for(let j=1;j<a.length;j+=3){if(slice&&j%49152===1)yield;low144=Math.min(low144,a[j]);high144=Math.max(high144,a[j])}
  retire()
  if(!tile.step&&tile.geometry)tile.geometry.dispose()
  if(!slice&&(tile.castShadow||step<=1))renderer.shadowMap.needsUpdate=true
- let low144=Infinity,high144=-Infinity
- for(let j=1;j<a.length;j+=3){low144=Math.min(low144,a[j]);high144=Math.max(high144,a[j])}
  g.boundingBox=new T.Box3(new T.Vector3(x,low144,z),new T.Vector3(x+64,high144,z+64)).expandByScalar(.65)
  g.boundingSphere=g.boundingBox.getBoundingSphere(new T.Sphere());tile.geometry=g;tile.step=step;tile.castShadow=false;tile.receiveShadow=true
 }
@@ -2449,9 +2449,9 @@ function* detail(moving){
  const verts=positions141.reset(),colors=colors141.reset()
  let seed=84045
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- let deadline=performance.now()+1.5
+ let deadline=performance.now()+(window.airborne147?.6:1.5)
  for(let k=0;k<47000;k++){
- if(moving&&(k&511)===0&&performance.now()>deadline){yield;deadline=performance.now()+1.5}
+ if(moving&&(k&127)===0&&performance.now()>deadline){yield;deadline=performance.now()+(window.airborne147?.6:1.5)}
  const a=rand()*72,b=rand()*72,i=((b*2|0)*144+(a*2|0))*4,j=((b|0)*72+(a|0))*4
  if(bio89?.onPath(X+a,Z+b))continue
  if(lie[i+2]>101&&lie[i+2]<(id==='cv'?113:127)&&cut[i+1]<95&&lie[i]<108&&lie[i+1]<100){
@@ -2651,7 +2651,10 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
  if(current!==hole||last.distanceTo(camera.position)>29||night!==golden||(!window.busy141&&settle147)){
  settle147=!!window.airborne147
  if(hole===18)updateBoard63();current=hole;last.copy(camera.position);night=golden
- terrain(moving143);batchTerrain141();pending143=detail(moving143);step143()
+ terrain(moving143)
+ if(!window.airborne147)batchTerrain141()
+ pending143=detail(moving143)
+ if(!window.airborne147)step143()
  scene.background=golden?dusk:day;sky.intensity=golden?1.36:1.66;sun.color.setHex(golden?0xffba77:0xfff4dc)
  scene.fog.color.setHex(golden?0xe1baa1:0xcddce3)
  // The shadow camera spans 140 m. Anchor it to the course rather than the ball's altitude.
@@ -2666,8 +2669,11 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
 
  pins.position.copy(offset);pins.children.forEach((m,i)=>m.visible=!!flagVisible&&Math.floor(i/2)===hole-1)
  cup.position.fromArray(pos);cup.position.y=ground(pos[0],pos[2])+.012
+ // Never schedule a second full scene pass on a shadow rebuild
+ // if the previous pond reflection can still be reprojected.
+ const reuseMirror151=window.airborne147&&renderer.shadowMap.needsUpdate&&mirrorLight===scene.background
  updatePin79();horizon.position.copy(camera.position);painted=performance.now()
- drift140(painted);if(waterVisible79()){reflectPond();uni.clockTime.value=painted/1000}
+ drift140(painted);if(waterVisible79()&&!reuseMirror151){reflectPond();uni.clockTime.value=painted/1000}
  mainPass141()
 }
 const cutContext=samplers[0]
