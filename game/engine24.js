@@ -715,10 +715,11 @@ install24=function(html,player){
   ctx136.drawImage(panel136,0,0,108,144)
   const pixels136=ctx136.getImageData(0,0,108,144).data
   const sx136=cos(dir116),sz136=sin(dir116)
-  const offset136=2.24,forward144=2.65
+  const offset136=-3.20,forward144=.95
   const px144=tee116[0]+offset136*sx136+forward144*sz136,pz144=tee116[2]+offset136*sz136-forward144*sx136
   const floor144=sample(px144,pz144).h,base136=Number.isFinite(floor144)?floor144:tee116[1]
-  const point136=(u,v,d=0)=>[px144+u*sx136-d*sz136,base136+v,pz144+u*sz136+d*sx136]
+  const c145=cos(dir116-Math.PI/4),s145=sin(dir116-Math.PI/4)
+  const point136=(u,v,d=0)=>[px144+u*c145-d*s145,base136+v,pz144+u*s145+d*c145]
   const {vertices:v138,faces:f138,panel:rect138}=window.signModel138,points138=[]
   for(let k=0;k<v138.length;k+=3)points138.push(point136(v138[k]*.001,v138[k+1]*.001,v138[k+2]*.001))
   for(let k=0;k<f138.length;k+=4){
@@ -1528,7 +1529,7 @@ install24=function(html,player){
 const install142=install24
 install24=function(html,player){
  const game=install142(html,player)
- return game.replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=144").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=144').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
+ return game.replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=145").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=145').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
  .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
  .replace("abs(spin101)>8","abs(spin101)>5")
  .replace("if(dry141)air140.sky();",`if(dry141){
