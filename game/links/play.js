@@ -31,6 +31,7 @@ if(heights.length!==W*H)throw Error('Unexpected elevation grid')
 for(let t of [day,dusk]){t.colorSpace=T.SRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping}
 scene.background=day
 function ground(x,z){
+ if(x>=0&&z>=0&&x*2<W-1&&z*2<H-1&&Number.isInteger(x*2)&&Number.isInteger(z*2))return heights[z*2*W+x*2]*.01
  let i=Math.min(W-1.001,Math.max(0,x*2)),j=Math.min(H-1.001,Math.max(0,z*2)),k=(j|0)*W+(i|0),u=i%1,v=j%1
  return ((heights[k]*(1-u)+heights[k+1]*u)*(1-v)+(heights[k+W]*(1-u)+heights[k+W+1]*u)*v)*.01
 }
@@ -543,7 +544,18 @@ function fineHeight(x,z){
  const row=n=>i%1===0?heights[n]:midpoint(heights[n-1],heights[n],heights[n+1],heights[n+2])
  return .01*(j%1===0?row(k):midpoint(row(k-W),row(k),row(k+W),row(k+2*W)))
 }
+const mesh141=new Map()
 function buildTile(tile,step){
+ const tag=tile.origin.join()+':'+step,hit=mesh141.get(tag)
+ if(hit)mesh141.delete(tag)
+ if(tile.step){
+  mesh141.set(tile.origin.join()+':'+tile.step,tile.geometry)
+  if(mesh141.size>48){const oldest=mesh141.keys().next().value;mesh141.get(oldest).dispose();mesh141.delete(oldest)}
+ }
+ if(hit){
+  if(tile.castShadow||step<=1)renderer.shadowMap.needsUpdate=true
+  tile.geometry=hit;tile.step=step;tile.castShadow=step<=1;return
+ }
  const [x,z]=tile.origin,N=64/step,L=N+1,a=new Float32Array((L*L+4*L)*3),idx=indices[step]?null:[]
  let k=0
  for(let j=0;j<L;j++)for(let i=0;i<L;i++){
@@ -564,13 +576,48 @@ function buildTile(tile,step){
  }
  if(idx)indices[step]=L>255?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1)
  let g=new T.BufferGeometry();g.setIndex(indices[step]);g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('normal',new T.BufferAttribute(normals,3));bio89?.rim?.(g,a)
- if(tile.geometry)tile.geometry.dispose()
+ if(!tile.step&&tile.geometry)tile.geometry.dispose()
  if(tile.castShadow||step<=1)renderer.shadowMap.needsUpdate=true
- g.computeBoundingSphere();g.boundingSphere.radius+=.65;tile.geometry=g;tile.step=step;tile.castShadow=step<=1;tile.receiveShadow=true
+ g.computeBoundingBox();g.boundingBox.expandByScalar(.65);g.computeBoundingSphere();g.boundingSphere.radius+=.65;tile.geometry=g;tile.step=step;tile.castShadow=step<=1;tile.receiveShadow=true
 }
 for(let z=0;z<h;z+=64)for(let x=0;x<w;x+=64){const tile=new T.Mesh(undefined,surface);tile.origin=[x,z];scene.add(tile);tiles.push(tile)}
+// Batch distant, equal-resolution tiles without resampling their positions, normals or seams.
+const groups141=new Map()
+for(const tile of tiles){
+ const tag=tile.origin.map(v=>Math.floor(v/256)).join()
+ if(!groups141.has(tag))groups141.set(tag,{tiles:[],cache:new Map(),step:0})
+ groups141.get(tag).tiles.push(tile)
+}
+function batchTerrain141(){
+ for(const group of groups141.values()){
+  const cells=group.tiles,level=cells[0].step
+  const step=level>=4&&cells.length>1&&cells.every(t=>t.step===level&&!t.castShadow)?level:0
+  if(step===group.step)continue
+  if(group.step)group.cache.get(group.step).visible=false
+  group.step=step
+  for(const cell of cells)cell.visible=!step
+  if(!step)continue
+  if(!group.cache.has(step)){
+   const geom=new T.BufferGeometry(),first=cells[0].geometry
+   for(const [name,a] of Object.entries(first.attributes)){
+    const size=a.array.length,buf=new a.array.constructor(size*cells.length)
+    cells.forEach((t,i)=>buf.set(t.geometry.attributes[name].array,size*i))
+    geom.setAttribute(name,new T.BufferAttribute(buf,a.itemSize,a.normalized))
+   }
+   const ix=first.index.array,n=first.attributes.position.count,merged=new Uint16Array(ix.length*cells.length)
+   for(let i=0;i<cells.length;i++)for(let k=0;k<ix.length;k++)merged[i*ix.length+k]=ix[k]+i*n
+   geom.setIndex(new T.BufferAttribute(merged,1))
+   geom.computeBoundingSphere();geom.boundingSphere.radius+=.65
+   const mesh=new T.Mesh(geom,surface)
+   mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;scene.add(mesh)
+   group.cache.set(step,mesh)
+  }
+  group.cache.get(step).visible=true
+ }
+}
 function terrain(){
- for(let tile of tiles){const [x,z]=tile.origin,d=Math.hypot(x+32-camera.position.x,z+32-camera.position.z,(camera.position.y-(park?ground(camera.position.x,camera.position.z):0))*.73)
+ const base141=park?ground(camera.position.x,camera.position.z):0
+ for(let tile of tiles){const [x,z]=tile.origin,d=Math.hypot(x+32-camera.position.x,z+32-camera.position.z,(camera.position.y-base141)*.73)
  let step=(!sh||ar)&&d<45?.25:d<130?.5:d<248?1:d<430?2:d<810?4:8
  if(step!==tile.step)buildTile(tile,step)}
 }
@@ -2840,6 +2887,14 @@ function fescueClumps(){
 const updateFescue67=fescueClumps()
 const rough89=bio89?.cfg.useEnhancedRough?Biome89.rough(bio89,meadow65):null
 
+function pool141(){
+ let data=new Float32Array(65536),n=0
+ return {reset(){n=0;return this},push(...v){
+  if(n+v.length>data.length){const larger=new Float32Array(data.length*2);larger.set(data);data=larger}
+  for(let i=0;i<v.length;i++)data[n++]=v[i]
+ },point(x,y,z){if(n+3>data.length){const larger=new Float32Array(data.length*2);larger.set(data);data=larger}data[n++]=x;data[n++]=y;data[n++]=z},attribute(){return new T.BufferAttribute(data.slice(0,n),3)}}
+}
+const positions141=pool141(),colors141=pool141()
 function detail(){
  updateFescue67(camera.position.x,camera.position.z)
  let {x,y,z}=camera.position
@@ -2847,7 +2902,7 @@ function detail(){
  if(!blades.visible)return
  let X=Math.round(x)-36,Z=Math.round(z)-36
  const [cut,lie,rough]=samplers.map((c,i)=>{let s=i===2?1:2;return c.getImageData(X*s,Z*s,72*s,72*s).data})
- const verts=[],colors=[]
+ const verts=positions141.reset(),colors=colors141.reset()
  seed=84045
  for(let k=0;k<47000;k++){
  const a=rand()*72,b=rand()*72,i=((b*2|0)*144+(a*2|0))*4,j=((b|0)*72+(a|0))*4
@@ -2887,16 +2942,16 @@ function detail(){
   }
   if(distance<15&&density>.18){
    const bend=[midX,midY,midZ],edge=[midX+width*dx,midY,midZ+width*dz]
-   verts.push(...left,...right,...bend,...right,...bend,...edge,...bend,...edge,...tip)
-   for(const f of [.35,.43,.94,.43,.94,1,.94,1,1.54])colors.push(red*f,green*f,blue*f)
+   verts.point(left[0],left[1],left[2]);verts.point(right[0],right[1],right[2]);verts.point(bend[0],bend[1],bend[2]);verts.point(right[0],right[1],right[2]);verts.point(bend[0],bend[1],bend[2]);verts.point(edge[0],edge[1],edge[2]);verts.point(bend[0],bend[1],bend[2]);verts.point(edge[0],edge[1],edge[2]);verts.point(tip[0],tip[1],tip[2])
+   for(const f of [.35,.43,.94,.43,.94,1,.94,1,1.54])colors.point(red*f,green*f,blue*f)
   }else{
-   verts.push(...left,...right,...tip)
-   for(const f of [.39,.55,1.42])colors.push(red*f,green*f,blue*f)
+   verts.point(left[0],left[1],left[2]);verts.point(right[0],right[1],right[2]);verts.point(tip[0],tip[1],tip[2])
+   for(const f of [.39,.55,1.42])colors.point(red*f,green*f,blue*f)
   }
  }
  }
  blades.geometry.dispose();blades.geometry=new T.BufferGeometry()
- blades.geometry.setAttribute('position',new T.Float32BufferAttribute(verts,3));blades.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ blades.geometry.setAttribute('position',verts.attribute());blades.geometry.setAttribute('color',colors.attribute())
 }
 
 
@@ -2968,10 +3023,24 @@ function drift140(t){
  uni.clockTime.value=t/1000
  uni.wet140.value=weather.wet
 }
-let painted=0
+// Tight bounds for flat tiles. Restore visibility before any reflection or shadow pass.
+const hidden141=[]
+function mainPass141(){
+ if(!renderer.shadowMap.needsUpdate){
+  for(const tile of tiles){
+   if(tile.visible&&!frustum79.intersectsBox(tile.geometry.boundingBox)){
+    hidden141.push(tile);tile.visible=false
+   }
+  }
+ }
+ try{renderer.render(scene,camera)}
+ finally{for(const tile of hidden141)tile.visible=true;hidden141.length=0}
+}
+window.layer141=true;let painted=0
 function idleWater(t){
+ if(window.busy141||document.hidden||t-painted<110||document.querySelector('dialog[open]')){requestAnimationFrame(idleWater);return}
  if((!document.hidden&&current&&t-painted>355)||wet79&&!document.hidden&&((park&&current&&t-painted>112)||(current&&t-painted>165&&(sh?[5,6,7]:[1,2,7,11,17,18]).includes(current)))){
-  drift140(t);renderer.render(scene,camera);painted=t
+  drift140(t);mainPass141();painted=t
  }
  requestAnimationFrame(idleWater)
 }
@@ -2981,13 +3050,13 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
  rough89?.(eye,target)
  back.style.transform=screen.style.transform
  const now=[...eye,...target,fov,golden,hole,flagVisible,dpr,innerWidth,innerHeight,...pos].join()
- if(key===now&&!dirty&&performance.now()-painted<350)return
+ if(key===now&&!dirty&&(window.busy141||performance.now()-painted<350))return
  key=now;dirty=false
  if(back.width!==Math.floor(innerWidth*dpr)||back.height!==Math.floor(innerHeight*dpr)){renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false)}
  camera.position.fromArray(eye);camera.lookAt(...target);camera.aspect=innerWidth/innerHeight;camera.near=.04;camera.fov=fov;camera.updateProjectionMatrix()
  if(current!==hole||last.distanceTo(camera.position)>29||night!==golden){
  if(hole===18)updateBoard63();current=hole;last.copy(camera.position);night=golden
- terrain();detail()
+ terrain();batchTerrain141();detail()
  scene.background=golden?dusk:day;sky.intensity=golden?1.36:1.66;sun.color.setHex(golden?0xffba77:0xfff4dc)
  scene.fog.color.setHex(golden?0xe1baa1:0xcddce3)
  sun.target.position.copy(last);sun.position.copy(last).add(golden?new V(-131,52,48):new V(-77,127,63));renderer.shadowMap.needsUpdate=true
@@ -2998,7 +3067,7 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
  cup.position.fromArray(pos);cup.position.y=ground(pos[0],pos[2])+.012
  updatePin79();horizon.position.copy(camera.position);painted=performance.now()
  drift140(painted);if(waterVisible79()){reflectPond();uni.clockTime.value=painted/1000}
- renderer.render(scene,camera)
+ mainPass141()
 }
 const cutContext=samplers[0]
 

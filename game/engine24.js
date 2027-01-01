@@ -1004,9 +1004,11 @@ const air140=(()=>{
  document.head.append(style)
  function sky(){
   const now=performance.now(),t=(now-since)/1000,dt=Math.min(.5,(now-last)/1000);last=now
-  const live=weather.mode==='Live',season=roundData?.seed||0
-  const rain=weather.mode==='Rain'?1:live?lim((sin(t*.039+season*.2-1.8)-.38)*2.6):0
-  weather.fog=weather.mode==='Morning mist'?lim(1-t/50):live?.38*lim(1-t/42):0
+  // One forecast per round. Keep the same front through hole transitions.
+  const live=weather.mode==='Live',forecast=(roundData?.seed||0)/6.28
+  const shower=forecast<.06,age=t-60-240*forecast/.06
+  const rain=weather.mode==='Rain'?1:live&&shower?lim(age/25)*lim((900-age)/45):0
+  weather.fog=weather.mode==='Morning mist'?lim(1-t/240):live&&forecast>=.06&&forecast<.10?.38*lim(1-t/240):0
   weather.rain=rain
   weather.wet=lim(weather.wet+dt*(rain*.12-(1-rain)*.014))
  }
@@ -1221,7 +1223,7 @@ const air140=(()=>{
   render()
  }
  function intro(){
-  if(!seen)since=performance.now();seen=hole;walked=false;prints=[];pitches=[];banner?.remove();sky();loadMusic()
+  if(seen!==roundData.seed){since=performance.now();weather.wet=weather.mode==="Rain"?1:0;seen=roundData.seed}walked=false;prints=[];pitches=[];banner?.remove();sky();loadMusic()
  }
  function finish(previous){
   if(phase!=='ready'||behind(previous)||practice)return
@@ -1337,4 +1339,14 @@ install24=function(html,player){
  .replace("frag=vec4(rgb,1.);\n}\u0060)", "rgb*=1.-.134*smoothstep(.39,.73,noise2(p.xz*.014+cloudTime140*vec2(.046,.018)))-.082*weather140.z;frag=vec4(rgb,1.);\n}\u0060)")
  .replaceAll("fv('late',+dusk);","fv('late',+dusk);fv('cloudTime140',performance.now()*.001);if(window.weather140)vec('weather140',[window.weather140.fog,window.weather140.rain,window.weather140.wet]);")
  .replace("lakeSky,.24+.49","lakeSky,.30+.51")
+}
+
+const install140=install24
+install24=function(html,player){
+ return install140(html,player)
+ .replace("let m=phase==='power'||phase==='contact'", "let m=phase==='power'||phase==='contact';window.busy141=m||phase==='swing'||phase==='flight'||air140.active()")
+ .replace("if(air140.active()||dirty||phase", "const dry141=window.layer141&&phase==='ready'&&club!==13&&!dirty&&!air140.active();if(dry141)air140.sky();if(air140.active()||dirty||phase")
+ .replace("!m&&phase==='ready'&&now-paused", "!m&&phase==='ready'&&(!dry141||weather140.rain>0||rain141||now-paused>1000)&&now-paused")
+ .replace("function loop(now){","let rain141=false;function loop(now){")
+ .replace("paint();dirty=false;paused=now", "paint();rain141=weather140.rain>0;dirty=false;paused=now")
 }
