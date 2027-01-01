@@ -307,9 +307,9 @@ function track30(p,t){
  if(fade>0&&end>1){
   ctx.save()
   ctx.lineCap='round'
-  const start=Math.max(0,end-(time>=1.03?32:135))
+  const start=Math.max(0,end-Math.round(mix(135,32,lim((time-1.03)/.48))))
   const tail=[]
-  for(let k=start;k<=end;k+=3){if(dot(cam.f,sub(pts[k],cam.eye))>1)tail.push(pts[k])}
+  for(let k=start+(3-start%3)%3;k<=end;k+=3){if(dot(cam.f,sub(pts[k],cam.eye))>1)tail.push(pts[k])}
   if(t<=air)tail.push(p)
   if(tail.length>1){
    ctx.globalAlpha=fade
@@ -1356,7 +1356,7 @@ install24=function(html,player){
 const install140=install24
 install24=function(html,player){
  return install140(html,player)
- .replace("let m=phase==='power'||phase==='contact'", "let m=phase==='power'||phase==='contact';window.busy141=m||phase==='swing'||phase==='flight'||air140.active()")
+ .replace("let m=phase==='power'||phase==='contact'", "let m=phase==='power'||phase==='contact';window.airborne147=phase==='flight'&&club!==13&&shot.air>0&&clockShot()<shot.air;window.busy141=m||phase==='swing'||phase==='flight'||air140.active()")
  .replace("if(air140.active()||dirty||phase", "const dry141=window.layer141&&phase==='ready'&&club!==13&&!dirty&&!air140.active();if(dry141)air140.sky();if(air140.active()||dirty||phase")
  .replace("!m&&phase==='ready'&&now-paused", "!m&&phase==='ready'&&(!dry141||weather140.rain>0||rain141||now-paused>1000)&&now-paused")
  .replace("function loop(now){","let rain141=false;function loop(now){")
@@ -1529,8 +1529,17 @@ install24=function(html,player){
 const install142=install24
 install24=function(html,player){
  const game=install142(html,player)
- return game.replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=145").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=145').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
+ return game.replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=145").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=147').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
  .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
+ .replace('function advance(dt){',`function advance(dt){
+  // Repay short display stalls gradually. The simulation and all impact cues share one clock.
+  if(phase==='flight'&&club!==13&&shot.air&&clockShot()<shot.air){
+   const due=dt+(shot.delay147||0)
+   const pace=shot.pace147||1/60
+   shot.pace147=pace*.88+min(dt,.045)*.12
+   dt=min(due,min(.05,pace*1.45),dt+.002)
+   shot.delay147=min(.13,due-dt)
+  }`)
  .replace("abs(spin101)>8","abs(spin101)>5")
  .replace("if(dry141)air140.sky();",`if(dry141){
     air140.sky()
