@@ -1571,7 +1571,7 @@ install24=function(html,player){
  const chase150=window.airborne147&&time>=follow143()
  if(chase150&&cleared150){east.render(args,pin);return}
  cleared150=chase150
- const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=145").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=151').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.32}\nfunction motion(){')
+ const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=152").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=151').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.32}\nfunction motion(){')
  .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
  .replace('function advance(dt){',`function advance(dt){
   // Repay short display stalls gradually. The simulation and all impact cues share one clock.

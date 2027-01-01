@@ -600,11 +600,21 @@ function smoothH(x,z){
  return cubic(row(m-2801),row(m),row(m+2801),row(m+5602),z*2-j)
 }
 const sandTiles=[]
+// Keep the coarse cell visible until its full-resolution mesh is complete.
+const fineGrid152=new T.PlaneGeometry(25,25,200,200).rotateX(-Math.PI/2)
 function updateSand(){
+ const deadline=performance.now()+1.2
+ const moving=window.busy141
  for(const t of sandTiles){
   const d=Math.hypot(camera.position.x-t.i-12.5,camera.position.z-t.j-12.5)
+  if(d>78)t.work=null
   if(d<55&&!t.fine){
-   t.fine=tile5(t.i,t.j,25,true)
+   if(moving&&performance.now()>deadline)continue
+   t.work??=tileWork152(t.i,t.j,25,true,moving)
+   let part
+   do{part=t.work.next()}while(!part.done&&(!moving||performance.now()<deadline))
+   if(!part.done)continue
+   t.fine=part.value;t.work=null
    t.base.visible=false
   }else if(d>78&&t.fine){
    scene.remove(t.fine)
@@ -614,11 +624,13 @@ function updateSand(){
   }
  }
 }
-function tile5(i,j,size,detail){
+function tile5(i,j,size,detail){return tileWork152(i,j,size,detail,false).next().value}
+function* tileWork152(i,j,size,detail,slice){
  const n=detail?size*8:size*2
- let geo=new T.PlaneGeometry(size,size,n,n);geo.rotateX(-Math.PI/2)
+ let geo=detail?fineGrid152.clone():new T.PlaneGeometry(size,size,n,n).rotateX(-Math.PI/2)
  const {position:p,uv}=geo.attributes
  for(let k=0;k<p.count;k++){
+ if(slice&&k%2048===0)yield
  const x=i+size*.5+p.getX(k),z=j+size*.5+p.getZ(k)
  let h=ground(x,z)
  if(detail&&x>1&&x<1399&&z>1&&z<599){
@@ -1221,13 +1233,24 @@ for(const [x,z,y,a] of rakes){
 batch(new T.BoxGeometry(),new T.MeshLambertMaterial(),boxes)
 batch(new T.CylinderGeometry(.66,1,1,7),new T.MeshLambertMaterial(),logs)
 const density=new Uint8Array(await fetch('east/rough.bin').then(r=>r.arrayBuffer()))
-let blades
-function grassDetail(x,z){
- if(blades){scene.remove(blades);blades.geometry.dispose();blades.material.dispose()}
- const vertices=[],color=[]
+let blades,grassWork152
+const storage152=Array.from({length:2},()=>[new Float32Array(72000*27),new Float32Array(72000*27)])
+let next152=0
+const bladeMat152=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
+function* grassDetail(x,z){
+ // Preallocate typed arrays and retain the old blades until the swap.
+ const [vertices,color]=storage152[next152]
+ let vi=0,ci=0
+ function vertex(a,b,c,d,e,f,g,h,i){
+  vertices[vi++]=a;vertices[vi++]=b;vertices[vi++]=c;vertices[vi++]=d;vertices[vi++]=e;vertices[vi++]=f;vertices[vi++]=g;vertices[vi++]=h;vertices[vi++]=i
+ }
+ function tint(a,b,c,d,e,f,g,h,i){
+  color[ci++]=a;color[ci++]=b;color[ci++]=c;color[ci++]=d;color[ci++]=e;color[ci++]=f;color[ci++]=g;color[ci++]=h;color[ci++]=i
+ }
  let seed=123
  const random=()=> (seed=seed*16807%2147483647)/2147483647
  for(let i=0;i<72000;i++){
+ if(i%1024===0)yield
  let spread=i<42000?17:49,a=x+(random()-.5)*spread,b=z+(random()-.5)*spread
  if(a<1||b<1||a>=1399||b>=599)continue
  let j=Math.floor(a*2),k=Math.floor(b*2),type=density[k*2800+j]
@@ -1237,14 +1260,15 @@ function grassDetail(x,z){
  if(type===2)continue;const h=(type===1?.09:.08)*(.36+random()),c=.77+.44*random()
  for(let n=0;n<3;n++){
  let dx=(random()-.5)*.021,dz=(random()-.5)*.021
- vertices.push(a-dx,y,b-dz,a+dx,y,b+dz,a+.033*(random()-.35),y+h*(.7+random()*.6),b+(random()-.5)*.048)
- color.push(.04,.095,.016,.05,.115,.018,.105*c,.185*c,.035*c)
+ vertex(a-dx,y,b-dz,a+dx,y,b+dz,a+.033*(random()-.35),y+h*(.7+random()*.6),b+(random()-.5)*.048)
+ tint(.04,.095,.016,.05,.115,.018,.105*c,.185*c,.035*c)
  }
  }
  let geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
- geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
- blades=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));scene.add(blades)
+ geo.setAttribute('position',new T.BufferAttribute(vertices.subarray(0,vi),3))
+ geo.setAttribute('color',new T.BufferAttribute(color.subarray(0,ci),3))
+ if(blades){scene.remove(blades);blades.geometry.dispose()}
+ next152=1-next152;blades=new T.Mesh(geo,bladeMat152);scene.add(blades)
 }
 
 
@@ -1283,7 +1307,7 @@ let last='',nearX=-500,nearZ=-500
 function render({eye,target,fov,golden,hole,day,flagVisible,seconds,dpr},pos){
  ren.domElement.style.transform=screen41.style.transform
  const key=[...eye,...target,fov,golden,hole,day,flagVisible,dpr,innerWidth,innerHeight].join()
- if(key===last&&seconds-drift140.value<.36)return;drift140.value=seconds
+ if(key===last&&seconds-drift140.value<.36&&!grassWork152&&!sandTiles.some(t=>t.work))return;drift140.value=seconds
  last=key
  const W=Math.round(innerWidth*dpr),L=Math.round(innerHeight*dpr)
  if(ren.domElement.width!==W||ren.domElement.height!==L)ren.setSize(W,L,false)
@@ -1299,7 +1323,12 @@ function render({eye,target,fov,golden,hole,day,flagVisible,seconds,dpr},pos){
  if(active43&&!waterClock)waterClock=requestAnimationFrame(drift43)
  lake.material.uniforms.seconds.value=lastPaint43*.001
  if(Math.hypot(nearX-eye[0],nearZ-eye[2])>19&&eye[1]-ground(eye[0],eye[2])<7){
- nearX=eye[0];nearZ=eye[2];grassDetail(nearX,nearZ)
+ nearX=eye[0];nearZ=eye[2];grassWork152=grassDetail(nearX,nearZ)
+ }
+ if(grassWork152){
+  const stop=performance.now()+.8
+  do{if(grassWork152.next().done)grassWork152=null}
+  while(grassWork152&&(!window.busy141||performance.now()<stop))
  }
  updateSand();upperDirty=refresh=true;pipeline.render()
 }
