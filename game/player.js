@@ -226,7 +226,41 @@ function hold119(palm,wrist,d,rad,lead){
   }
  }
 }
+// A walking stride has a planted half-cycle and a shorter, lifted recovery.
+function stride140(t){
+ const period=1.1,step=t/period,phase=step*PI*2
+ const axis=a=>[cos(a),0,sin(a)],hips=axis(.11*cos(phase)),side=axis(-.14*cos(phase))
+ const waist=[.029*sin(phase),.943-.021*cos(phase*2),0]
+ const shoulder=add(waist,[.012*sin(phase),.533,.045])
+ bone(0,null,null,waist,add(waist,Y,.24),hips)
+ bone(1,null,null,waist,shoulder,side)
+ const neck=add(shoulder,[0,.13,.024])
+ bone(2,null,null,neck,add(neck,[0,.246,.041]),X)
+ for(let s of [-1,1]){
+  const j=s>0?8:3,q=(step+(s>0?0:.5))%1,lift=max(0,-sin(q*2*PI))
+  const v=q<.5?.32-1.28*q:-.32+.64*(.5-.5*cos((q-.5)*2*PI))
+  const foot=[s*.128,0,v],pos=world(foot),y=height(pos[0],pos[2])-O[1]
+  foot[1]=(isFinite(y)?lim(y,-.14,.14):0)+.092*lift+soles120[pro.outfit118][0]
+  const thigh=add(waist,hips,s*.097),knee=add(blend(thigh,foot,.51),[0,0,.09+.14*lift])
+  bone(j+2,null,null,thigh,knee,hips);bone(j+3,null,null,knee,foot)
+  bone(j+4,null,null,foot,add(foot,Y,.094),axis(-s*.06))
+  const root=add(shoulder,side,s*.193),arm=cos(phase)*s
+  const elbow=add(root,[s*.071,-.297,-.047-.082*arm])
+  const wrist=add(elbow,[s*.024,-.269,.087-.093*arm])
+  bone(j,null,null,root,elbow,side);bone(j+1,null,null,elbow,wrist,side)
+  const palm=add(wrist,[0,-.071,.02]),dir=unit([0,-.2,-1])
+  hold119(palm,wrist,dir,[s,0,0],s>0)
+  if(s<0){
+   const tip=add(palm,dir,.84)
+   link(add(palm,dir,-.12),add(palm,dir,.13),.015,.012,belt)
+   link(add(palm,dir,.13),tip,.008,.006,[.56,.6,.62])
+   link(tip,add(tip,X,-.102),.021,.026,[.37,.42,.44])
+  }
+ }
+ skinBody()
+}
 function model(t,power){
+ if(window.walk140)return stride140(window.walk140.t)
  const put=club===13,chip=style==='Chip'||style==='Bump',pitch=style==='Pitch'||style==='Flop',short=put||chip
  const L=put?.69:chip?.78:club<3?1.005:.936-.015*(club-3),stance=put?.163:chip?.149:club>8?.191:.235
  const sw=t*(put?.016+.129*sqrt(power*min(1,puttRange/6)):chip?.088+.195*power:pitch?.25+.39*power:(.56+.44*power)*(style==='Stinger'?.73:style==='Knockdown'?.84:1))
@@ -464,6 +498,7 @@ const pLoc23=new Map();function ploc23(k){if(!pLoc23.has(k))pLoc23.set(k,gl.getU
 let prevBall=null,groundGrid=new Float32Array(628)
 return (eye,f,r,u,t,power,guides)=>{
  F=forward(aim);B=right(aim);O=add(ball,Y,-R);count=num=0
+ if(window.walk140){F=forward(window.walk140.a-PI/2);B=right(window.walk140.a-PI/2);O=add(window.walk140.actor,Y,-R)}
  const cw=gl.drawingBufferWidth,ch=gl.drawingBufferHeight
  const key=t===0&&phase!=='swing'&&phase!=='flight'?[cw,ch,eye,f,r,u,F,B,O,club,style,golden,!!window.portrait20,teeLift(),JSON.stringify(pro)].join('|'):''
  const hit=key&&cacheKey===key
@@ -491,8 +526,8 @@ return (eye,f,r,u,t,power,guides)=>{
  gl.uniformMatrix3fv(ploc23('frame119'),false,[...F,...Y,...B]);gl.uniform1f(ploc23('build119'),pro.fit-1)
  gl.activeTexture(gl.TEXTURE1);prevPhoto=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,photo);gl.activeTexture(gl.TEXTURE0)
  gl.uniform1i(ploc23('original119'),1)
- if(!prevBall||ball[0]!==prevBall[0]||ball[2]!==prevBall[2]){
-  prevBall=ball
+ if(window.walk140||!prevBall||ball[0]!==prevBall[0]||ball[2]!==prevBall[2]){
+  prevBall=window.walk140?null:ball
   for(let i=0;i<625;i++){
    let H=height(O[0]+(i%25-18)*.5,O[2]+(Math.floor(i/25)-10)*.5)
    groundGrid[i]=isFinite(H)&&abs(H-O[1])<2?H:O[1]

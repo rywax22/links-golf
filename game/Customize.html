@@ -19,7 +19,7 @@ header{padding:19px 0}h1{margin:0;font-size:34px}section{display:flex;align-item
 <aside><button id=upload>Import</button><button id=download>Export</button><button id=reset>Reset</button><button id=save>Apply changes</button></aside>
 <div id=msg>Edit branding for each event or import a pack. Apply changes, then refresh any open rounds.</div></section></header>
 <dialog id=art><button style="float:right" onclick="this.parentNode.close()">Done</button><h2 id=title></h2><p>Upload PNG, JPEG or WebP files up to 8 MB. Transparent PNGs work best for broadcast graphics. Reset restores the default for that slot.</p><section id=images style="display:block;width:100%"></section></dialog><output id=notice></output>
-<main><nav><button data-tab=events>Events & courses</button><button data-tab=players>Golfers</button><button data-tab=brands>Apparel</button><button id=global126>Tour logo</button><input id=search type=search placeholder="Search names" aria-label="Search names"></nav><div id=rows></div></main>
+<main><nav><button data-tab=events>Events & courses</button><button data-tab=players>Golfers</button><button data-tab=brands>Apparel</button><button id=global126>Tour & blimp</button><input id=search type=search placeholder="Search names" aria-label="Search names"></nav><div id=rows></div></main>
 <input hidden id=file type=file accept=".json">
 <script>
 const el=id=>document.getElementById(id),local=location.protocol==='file:',say=s=>{el('msg').textContent=el('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>el('notice').textContent='',4200)}
@@ -198,9 +198,13 @@ function logoEditor126(parent,key,i){
  refresh();parent.append(img,pick,clear)
 }
 el('global126').onclick=()=>{
- el('images').replaceChildren();el('title').textContent='Tour logo'
+ el('images').replaceChildren();el('title').textContent='Tour & blimp logos'
  el('art').querySelector('p').hidden=true
- const row=document.createElement('div');el('images').append(row);logoEditor126(row,'tour',0);el('art').showModal()
+ for(const [key,name] of [['tour','Tour logo'],['blimp','Blimp sponsor · wide logo on navy']]){
+ const label=document.createElement('strong'),row=document.createElement('div')
+ label.textContent=name;el('images').append(label,row);logoEditor126(row,key,0)
+ }
+ el('art').showModal()
 }
 function render(){
  document.querySelectorAll('[data-tab]').forEach(btn=>btn.classList.toggle('on',btn.dataset.tab===tab))
@@ -239,7 +243,7 @@ el('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return
  try{if(f.size>12000000)throw Error('Pack exceeds 12 MB.')
  const p=check115(JSON.parse(await f.text()))
- for(const k of ['logos','flags','markers','broadcast','headers','simLogos','cardLogos','signLogos','tour'])for(let i=0;i<p[k].length;i++)if(p[k][i])p[k][i]=await picture(p[k][i],false,k!=='flags')
+ for(const k of ['logos','flags','markers','broadcast','headers','simLogos','cardLogos','signLogos','tour','blimp'])for(let i=0;i<p[k].length;i++)if(p[k][i])p[k][i]=await picture(p[k][i],false,k!=='flags')
  draft=p;view('events');say('Pack ready for review. Apply changes to use it.')}
  catch(e){say('Import rejected. '+(e instanceof SyntaxError?'Choose a JSON pack.':e.message))}
 }

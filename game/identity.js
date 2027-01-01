@@ -114,7 +114,7 @@ w.check115=p=>{
  })
  if(!['logos','flags','markers'].includes(k)&&new Set(out[k].map(x=>x.toLowerCase())).size!==a.length)throw Error('Duplicate '+k+' in this pack.')
  }
- for(const [key,n] of [['signLogos',b.events.length],['cardLogos',b.events.length],['simLogos',b.events.length],['headers',b.events.length],['broadcast',b.events.length],['tour',1]]){
+ for(const [key,n] of [['signLogos',b.events.length],['cardLogos',b.events.length],['simLogos',b.events.length],['headers',b.events.length],['broadcast',b.events.length],['tour',1],['blimp',1]]){
  const art=p[key]??Array(n).fill(null)
  if(!Array.isArray(art)||art.length!==n||art.some(s=>s!==null&&!(typeof s==='string'&&s.length<2200000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(s))))throw Error('Invalid '+key+' artwork.')
  out[key]=art.slice()

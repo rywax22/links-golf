@@ -143,7 +143,7 @@ if(!bio89?.cfg.useEnhancedRough){
 }
 const at=([x,z],dy=0)=>new V(x,ground(x,z)+dy,z)
 $('#loadMsg').textContent='Shaping greens and bunkers'
-const uni={scaleXZ:{value:new T.Vector2(w,h)},clockTime:{value:0}}
+const uni={wet140:{value:0},scaleXZ:{value:new T.Vector2(w,h)},clockTime:{value:0}}
 const names=['cutMap','lieMap','nativeMap','macroMap','grassMap','bentMap','rakeMap','sandMap','roadMap','wavesMap','detailMap','fescueMap','roughPhoto']
 maps.forEach((t,i)=>{t.flipY=false;t.anisotropy=i<2||i===4||i===5?4:2;if(i>=4)t.wrapS=t.wrapT=T.RepeatWrapping;uni[names[i]]={value:t}})
 if(!sh){
@@ -222,7 +222,7 @@ surface.onBeforeCompile=s=>{
  smoothstep(.6,2.,dist94)*(1.-smoothstep(95.,205.,dist94));
  `)
  }
- s.fragmentShader='uniform mat4 reflectedPV; uniform float reflectionY,reflecting64; float hash64(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);} float noise64(vec2 p){vec2 f=fract(p);p=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash64(p),hash64(p+vec2(1,0)),f.x),mix(hash64(p+vec2(0,1)),hash64(p+1.),f.x),f.y);} varying vec3 pos; uniform vec2 scaleXZ;uniform float clockTime; uniform sampler2D '+names.join(',')+';\n'+s.fragmentShader.replace('#include <map_fragment>',`
+ s.fragmentShader='uniform mat4 reflectedPV; uniform float reflectionY,reflecting64; float hash64(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);} float noise64(vec2 p){vec2 f=fract(p);p=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash64(p),hash64(p+vec2(1,0)),f.x),mix(hash64(p+vec2(0,1)),hash64(p+1.),f.x),f.y);} varying vec3 pos; uniform vec2 scaleXZ;uniform float clockTime,wet140; uniform sampler2D '+names.join(',')+';\n'+s.fragmentShader.replace('#include <map_fragment>',`
  if(reflecting64>.5 && pos.y<reflectionY+.055)discard;
  vec2 p=pos.xz, uv=(p+.25)/scaleXZ;
  vec3 cut=(texture2D(cutMap,uv).rgb*255.-128.)/vec3(9.,20.,20.);
@@ -501,14 +501,14 @@ surface.onBeforeCompile=s=>{
     vec2 border=min(coord,1.-coord);
     if(projected.w>0.)lakeSky=mix(lakeSky,texture2D(wavesMap,coord).rgb,smoothstep(.0,.045,min(border.x,border.y)));
    }
-   water=mix(vec3(.029,.147,.121),lakeSky,.24+.49*pow(1.-abs(V.y),2.))+.37*spec+.016*noise64(w);
+   water=mix(vec3(.029,.147,.121),lakeSky,.30+.51*pow(1.-abs(V.y),2.))+.37*spec+.016*noise64(w);
    float shallows113=1.-smoothstep(.1,4.5,wet);
    water=mix(water,water*vec3(.57,.92,.72)+vec3(.013,.027,.012),.68*shallows113);
    
    vec3 deep114=vec3(${({ht:'.016,.143,.256',bh:'.017,.116,.148',qh:'.008,.065,.048',mv:'.013,.062,.05',rh:'.018,.077,.101'})[id]||'.021,.095,.085'});
    float reflection114=pow(1.-clamp(V.y,0.,1.),3.);
    water=mix(water,deep114,.29-.17*reflection114);
-   water=mix(water,lakeSky,.055+.16*reflection114);
+   water=mix(water,lakeSky,.092+.17*reflection114);
    float shelf114=1.-smoothstep(.04,2.08+.85*bars114,wet);
    vec3 silt114=clay114*vec3(.59,.77,.81)+.23*deep114;
    water=mix(water,silt114,.54*shelf114);
@@ -527,7 +527,9 @@ surface.onBeforeCompile=s=>{
  turf=mix(turf,humus114,floor114*clamp(.47+.63*bars114,.18,.73));
  turf*=1.+.037*meadow.g+.028*clump.r;
  diffuseColor.rgb=max(vec3(.009),turf*(1.-nat.b*(.63+.13*clump.b)));
- `).replace('#include <opaque_fragment>',`outgoingLight=mix(outgoingLight,water,waterMask114);
+ `).replace('#include <opaque_fragment>',`float cloud140=noise64(pos.xz*.014+clockTime*vec2(.046,.018));
+ outgoingLight*=1.-.16*smoothstep(.4,.72,cloud140)-.082*wet140;
+ outgoingLight=mix(outgoingLight,water,waterMask114);
  #include <opaque_fragment>`)
 }
 const tiles=[],indices={}
@@ -2958,10 +2960,18 @@ scene.add(cup);cup.rotation.x=-PI/2
 let key='',last=new V(-1000,0,0),night=null,current=0
 renderer.shadowMap.autoUpdate=false
 controls.dispose()
+function drift140(t){
+ const weather=window.weather140
+ if(!weather)return
+ if(scene.backgroundRotation)scene.backgroundRotation.y=t*.000004
+ scene.fog.density=.0015+.005*weather.fog+.0017*weather.rain
+ uni.clockTime.value=t/1000
+ uni.wet140.value=weather.wet
+}
 let painted=0
 function idleWater(t){
- if(wet79&&!document.hidden&&((park&&current&&t-painted>112)||(current&&t-painted>165&&(sh?[5,6,7]:[1,2,7,11,17,18]).includes(current)))){
-  uni.clockTime.value=t/1000;renderer.render(scene,camera);painted=t
+ if((!document.hidden&&current&&t-painted>355)||wet79&&!document.hidden&&((park&&current&&t-painted>112)||(current&&t-painted>165&&(sh?[5,6,7]:[1,2,7,11,17,18]).includes(current)))){
+  drift140(t);renderer.render(scene,camera);painted=t
  }
  requestAnimationFrame(idleWater)
 }
@@ -2971,7 +2981,7 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
  rough89?.(eye,target)
  back.style.transform=screen.style.transform
  const now=[...eye,...target,fov,golden,hole,flagVisible,dpr,innerWidth,innerHeight,...pos].join()
- if(key===now&&!dirty)return
+ if(key===now&&!dirty&&performance.now()-painted<350)return
  key=now;dirty=false
  if(back.width!==Math.floor(innerWidth*dpr)||back.height!==Math.floor(innerHeight*dpr)){renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false)}
  camera.position.fromArray(eye);camera.lookAt(...target);camera.aspect=innerWidth/innerHeight;camera.near=.04;camera.fov=fov;camera.updateProjectionMatrix()
@@ -2987,7 +2997,7 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
  pins.position.copy(offset);pins.children.forEach((m,i)=>m.visible=!!flagVisible&&Math.floor(i/2)===hole-1)
  cup.position.fromArray(pos);cup.position.y=ground(pos[0],pos[2])+.012
  updatePin79();horizon.position.copy(camera.position);painted=performance.now()
- if(waterVisible79()){reflectPond();uni.clockTime.value=painted/1000}
+ drift140(painted);if(waterVisible79()){reflectPond();uni.clockTime.value=painted/1000}
  renderer.render(scene,camera)
 }
 const cutContext=samplers[0]
