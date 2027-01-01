@@ -3079,5 +3079,14 @@ const cutContext=samplers[0]
   const a=u-i,b=v-j
   return (patch[k]*(1-a)+patch[k+4]*a)*(1-b)+(patch[k+256]*(1-a)+patch[k+260]*a)*b>=128
  }
-return {render,onCut,grass96,atlas96:meadowAtlas96,obstacles:allTrees64.filter(t=>t[2]>4),ground,w,h}
+let x142=-1e5,z142=-1e5,data142
+function path142(x,z){
+ if(bio89?.onPath?.(x,z))return true
+ const a=Math.round(2*x),b=Math.round(2*z)
+ if(a<x142||b<z142||a>=x142+96||b>=z142+96){
+  x142=a-48;z142=b-48;data142=samplers[1].getImageData(x142,z142,96,96).data
+ }
+ return data142[((b-z142)*96+a-x142)*4+1]>128&&!onCut(x,z,2)
+}
+return {render,path142,onCut,grass96,atlas96:meadowAtlas96,obstacles:allTrees64.filter(t=>t[2]>4),ground,w,h}
 }

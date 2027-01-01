@@ -260,9 +260,12 @@ function stride140(t){
  skinBody()
 }
 function model(t,power){
+ const pose=window.portrait20||window.walk140?null:window.pose142
+ const club142=pose?.old??club
+ const drop142=phase==='flight'&&shot?.miss142?lim((time-.43)/.54)**2:0
  if(window.walk140)return stride140(window.walk140.t)
- const put=club===13,chip=style==='Chip'||style==='Bump',pitch=style==='Pitch'||style==='Flop',short=put||chip
- const L=put?.69:chip?.78:club<3?1.005:.936-.015*(club-3),stance=put?.163:chip?.149:club>8?.191:.235
+ const put=club142===13,chip=style==='Chip'||style==='Bump',pitch=style==='Pitch'||style==='Flop',short=put||chip
+ const L=put?.69:chip?.78:club142<3?1.005:.936-.015*(club142-3),stance=put?.163:chip?.149:club142>8?.191:.235
  const sw=t*(put?.016+.129*sqrt(power*min(1,puttRange/6)):chip?.088+.195*power:pitch?.25+.39*power:(.56+.44*power)*(style==='Stinger'?.73:style==='Knockdown'?.84:1))
  const load=max(0,-sw),finish=max(0,sw),transition=short?0:phase==='flight'?1:phase==='swing'?lim((time-swingTiming()[0]+.115)/(swingTiming()[1]+.115))**2*(3-2*lim((time-swingTiming()[0]+.115)/(swingTiming()[1]+.115))):0,
  recovery=finish*finish,turn=short?sw*(chip?.64:.46):sw*1.49+transition*.24*(1-abs(sw))+.13*finish+.245*recovery,
@@ -275,7 +278,7 @@ function model(t,power){
   return isFinite(h)?h:0
  }
  function pad137(sign){
-  const half=stance+(open137?.062:0),x=sign*half*cos(open137)-(club<3?.134:put?.047:.023),z=-L-sign*half*sin(open137)
+  const half=stance+(open137?.062:0),x=sign*half*cos(open137)-(club142<3?.134:put?.047:.023),z=-L-sign*half*sin(open137)
   const dx=lim((floor137(x+.068,z)-floor137(x-.068,z))/.136,-.85,.85)
   const dz=lim((floor137(x,z+.18)-floor137(x,z-.075))/.255,-.85,.85)
   let h=-Infinity
@@ -285,8 +288,8 @@ function model(t,power){
  const front137=pad137(1),back137=pad137(-1),rise137=(front137.foot[1]+back137.foot[1])*.5
  const grade137=lim((front137.foot[1]-back137.foot[1])/(2*stance),-.52,.52)
  const crouch137=(sand137?.046:0)+.042*abs(grade137)
- const hips=horiz(short?turn*.28:turn*(.435-.055*load)+transition*transition*.64*(1-.23*finish)+.23*recovery+open137*.77),hip=[shift-(club<3?.115:put?.04:.021),.948+rise137-crouch137-.018*load-.027*sin(PI*transition)+.041*finish,-L-(put?.056:.009)]
- const spine=unit([-.03-.48*grade137+.08*finish-.084*transition*(1-recovery),1,(put?.68:.49)+crouch137+.24*lim(rise137,-.3,.3)-.335*recovery]),shoulder=add(hip,spine,.537)
+ const hips=horiz(short?turn*.28:turn*(.435-.055*load)+transition*transition*.64*(1-.23*finish)+.23*recovery+open137*.77),hip=[shift-(club142<3?.115:put?.04:.021),.948+rise137-crouch137-.018*load-.027*sin(PI*transition)+.041*finish,-L-(put?.056:.009)]
+ const spine=unit([-.03-.48*grade137+.08*finish-.084*transition*(1-recovery),1,(put?.68:.49)+crouch137+.24*lim(rise137,-.3,.3)-.335*recovery]),shoulder=add(hip,spine,.537+(pose?.breath||0))
  const side=unit(add(horiz(turn+open137*.38),spine,-dot(horiz(turn+open137*.38),spine)+(short?.028:.085)*(1-lim(abs(sw)*2))))
  const neck=add(shoulder,spine,.129),base=[-.024,.039,-.161],chest=[-.024,.546,-.17]
  // Track the rendered ball in stance space. Hold address through contact,
@@ -302,16 +305,18 @@ function model(t,power){
   const q=lim((time-.035)/(chip?.26:.35))
   gaze=unit(blend(gaze,[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)],q*q*(3-2*q)))
  }
+ if(pose&&!put)gaze=unit(blend(gaze,[.94,-.14,.34],pose.look))
+ if(drop142)gaze=unit(blend(gaze,[.76,-.61,.22],drop142))
  const face=window.portrait20?unit([0,-.08,1]):gaze,across=unit(cross(Y,face)),headUp=cross(face,across)
  bone(0,base,add(base,Y,.25),hip,add(hip,unit(blend(Y,spine,.32)),.239),hips)
  bone(1,base,chest,hip,shoulder,side)
  bone(2,[-.024,.69,-.156],[-.024,.935,-.156],neck,add(neck,headUp,.25),across)
- let rest=[put?.008:club>=9?.082:.025,put?.786:.817,-L*.559],grip,d,roll
+ let rest=[put?.008:club142>=9?.082:.025,put?.786:.817,-L*.559],grip,d,roll
  // Contact point on the surface of a 42.7 mm ball, measured along the face normal.
- let loftAngle=[10,15,19,22,25,28,32,36,40,45,50,55,59,3][club]*PI/180
+ let loftAngle=[10,15,19,22,25,28,32,36,40,45,50,55,59,3][club142]*PI/180
  let sn=sin(loftAngle),cs=cos(loftAngle)
  let settle=phase==='flight'?0:phase==='swing'?lim((swingTiming()[0]+swingTiming()[1]-time)*11):1
- let gap=settle*(club<3?.043:put?.012:.019)
+ let gap=settle*(club142<3?.043:put?.012:.019)
  let tip=[-R*cs-gap,R*(1-sn)+teeLift(),0],shaft=sub(tip,rest),radius=hypot(...shaft)
  let axisHead=unit([0,shaft[2],-shaft[1]])
  function rotateHead(v){
@@ -336,6 +341,15 @@ function model(t,power){
   }
   roll=a+hinge
  }
+ if(pose){
+  roll+=pose.roll-.99*pose.lift
+  grip=add(grip,[-.17*pose.lift,.19*pose.lift+.007*abs(pose.roll),-.04*pose.lift])
+ }
+ if(drop142&&!short){
+  grip=blend(grip,add(add(shoulder,side,.08),front31Drop(),.43),drop142)
+  roll=mix(roll,5.84,drop142)
+ }
+ function front31Drop(){return unit(cross(side,spine))}
  d=rotateHead(unit(shaft))
  // Keep the hands within the lead arm's reach through the turn.
  const front31=unit(cross(side,spine))
@@ -360,7 +374,7 @@ function model(t,power){
  let pivot=lead?0:short?0:lim(.09*transition+1.05*finish*finish) 
  const sole=soles120[pro.outfit118],idx=min(31,Math.floor(pivot*32))
  const lift=lead?sole[0]:mix(sole[idx],sole[idx+1],pivot*32-idx)
- const ank=add(add(foot,normal,lift),[.035*pivot,0,.225*(1-cos(1.31*pivot))-.076*sin(1.31*pivot)]),knee=[sign*.17-(club<3?.125:put?.04:.022)+shift*(lead?.46:1.38)+.053*pivot,.51-.024*load+.55*foot[1]+.45*rise137-.6*crouch137,foot[2]+.086],thigh=add(hip,hips,.096*sign)
+ const ank=add(add(foot,normal,lift),[.035*pivot,0,.225*(1-cos(1.31*pivot))-.076*sin(1.31*pivot)]),knee=[sign*.17-(club142<3?.125:put?.04:.022)+shift*(lead?.46:1.38)+.053*pivot,.51-.024*load+.55*foot[1]+.45*rise137-.6*crouch137,foot[2]+.086],thigh=add(hip,hips,.096*sign)
  if(sand137){
   const along=horiz(open137+sign*.066),toe=unit(cross(along,normal))
   const center=add(foot,toe,.063)
@@ -410,11 +424,11 @@ function model(t,power){
  }
  let heel=blade(.007,-.039,put?.013:.009)
  let dir=unit(sub(grip,heel))
- link(add(grip,d,.13),heel,.0068,.0048,club<3?navy:silver)
- link(heel,add(heel,dir,.052),.009,.0069,club<3?belt:silver)
+ link(add(grip,d,.13),heel,.0068,.0048,club142<3?navy:silver)
+ link(heel,add(heel,dir,.052),.009,.0069,club142<3?belt:silver)
  link(add(heel,dir,.051),add(heel,dir,.064),.0071,.006,belt)
- if(club<3){
-  let size=club===0?1:.82
+ if(club142<3){
+  let size=club142===0?1:.82
   oval(point(-.052*size,.004,.002),.051*size,.031*size,.061*size,belt,rotateHead(Y),rotateHead(X))
   oval(point(-.045*size,-.008,0),.043*size,.019*size,.059*size,navy,rotateHead(Y),rotateHead(X))
   oval(point(-.008*cs,-.008*sn,0),.008,.021*size,.046*size,silver,rotateHead([-sn,cs,0]),rotateHead([cs,sn,0]))
@@ -500,7 +514,7 @@ return (eye,f,r,u,t,power,guides)=>{
  F=forward(aim);B=right(aim);O=add(ball,Y,-R);count=num=0
  if(window.walk140){F=forward(window.walk140.a-PI/2);B=right(window.walk140.a-PI/2);O=add(window.walk140.actor,Y,-R)}
  const cw=gl.drawingBufferWidth,ch=gl.drawingBufferHeight
- const key=t===0&&phase!=='swing'&&phase!=='flight'?[cw,ch,eye,f,r,u,F,B,O,club,style,golden,!!window.portrait20,teeLift(),JSON.stringify(pro)].join('|'):''
+ const key=t===0&&phase!=='swing'&&phase!=='flight'?[cw,ch,eye,f,r,u,F,B,O,club,JSON.stringify(window.pose142),style,golden,!!window.portrait20,teeLift(),JSON.stringify(pro)].join('|'):''
  const hit=key&&cacheKey===key
  const restore=bindTex()
  let prevPhoto

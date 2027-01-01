@@ -1323,4 +1323,16 @@ const cutCanvas=document.createElement('canvas')
   const a=u-i,b=v-j
   return (patch[k]*(1-a)+patch[k+4]*a)*(1-b)+(patch[k+256]*(1-a)+patch[k+260]*a)*b>=128
  }
-return {render,obstacles,onCut}}
+const pathCanvas142=document.createElement('canvas')
+ pathCanvas142.width=banks.image.width;pathCanvas142.height=banks.image.height
+ const pathContext142=pathCanvas142.getContext('2d',{willReadFrequently:true})
+ pathContext142.drawImage(banks.image,0,0)
+ let px142=-100,pz142=-100,patch142
+ onCut.path142=(x,z)=>{
+  const u=Math.round(x*2),v=Math.round(z*2)
+  if(!patch142||u<px142||v<pz142||u>=px142+96||v>=pz142+96){
+   px142=u-48;pz142=v-48;patch142=pathContext142.getImageData(px142,pz142,96,96).data
+  }
+  return patch142[((v-pz142)*96+u-px142)*4+2]>=128
+ }
+ return {render,obstacles,onCut}}
