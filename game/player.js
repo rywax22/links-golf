@@ -316,7 +316,7 @@ function model(t,power){
  let loftAngle=[10,15,19,22,25,28,32,36,40,45,50,55,59,3][club142]*PI/180
  let sn=sin(loftAngle),cs=cos(loftAngle)
  let settle=phase==='flight'?0:phase==='swing'?lim((swingTiming()[0]+swingTiming()[1]-time)*11):1
- let gap=settle*(club142<3?.043:put?.012:.019)
+ let gap=settle*(club142===0&&lie==='Tee'?.122:club142<3?.043:put?.012:.019)
  let tip=[-R*cs-gap,R*(1-sn)+teeLift(),0],shaft=sub(tip,rest),radius=hypot(...shaft)
  let axisHead=unit([0,shaft[2],-shaft[1]])
  function rotateHead(v){

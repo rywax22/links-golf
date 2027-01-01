@@ -502,9 +502,14 @@ function buildTile(tile,step){
   a[k++]=u;a[k++]=step===.25?fineHeight(u,v):ground(u,v);a[k++]=v
   if(idx&&i<N&&j<N){let b=i+j*L;idx.push(b,b+L,b+1,b+1,b+L,b+L+1)}
  }
- const normals=new Float32Array(a.length)
+ // Sample each normal height once. Quarter-metre normals use the original bilinear field.
+ const normals=new Float32Array(a.length),raw=step===.25?new Float64Array(L*L):null
+ if(raw)for(let i=0;i<raw.length;i++)raw[i]=ground(a[i*3],a[i*3+2])
  for(let i=0;i<L*L;i++){
- const u=a[i*3],v=a[i*3+2],dx=step>=.5&&i%L>0&&i%L<N?a[i*3-2]-a[i*3+4]:ground(u-step,v)-ground(u+step,v),dz=step>=.5&&i>=L&&i<L*N?a[(i-L)*3+1]-a[(i+L)*3+1]:ground(u,v-step)-ground(u,v+step),len=Math.sqrt(dx*dx+dz*dz+4*step*step)
+ const u=a[i*3],v=a[i*3+2]
+ const dx=i%L>0&&i%L<N?(raw?raw[i-1]-raw[i+1]:a[i*3-2]-a[i*3+4]):ground(u-step,v)-ground(u+step,v)
+ const dz=i>=L&&i<L*N?(raw?raw[i-L]-raw[i+L]:a[(i-L)*3+1]-a[(i+L)*3+1]):ground(u,v-step)-ground(u,v+step)
+ const len=Math.sqrt(dx*dx+dz*dz+4*step*step)
  normals[i*3]=dx/len;normals[i*3+1]=step*2/len;normals[i*3+2]=dz/len
  }
  for(let e=0;e<4;e++)for(let i=0;i<L;i++){
@@ -517,7 +522,10 @@ function buildTile(tile,step){
  let g=new T.BufferGeometry();g.setIndex(indices[step]);g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('normal',new T.BufferAttribute(normals,3));bio89?.rim?.(g,a)
  if(!tile.step&&tile.geometry)tile.geometry.dispose()
  if(tile.castShadow||step<=1)renderer.shadowMap.needsUpdate=true
- g.computeBoundingBox();g.boundingBox.expandByScalar(.65);g.computeBoundingSphere();g.boundingSphere.radius+=.65;tile.geometry=g;tile.step=step;tile.castShadow=false;tile.receiveShadow=true
+ let low144=Infinity,high144=-Infinity
+ for(let j=1;j<a.length;j+=3){low144=Math.min(low144,a[j]);high144=Math.max(high144,a[j])}
+ g.boundingBox=new T.Box3(new T.Vector3(x,low144,z),new T.Vector3(x+64,high144,z+64)).expandByScalar(.65)
+ g.boundingSphere=g.boundingBox.getBoundingSphere(new T.Sphere());tile.geometry=g;tile.step=step;tile.castShadow=false;tile.receiveShadow=true
 }
 for(let z=0;z<h;z+=64)for(let x=0;x<w;x+=64){const tile=new T.Mesh(undefined,surface);tile.origin=[x,z];scene.add(tile);tiles.push(tile)}
 // Batch distant, equal-resolution tiles without resampling their positions, normals or seams.
@@ -554,11 +562,27 @@ function batchTerrain141(){
   group.cache.get(step).visible=true
  }
 }
-function terrain(){
+// Prioritize nearby terrain and retain the previous mesh while distant LODs build.
+const waiting144=[]
+function stream144(){
+ const end=performance.now()+2.5
+ if(!waiting144.length)return
+ do{
+  const {tile,step}=waiting144.pop()
+  buildTile(tile,step)
+ }while(waiting144.length&&performance.now()<end)
+ batchTerrain141()
+}
+function terrain(moving){
+ waiting144.length=0
  const base121=park?ground(camera.position.x,camera.position.z):0
  for(let tile of tiles){const [x,z]=tile.origin,d=Math.hypot(x+32-camera.position.x,z+32-camera.position.z,(camera.position.y-base121)*.73)
  let step=d<53?.25:d<151?.5:d<260?1:d<430?2:d<810?4:8
- if(step!==tile.step)buildTile(tile,step)}
+ if(step!==tile.step){
+   if(moving&&tile.step&&d>110&&step>=.5)waiting144.push({tile,step,d})
+   else buildTile(tile,step)
+  }}
+ waiting144.sort((a,b)=>b.d-a.d)
 }
 
 const obj=new T.Object3D
@@ -1961,32 +1985,8 @@ for(const [i,r] of routes.entries()){
  const [x,z]=atLocal(tee.x,tee.z,a,side*(window.model122?1.72:2.34),0),y=ground(x,z)
  monument49(x,y,z,a)
  }
- let side=5.57
- for(let u=5.57;u<10;u+=.55){
- const [xx,zz]=atLocal(tee.x,tee.z,a,u,0)
- const read=i=>samplers[i].getImageData(Math.round(xx*2),Math.round(zz*2),1,1).data
- if(read(0)[2]<124&&read(1)[1]<124){side=u;break}
- }
- const teePad=data.pads72?.[i]
- if(park&&Number.isFinite(teePad?.[5])){
-  const half=teePad[5]
-  const sx72=Math.round(tee.x*2)-24,sz72=Math.round(tee.z*2)-24
-  const [padMask72,pathMask72]=samplers.slice(0,2).map(ctx=>ctx.getImageData(sx72,sz72,48,48).data)
-  let best=Infinity
-  for(const dir of [1,-1])for(let j=0;j<11;j++){
-   const offset=dir*(half+1.26+j*.36)
-   const [sx,sz]=atLocal(tee.x,tee.z,a,offset,0)
-   let score=j*.29+(dir<0?.19:0)
-   for(const dx of [-.63,0,.63]){
-    const [px,pz]=atLocal(sx,sz,a,dx,0)
-    const idx=4*((Math.round(pz*2)-sz72)*48+Math.round(px*2)-sx72)
-    if(padMask72[idx+2]>118||Math.max(pathMask72[idx],pathMask72[idx+1],pathMask72[idx+2])>116)score+=80
-    score+=Math.abs(ground(px,pz)-ground(sx,sz))*8
-   }
-   if(score<best){best=score;side=offset}
-  }
- }
- const [x,z]=atLocal(tee.x,tee.z,a,side,0),y=ground(x,z)
+ // Inside the forward right corner, beyond the marker and outside the swing.
+ const [x,z]=atLocal(tee.x,tee.z,a,2.24,-2.65),y=ground(x,z)
  window.sign136(T,scene,x,y,z,a,i+1,r.par,r.card)
  if([1,5,9,13,16].includes(i)){
  let [xx,zz]=atLocal(tee.x,tee.z,a,-2,park?10.45:8),b=frame(xx,zz,a)
@@ -2513,8 +2513,9 @@ function mainPass141(){
 }
 window.layer141=true;let painted=0
 function idleWater(t){
+ if(!window.busy141&&!document.hidden)stream144()
  if(pending143&&!window.busy141&&!document.hidden)step143()
- if(window.busy141||document.hidden||t-painted<110||document.querySelector('dialog[open]')){requestAnimationFrame(idleWater);return}
+ if(document.hidden||window.busy141||t-painted<110||document.querySelector('dialog[open]')){requestAnimationFrame(idleWater);return}
  if((!document.hidden&&current&&t-painted>355)||wet79&&!document.hidden&&((park&&current&&t-painted>112)||(current&&t-painted>165&&(sh?[5,6,7]:[1,2,7,11,17,18]).includes(current)))){
   drift140(t);mainPass141();painted=t
  }
@@ -2525,6 +2526,7 @@ requestAnimationFrame(idleWater)
 function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
 
  step143()
+ if(window.busy141)stream144()
  back.style.transform=screen.style.transform
  const now=[...eye,...target,fov,golden,hole,flagVisible,dpr,innerWidth,innerHeight,...pos].join()
  if(key===now&&!dirty&&(window.busy141||performance.now()-painted<350))return
@@ -2534,7 +2536,7 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
  const moving143=current===hole&&night===golden&&window.busy141
  if(current!==hole||last.distanceTo(camera.position)>29||night!==golden){
  if(hole===18)updateBoard63();current=hole;last.copy(camera.position);night=golden
- terrain();batchTerrain141();pending143=detail(moving143);step143()
+ terrain(moving143);batchTerrain141();pending143=detail(moving143);step143()
  scene.background=golden?dusk:day;sky.intensity=golden?1.36:1.66;sun.color.setHex(golden?0xffba77:0xfff4dc)
  scene.fog.color.setHex(golden?0xe1baa1:0xcddce3)
  sun.target.position.copy(last);sun.position.copy(last).add(golden?new V(-131,52,48):new V(-77,127,63));renderer.shadowMap.needsUpdate=true

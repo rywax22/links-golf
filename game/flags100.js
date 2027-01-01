@@ -25,7 +25,7 @@ window.place122=(T,scene,x,y,z,yaw)=>{
   mesh122=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.46,metalness:.14}))
   mesh122.castShadow=true
  }
- const m=mesh122.clone();m.position.set(x,y-.003,z);m.rotation.y=yaw;scene.add(m);return true
+ const m=mesh122.clone();m.position.set(x,y-.003,z);m.rotation.y=yaw+(/truck/i.test(model.name)?Math.PI/2:0);scene.add(m);return true
 }
 window.fit116=(g,image,x,y,w,h)=>{
  const scale=Math.min(w/image.width,h/image.height),a=image.width*scale,b=image.height*scale

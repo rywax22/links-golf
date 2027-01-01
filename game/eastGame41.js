@@ -1198,7 +1198,7 @@ for(const [i,[x,z,u,v]] of holes.entries()){
  let y=ground(u,v)
  pin8(i,u,y,v)
  const [tx,tz]=routes[i][1],a=Math.atan2(tz-z,tx-x)
- const reach=i===14?8.55:6.8,sx=x+Math.sin(a)*reach,sz=z-Math.cos(a)*reach,sy=ground(sx,sz)
+ const reach=-2.24,sx=x+Math.sin(a)*reach+2.65*Math.cos(a),sz=z-Math.cos(a)*reach+2.65*Math.sin(a),sy=ground(sx,sz)
  window.sign136(T,scene,sx,sy,sz,-Math.PI/2-a,i+1,holes[i][4],holes[i][5])
  if(i%3===1&&i!==7){
  const bx=x-11*Math.cos(a),bz=z-11*Math.sin(a),by=ground(bx,bz)
