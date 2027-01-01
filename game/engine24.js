@@ -1353,35 +1353,38 @@ install24=function(html,player){
 
 function add142(){
 const life142=(()=>{
- let swap=0,previous=0,next=0,voice,props=[],lastHole=null,lastBall=null,variant=0
+ let swap=0,previous=0,next=0,props=[],lastHole=null,lastBall=null,variant=0
  const quiet=()=>localStorage.getItem('links.quiet45')==='yes'
- function announce(){
-  if(quiet()||!hole||practice||roundData.n!==1||roundData.strokes||!window.speechSynthesis||!pro.name)return
-  const speech=window.speechSynthesis
-  const local=speech.getVoices().find(v=>v.localService&&/^en/i.test(v.lang))
-  if(!local)return
-  voice=new SpeechSynthesisUtterance('On the first tee, please welcome, '+pro.name+'.')
-  voice.voice=local;voice.rate=.91;voice.pitch=.91;voice.volume=.68
-  speech.speak(voice)
- }
- window.speechSynthesis?.getVoices()
- document.addEventListener('click',e=>{if(e.target.closest('#round')||e.target.closest('#continue')&&hole?.hole===18)setTimeout(()=>{if(!dialog.open)announce()},60)},true)
+ const reduced143=matchMedia('(prefers-reduced-motion: reduce)')
+ let address143=0,seen143=null,was143=-1
  function change(c){
   if(c===club)return
   previous=c;swap=performance.now();next=0;render()
  }
  function idle(now){
-  if(phase!=='ready'||scouting||air140.active()||matchMedia('(prefers-reduced-motion: reduce)').matches){window.pose142=null;swap=0;return false}
-  const t=now*.001,u=swap?lim((now-swap)/620):1,k=t%10
-  const glance=club===13?0:sin(PI*lim((k-1.1)/1.65))**2
-  const wag=club===13?0:sin(PI*lim((k-4)/2))**2
+  if(phase!=='ready'||scouting||air140.active()){
+   window.pose142=null;swap=0;seen143=null;return false
+  }
+  if(seen143!==ball){
+   address143=now;seen143=ball;was143=club;next=0
+  }
+  if(was143!==club){
+   previous=was143;was143=club;swap=now;address143=now+1050;next=0
+  }
+  if(reduced143.matches&&!swap){window.pose142=null;return false}
   if(now<next&&window.pose142)return false
-  next=now+(u<1?16:wag+glance>.01?55:230)
-  window.pose142={breath:.006*sin(t*1.64),look:glance,roll:wag*(.066*sin(t*10)-.04),lift:sin(PI*u)**2,old:u<.5?previous:club}
+  const t=max(0,(now-address143)/1000),k=t%6.8,u=swap?lim((now-swap)/1120):1
+  const put=club===13,arc=v=>v<=0||v>=1?0:sin(PI*v)**2
+  const lift=arc(u),look=put?0:arc((k-.26)/1.92)
+  const wag=put?0:arc((k-2.04)/2.05)+.67*arc((k-4.93)/1.55)
+  const active=lift>0||look>0||wag>0
+  next=now+(u<1?22:active?40:85)
+  if(u>=1)swap=0
+  window.pose142={breath:(put?.005:.017)*sin(t*1.95),look,roll:wag*(.128*sin(t*9)-.105),lift,old:u<.5?previous:club}
   return true
  }
  function strike(){
-  if(voice&&speechSynthesis.speaking)speechSynthesis.cancel()
+
   variant=(variant+1+Math.floor(Math.random()*3))%4
   return [.94,1.03,.985,1.065][variant]
  }
@@ -1525,4 +1528,22 @@ install24=function(html,player){
  .replace('filter.frequency.value=[16000,13800,9200,2700][i]', 'filter.frequency.value=[16000,13800,9200,2700][i]*variation142**3')
  .replace("notice((shot.contact47?shot.contact47+' · ':'')+(hit?", "notice((shot.lip142?'Lip out · ':'')+(shot.contact47?shot.contact47+' · ':'')+(hit?")
  .replace('-.022*settle*settle*(3-2*settle)','-(shot.miss142?.08:0)*settle*settle*(3-2*settle)')
+}
+
+const install142=install24
+install24=function(html,player){
+ const game=install142(html,player)
+ return game.replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=143').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
+ .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
+ .replace("abs(spin101)>8","abs(spin101)>5")
+ .replace("if(dry141)air140.sky();",`if(dry141){
+    air140.sky()
+    // The course and HUD are separate layers. Keep their last frame during address.
+    if(animate142&&cam&&!rain141&&!weather140.rain&&now-paused<900&&!canvas.style.transform){
+      const gl=canvas.getContext('webgl2')
+      gl.clearBufferfv(gl.COLOR,0,[0,0,0,0]);gl.clearBufferfv(gl.DEPTH,0,[1])
+      player(cam.eye,cam.f,cam.r,cam.u,0,1,null)
+      job=requestAnimationFrame(loop);return
+    }
+  }`)
 }

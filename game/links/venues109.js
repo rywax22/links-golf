@@ -2538,7 +2538,13 @@ function pool141(){
  },point(x,y,z){if(n+3>data.length){const larger=new Float32Array(data.length*2);larger.set(data);data=larger}data[n++]=x;data[n++]=y;data[n++]=z},attribute(){return new T.BufferAttribute(data.slice(0,n),3)}}
 }
 const positions141=pool141(),colors141=pool141()
-function detail(){
+// Budget the moving camera's grass rebuild. Only publish a complete mesh.
+let pending143
+function step143(){
+ if(pending143&&pending143.next().done)pending143=null
+}
+function* detail(moving){
+
  updateFescue67(camera.position.x,camera.position.z)
  let {x,y,z}=camera.position
  blades.visible=y-ground(x,z)<24
@@ -2546,8 +2552,11 @@ function detail(){
  let X=Math.round(x)-36,Z=Math.round(z)-36
  const [cut,lie,rough]=samplers.map((c,i)=>{let s=i===2?1:2;return c.getImageData(X*s,Z*s,72*s,72*s).data})
  const verts=positions141.reset(),colors=colors141.reset()
- seed=84045
+ let seed=84045
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ let deadline=performance.now()+4
  for(let k=0;k<47000;k++){
+ if(moving&&(k&511)===0&&performance.now()>deadline){yield;deadline=performance.now()+4}
  const a=rand()*72,b=rand()*72,i=((b*2|0)*144+(a*2|0))*4,j=((b|0)*72+(a|0))*4
  if(bio89?.onPath(X+a,Z+b))continue
  if(lie[i+2]>101&&lie[i+2]<(id==='cv'?113:127)&&cut[i+1]<95&&lie[i]<108&&lie[i+1]<100){
@@ -2688,6 +2697,7 @@ function mainPass141(){
 }
 window.layer141=true;let painted=0
 function idleWater(t){
+ if(pending143&&!window.busy141&&!document.hidden)step143()
  if(window.busy141||document.hidden||t-painted<110||document.querySelector('dialog[open]')){requestAnimationFrame(idleWater);return}
  if((!document.hidden&&current&&t-painted>355)||wet79&&!document.hidden&&((park&&current&&t-painted>112)||(current&&t-painted>165&&(sh?[5,6,7]:[1,2,7,11,17,18]).includes(current)))){
   drift140(t);mainPass141();painted=t
@@ -2698,15 +2708,17 @@ await renderer.compileAsync(moving79,sun.shadow.camera);await Promise.all(pendin
 requestAnimationFrame(idleWater)
 function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
 
+ step143()
  back.style.transform=screen.style.transform
  const now=[...eye,...target,fov,golden,hole,flagVisible,dpr,innerWidth,innerHeight,...pos].join()
  if(key===now&&!dirty&&(window.busy141||performance.now()-painted<350))return
  key=now;dirty=false;rough89?.(eye,target)
  if(back.width!==Math.floor(innerWidth*dpr)||back.height!==Math.floor(innerHeight*dpr)){renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false)}
  camera.position.fromArray(eye);camera.lookAt(...target);camera.aspect=innerWidth/innerHeight;camera.near=.04;camera.fov=fov;camera.updateProjectionMatrix()
+ const moving143=current===hole&&night===golden&&window.busy141
  if(current!==hole||last.distanceTo(camera.position)>29||night!==golden){
  if(hole===18)updateBoard63();current=hole;last.copy(camera.position);night=golden
- terrain();batchTerrain141();detail()
+ terrain();batchTerrain141();pending143=detail(moving143);step143()
  scene.background=golden?dusk:day;sky.intensity=golden?1.36:1.66;sun.color.setHex(golden?0xffba77:({riv:0xffdfae,ht:0xfff5e4,qh:0xfff9ed,mv:0xffe4b9,rh:0xfff8ea})[id])
  scene.fog.color.setHex(golden?0xe1baa1:0xcddce3)
  sun.target.position.copy(last);sun.position.copy(last).add(golden?new V(-131,52,48):new V(...({riv:[-123,78,69],ht:[-67,142,-43],qh:[81,119,64],mv:[-112,74,84],rh:[-75,115,-91]})[id]));renderer.shadowMap.needsUpdate=true
