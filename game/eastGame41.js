@@ -1272,7 +1272,7 @@ let waterClock=0,active43=false,lastPaint43=0
 function drift43(t){
  if(!active43){waterClock=0;return}
  waterClock=requestAnimationFrame(drift43)
- if(document.hidden||t-lastPaint43<66)return
+ if(document.hidden||window.busy141||document.querySelector("dialog[open]")||t-lastPaint43<66)return
  waterView79.setFromProjectionMatrix(viewMatrix79.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
  if(!waterView79.intersectsObject(lake)&&!waterView79.intersectsObject(upper))return
  lastPaint43=t

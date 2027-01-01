@@ -235,7 +235,7 @@ function dial89(){
  root.style.setProperty('--arc',windowSize+'deg')
  $('arm89').style.transform='rotate('+angle+'deg)'
  const signed=v=>(v>0?'+':'')+v.toFixed(1)+'°'
- $('locks101').textContent=active?Math.round(power*100)+'%'+(dial89.path==null?'':'   ·   Path '+signed(dial89.path))+(put?'':'   ·   Aim '+signed(dial89.goal)):''
+ const locks141=active?Math.round(power*100)+'%'+(dial89.path==null?'':'   ·   Path '+signed(dial89.path))+(put?'':'   ·   Aim '+signed(dial89.goal)):'';const out141=$('locks101');if(out141.textContent!==locks141)out141.textContent=locks141
 }
 function event89(){
  const v=venue29(),key=({"Pacific Heights Club":"riv","Harbour Point Links":"ht","Quail Ridge Club":"qh","Brookfield Village":"mv","River Heights":"rh",'Citrus Bay':'bayhill','Marsh Landing':'d9f1c1bcd9','Cypress Beach':'43e3b4554d','Desert Ridge':'fa3568eafb','Magnolia National':'0955805bd9','College Park Greens':'79991c2add','Aron Valley Club':'ar','Cavern Valley':'cv','Dune Hills':'sh','Old Harbour Links':'sa','Eastern Lake':'east'})[v.file]
