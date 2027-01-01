@@ -29,6 +29,11 @@ async function render(){
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+mode))
  if(mode==='settings'){
  root.innerHTML='<div id="settings"><a href="Customize.html" style="float:right;color:#ffda92;font-weight:bold">Customization &amp; branding →</a><small>Round settings</small><h1>Holes to play</h1><p>Choose your stretch of holes for each round. Your golfer simulates the rest. The final round always finishes on 18.</p></div>'
+ const air=document.createElement('label');air.className='plan'
+ air.innerHTML='<b>Broadcast graphics</b><select style="font:inherit;padding:7px;border-radius:5px"><option>Full</option><option>Balanced</option><option>Minimal</option><option>Off</option></select><small>Includes shot tracer and apex</small>'
+ const picker=air.querySelector('select');picker.value=localStorage.getItem('links.broadcast154')||'Balanced'
+ picker.onchange=()=>localStorage.setItem('links.broadcast154',picker.value)
+ root.querySelector('#settings').append(air)
  for(let day=1;day<=5;day++){
   const quick=day===5,key=quick?'links.holes41':'links.round42.'+day
   const row=document.createElement('div');row.className='plan'
