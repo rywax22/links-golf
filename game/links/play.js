@@ -2533,9 +2533,9 @@ for(const [i,r] of routes.entries()){
  const [x,z]=atLocal(tee.x,tee.z,a,side*(window.model122?1.72:2.34),0),y=ground(x,z)
  monument49(x,y,z,a)
  }
- // Inside the forward right corner, beyond the marker and outside the swing.
- const [x,z]=atLocal(tee.x,tee.z,a,2.24,-2.65),y=ground(x,z)
- window.sign136(T,scene,x,y,z,a,i+1,r.par,r.card)
+ // Inside the left edge, beyond the marker and outside the swing.
+ const [x,z]=atLocal(tee.x,tee.z,a,-3.20,-.95),y=ground(x,z)
+ window.sign136(T,scene,x,y,z,a+Math.PI/4,i+1,r.par,r.card)
  if([1,5,9,13,16].includes(i)){
  let [xx,zz]=atLocal(tee.x,tee.z,a,-2,park?10.45:8),b=frame(xx,zz,a)
  for(let j=0;j<4;j++)b(0,.48,j*.13,1.98,.066,.115,wood)
