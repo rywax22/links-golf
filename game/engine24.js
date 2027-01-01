@@ -93,6 +93,13 @@ function install24(html,player){html=html.replace("<head>","<head>"+window.boot1
  let lastPin=`)
  .replace("lastPin=key;shadowKey=''","lastPin=key;pinDirty79=true;if(!cached79)shadowKey=''")
  .replace('gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,size,size);gl.clear(gl.DEPTH_BUFFER_BIT);use(shadow);sunParams();scene(true);gl.bindFramebuffer(gl.FRAMEBUFFER,null)',`
+   if(window.airborne147){
+    // During the chase the flag is fixed. Write depth directly, with
+    // no full-size depth blit. Rebuild the reusable map at touchdown.
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,size,size)
+    gl.clear(gl.DEPTH_BUFFER_BIT);use(shadow);sunParams();scene(true)
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);pinDirty79=false;direct150=true
+   }else{
    gl.bindFramebuffer(gl.FRAMEBUFFER,cached79?static79:fb);gl.viewport(0,0,size,size)
    gl.clear(gl.DEPTH_BUFFER_BIT);use(shadow);sunParams()
    const markers79=cached79?parts.splice(-3):[]
@@ -101,6 +108,7 @@ function install24(html,player){html=html.replace("<head>","<head>"+window.boot1
    scene(true)
    if(cached79){parts.pop();parts.push(...markers79)}
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);pinDirty79=true
+   }
   }
   if(cached79&&pinDirty79){
    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,static79);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb)
@@ -118,7 +126,7 @@ function install24(html,player){html=html.replace("<head>","<head>"+window.boot1
  }
  // Meshes with authored tile ranges must retain their original index offsets.
  if(h.includes('if(!o.tiles){submit21'))h=h.replace('if(!prepare21(vao,p))upload','if(m.extras?.tiles||!prepare21(vao,p))upload')
- h=h.replace('function draw(time){','let reflection24="";function draw(time){').replace('for(let mirror=lake?1:0;',`const reflectKey=[eyePos,dir,field,typeof lakeY==='undefined'?0:lakeY,dusk,showPin,pin,hide].join('/')
+ h=h.replace('function draw(time){','let direct150=false,reflection24="";function draw(time){if(direct150&&!window.airborne147){shadowKey="";direct150=false}').replace('for(let mirror=lake?1:0;',`const reflectKey=[eyePos,dir,field,typeof lakeY==='undefined'?0:lakeY,dusk,showPin,pin,hide].join('/')
  const updateLake=lake&&reflection24!==reflectKey
  if(updateLake)reflection24=reflectKey
  for(let mirror=updateLake?1:0;`)
@@ -1529,7 +1537,14 @@ install24=function(html,player){
 const install142=install24
 install24=function(html,player){
  const game=install142(html,player)
- return game.replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=145").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=147').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
+ return game.replace('return {render(args){\n const w=round(innerWidth*args.dpr)', `let cleared150=false
+ return {render(args){
+ // The ball and trail are on the HUD. Once the golfer leaves the frame,
+ // keep the transparent WebGL player layer clear without resubmitting it.
+ const chase150=window.airborne147&&time>=follow143()
+ if(chase150&&cleared150){east.render(args,pin);return}
+ cleared150=chase150
+ const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=145").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=150').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.65}\nfunction motion(){')
  .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
  .replace('function advance(dt){',`function advance(dt){
   // Repay short display stalls gradually. The simulation and all impact cues share one clock.

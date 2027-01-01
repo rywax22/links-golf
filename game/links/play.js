@@ -346,6 +346,7 @@ surface.onBeforeCompile=s=>{
    `:''}
    turf=mix(turf,pad71,tee71)*(1.-.112*exp(-abs(cut.b)*16.));
    float gra71=texture2D(grassMap,st71*.68).r-.36;
+   if(cut.g> -1.28-aa){
    float blades71=grain71*.084+.04*noise64(st71*78.)-.02;
    float spec71=.079*pow(max(0.,dot(view71,reflect(-sun71,norm71))),6.);
    float greenStripe71=(.048+.038*dot(view71,vec3(.7,0.,.7)))*mow71;
@@ -361,6 +362,7 @@ surface.onBeforeCompile=s=>{
    vec3 collar71=vec3(27.,64.,8.)/255.*bend71*bend71*(.94+micro71*near71);
    turf=mix(turf,collar71,smoothstep(-1.28-aa,-1.28+aa,cut.g));
    turf=mix(turf,green71,smoothstep(-aa,aa,cut.g));
+   }
    float fine71=texture2D(sandMap,st71*.291).r-.392;
    float fleck71=texture2D(sandMap,st71.yx*1.041).r-.405;
    float sweep71=dot(st71,vec2(4.81,-4.25))+.66*noise64(st71*.54)+.09*noise64(st71*5.)+.76*sin(st71.y*.49)+.96*sin(st71.x*.64)+.16*mot71;
@@ -552,7 +554,7 @@ function* build147(tile,step,slice){
  function retire(){
  if(tile.step){
   mesh141.set(tile.origin.join()+':'+tile.step,tile.geometry)
-  if(mesh141.size>48){const oldest=mesh141.keys().next().value;mesh141.get(oldest).dispose();mesh141.delete(oldest)}
+  if(mesh141.size>48){const oldest=mesh141.keys().next().value;mesh141.get(oldest).setIndex(null);mesh141.get(oldest).dispose();mesh141.delete(oldest)}
  }
  }
  if(hit){retire();
@@ -633,7 +635,7 @@ function batchTerrain141(){
 const waiting144=[]
 function stream144(){
  if(!waiting144.length)return
- const end=performance.now()+(window.airborne147?2.1:4)
+ const end=performance.now()+(window.airborne147?1.15:4)
  let changed=false
  do{
   const job=waiting144[waiting144.length-1]
@@ -643,12 +645,14 @@ function stream144(){
  if(changed)batchTerrain141()
 }
 function terrain(moving){
+ // Finish partially built meshes across camera-cell boundaries.
+ const active150=waiting144.at(-1)
  waiting144.length=0
  const base141=park?ground(camera.position.x,camera.position.z):0
  for(let tile of tiles){const [x,z]=tile.origin,d=Math.hypot(x+32-camera.position.x,z+32-camera.position.z,(camera.position.y-base141)*.73)
  let step=(!sh||ar)&&d<45?.25:d<130?.5:d<248?1:d<430?2:d<810?4:8
  if(step!==tile.step){
-   if(moving&&tile.step&&(window.airborne147||d>110&&step>=.5))waiting144.push({tile,step,d})
+   if(moving&&tile.step&&(window.airborne147||d>110&&step>=.5))waiting144.push({tile,step,d,work:active150?.tile===tile&&active150.step===step?active150.work:null})
    else buildTile(tile,step)
   }}
  waiting144.sort((a,b)=>(b.d+(b.step>b.tile.step?240:0))-(a.d+(a.step>a.tile.step?240:0)))
@@ -2698,6 +2702,56 @@ async function warm79(renderer,scene,camera){
  for(const t of maps)renderer.initTexture(t)
  if(renderer.compileAsync)await renderer.compileAsync(scene,camera)
  else renderer.compile(scene,camera)
+ // Three lazily resolves uniforms and vertex bindings on the first draw.
+ // Prime both framebuffer colour spaces before the chase camera uncovers new materials.
+ const previous150=renderer.getRenderTarget()
+ try{
+  renderer.setRenderTarget(mirror64)
+  await renderer.compileAsync(scene,camera)
+ }finally{renderer.setRenderTarget(previous150)}
+ // Resolve every caster variant on the loading screen. Three's normal
+ // compileAsync does not compile the depth materials in the shadow pass.
+ const culled150=[],ranges150=new Map(),depth150=new Map()
+ try{
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.castShadow)return
+   // Shared depth materials otherwise switch shader variants as new
+   // combinations of instancing, texture and sidedness enter the frustum.
+   const m=o.material
+   if(!o.customDepthMaterial&&!Array.isArray(m)&&!m.alphaTest&&!m.displacementMap){
+    const key=[m.shadowSide??('s'+m.side),!!o.isInstancedMesh,!!o.instanceColor,!!m.map].join('/')
+    if(!depth150.has(key))depth150.set(key,new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}))
+    o.customDepthMaterial=depth150.get(key)
+   }
+   if(o.frustumCulled){culled150.push(o);o.frustumCulled=false}
+   const g=o.geometry
+   if(!ranges150.has(g)){
+    ranges150.set(g,g.drawRange.count)
+    g.drawRange.count=Math.min(g.drawRange.count,3)
+   }
+  })
+  scene.updateMatrixWorld(true)
+  drawShadow150()
+  // Prime the actual MSAA pipeline too. Never display this loading pass.
+  renderer.setScissor(0,0,1,1)
+  renderer.setScissorTest(true)
+  renderer.render(scene,camera)
+  // The water reflection has a separate attachment format and pipeline.
+  renderer.setRenderTarget(mirror64)
+  renderer.setScissor(0,0,1,1)
+  renderer.setScissorTest(true)
+  renderer.render(scene,camera)
+ }finally{
+  renderer.setRenderTarget(previous150)
+  renderer.setScissorTest(false)
+  for(const o of culled150)o.frustumCulled=true
+  for(const [g,n] of ranges150)g.drawRange.count=n
+  renderer.shadowMap.needsUpdate=true
+ }
+ for(const program of renderer.info.programs){
+  program.getUniforms()
+  program.getAttributes()
+ }
 }
 let meadowAtlas96,grass96=()=>0
 function fescueClumps(){
@@ -2873,6 +2927,7 @@ function fescueClumps(){
   geometry.boundingSphere=box.getBoundingSphere(new T.Sphere())
   const mesh=new T.Mesh(geometry,material)
   mesh.visible=false;scene.add(mesh)
+  meadow150.push(mesh)
   chunks.push({mesh,size:size*4,x:(key%100)*64+32,z:Math.floor(key/100)*64+32})
  }
  tiles.clear()
@@ -2892,6 +2947,7 @@ function fescueClumps(){
   }
  }
 }
+const meadow150=[]
 const updateFescue67=fescueClumps()
 const rough89=bio89?.cfg.useEnhancedRough?Biome89.rough(bio89,meadow65):null
 
@@ -2982,12 +3038,31 @@ const copies79=pins.children.map((p,i)=>{
  m.matrixAutoUpdate=false;moving79.add(m);return m
 })
 let lastPin79='',backup79=null
+// Use the same light set for moving and stationary depth programs. No
+// framebuffer readback or static-map copies while the shot is in motion.
+const depthPass150=new T.Scene()
+depthPass150.onAfterRender=()=>{
+ renderer.shadowMap.needsUpdate=true
+ renderer.shadowMap.render([sun],scene,camera)
+}
+function drawShadow150(){
+ const clear=renderer.autoClear
+ try{
+  renderer.autoClear=false
+  renderer.shadowMap.needsUpdate=false
+  renderer.render(depthPass150,camera)
+ }finally{renderer.autoClear=clear}
+}
 let flightShadow147=false
 function updatePin79(){
  // In flight the pin stays fixed. Let the scene pass draw it into the shadow map
  // directly, without reading framebuffer state back or blitting the static map.
  if(window.airborne147||(flightShadow147&&window.busy141)){
   flightShadow147=true
+  if(renderer.shadowMap.needsUpdate){
+   scene.updateMatrixWorld()
+   drawShadow150()
+  }
   return
  }
  if(flightShadow147){
@@ -3016,10 +3091,7 @@ function updatePin79(){
    try{
     scene.updateMatrixWorld()
     renderer.shadowMap.needsUpdate=true
-    const pass=new T.Scene()
-    pass.onAfterRender=()=>{renderer.shadowMap.needsUpdate=true;renderer.shadowMap.render([sun],scene,camera)}
-    renderer.autoClear=false
-    renderer.render(pass,camera)
+    drawShadow150()
    }finally{pins.visible=visible}
    if(!backup79)backup79=sun.shadow.map.clone()
    copy(sun.shadow.map,backup79)
@@ -3055,12 +3127,18 @@ function drift140(t){
 // Tight bounds for flat tiles. Restore visibility before any reflection or shadow pass.
 const hidden141=[]
 function mainPass141(){
- if(!renderer.shadowMap.needsUpdate){
+ if(!renderer.shadowMap.needsUpdate||window.airborne147){
   for(const tile of tiles){
-   if(tile.visible&&!frustum79.intersectsBox(tile.geometry.boundingBox)){
+   if(tile.visible&&!tile.castShadow&&!frustum79.intersectsBox(tile.geometry.boundingBox)){
     hidden141.push(tile);tile.visible=false
    }
   }
+ }
+ // Frustum spheres for instanced meadow geometry include all displaced corners.
+ if(window.airborne147)for(const mesh of meadow150){
+  if(!mesh.visible)continue
+  const b=mesh.geometry.boundingSphere
+  if(b&&camera.position.distanceToSquared(b.center)>(192+b.radius)**2){mesh.visible=false;hidden141.push(mesh)}
  }
  try{renderer.render(scene,camera)}
  finally{for(const tile of hidden141)tile.visible=true;hidden141.length=0}
@@ -3079,13 +3157,12 @@ function idleWater(t){
 await renderer.compileAsync(moving79,sun.shadow.camera);await Promise.all(pending79);await warm79(renderer,scene,camera)
 requestAnimationFrame(idleWater)
 function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
- rough89?.(eye,target)
  step143()
  if(window.busy141)stream144()
  back.style.transform=screen.style.transform
  const now=[...eye,...target,fov,golden,hole,flagVisible,dpr,innerWidth,innerHeight,...pos].join()
  if(key===now&&!dirty&&!(settle147&&!window.busy141)&&(window.busy141||performance.now()-painted<350))return
- key=now;dirty=false
+ key=now;dirty=false;rough89?.(eye,target)
  if(back.width!==Math.floor(innerWidth*dpr)||back.height!==Math.floor(innerHeight*dpr)){renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false)}
  camera.position.fromArray(eye);camera.lookAt(...target);camera.aspect=innerWidth/innerHeight;camera.near=.04;camera.fov=fov;camera.updateProjectionMatrix()
  const moving143=current===hole&&night===golden&&window.busy141

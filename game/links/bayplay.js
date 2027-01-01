@@ -267,6 +267,7 @@ surface.onBeforeCompile=s=>{
    `:''}
    turf=mix(turf,pad71,tee71)*(1.-.043*exp(-abs(cut.b)*7.));
    float gra71=texture2D(grassMap,st71*.68).r-.36;
+   if(cut.g> -1.28-aa){
    float blades71=grain71*.084+.04*noise64(st71*78.)-.02;
    float spec71=.079*pow(max(0.,dot(view71,reflect(-sun71,norm71))),6.);
    float greenStripe71=(.048+.038*dot(view71,vec3(.7,0.,.7)))*mow71;
@@ -285,14 +286,18 @@ surface.onBeforeCompile=s=>{
    vec3 collar71=vec3(27.,64.,8.)/255.*bend71*bend71*(.94+micro71*near71);
    turf=mix(turf,collar71,smoothstep(-1.28-aa,-1.28+aa,cut.g));
    turf=mix(turf,green71,smoothstep(-aa,aa,cut.g));
+   }
    // Isotropic, distance-filtered sand grain without repeating furrows.
+   float bank71=edgeSample118.r/29.;
+   float edge71=clamp(.60*fwidth(bank71),.034,.50);
+   sandColor=vec3(0.);bunkerSod=vec3(0.);bunkerDirt=0.;bunkerSand=0.;
+   if(bank71> -1.){
    float coarse118=noise64(st71*3.74)-.5;
    float fine118=noise64(mat2(.8,.6,-.6,.8)*st71*32.7)-.5;
    float grains71=.94+.037*coarse118+.028*mot71
     +.13*fine118*(1.-smoothstep(.012,.044,width71))
     +.14*grain71*(1.-smoothstep(.006,.024,width71));
-   float bank71=edgeSample118.r/29.;
-   float edge71=clamp(.60*fwidth(bank71),.034,.50);
+
    float lip=bank71;
    float rimWidth=${id==='ar'?'.103' : id==='sh'?'.12' : id==='sa'?'.08' : '.085'};
    float apron=1.-smoothstep(.28,${id==='ar'?'1.65' : id==='sh'?'2.65' : id==='sa'?'.73' : '.97'},-lip);
@@ -343,13 +348,17 @@ surface.onBeforeCompile=s=>{
    bunkerSand=sand71;
    bunkerSod=face*(.93+.27*grain71+.2*mot71);
    turf=mix(turf,crown,apron*${id==='ar'?'.77' : id==='sh'?'.78' : id==='sa'?'.57' : '.63'});
+   }
    // Two scales of fine aggregate with a darkened edge.
+   path71=vec3(0.);
+   vec2 dx150=dFdx(p),dy150=dFdy(p);
+   if(lie.g>.36-aa){
    float edge85=max(0.,lie.g-.36);
    
-   vec3 base85=texture2D(roadMap,p*.22).rgb;
+   vec3 base85=textureGrad(roadMap,p*.22,dx150*.22,dy150*.22).rgb;
    float dust85=noise64(p*.58)*.066+noise64(p*.12)*.047;
    float grain85=(hash64(floor(p*116.))-.5)*(1.-smoothstep(.035,.08,aa));
-   vec3 aggregate118=texture2D(roadMap,mat2(.41,.26,-.26,.41)*p).rgb;
+   mat2 rot150=mat2(.41,.26,-.26,.41);vec3 aggregate118=textureGrad(roadMap,rot150*p,rot150*dx150,rot150*dy150).rgb;
    path71=vec3(.298,.301,.29)*(.61+.36*base85+.21*aggregate118+dust85+grain85*.15);
    float border85=1.-smoothstep(.015,.14,edge85+grain85*.035);
    path71*=1.-.21*border85;path71*=.967+.066*noise64(p*.31);
@@ -360,6 +369,7 @@ surface.onBeforeCompile=s=>{
     float mortar85=smoothstep(.435,.495,max(b85.x,b85.y));
     path71=vec3(.31,.255,.207)*(.91+dust85+(.25*(hash64(floor(brick85))-.5)-.34*mortar85)*(1.-smoothstep(.03,.126,aa)));
    }
+ }
  }
  float lane59=smoothstep(.36-aa,.36+aa,lie.g);
  lane59*=1.-smoothstep(-aa-.025,aa+.025,cut.b);
@@ -465,6 +475,7 @@ surface.onBeforeCompile=s=>{
  diffuseColor.rgb=max(vec3(.009),turf*(1.-nat.b*(.63+.13*clump.b)));
  `).replace('#include <opaque_fragment>',`// Keep cast shadows while compressing small fluctuations in the lit sand.
  float sun118=dot(outgoingLight/max(sandColor,vec3(.01)),vec3(.33333));
+ if(bunkerSand>0.){
  float shade118=1.;
  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
  if(receiveShadow){
@@ -474,6 +485,7 @@ surface.onBeforeCompile=s=>{
  #endif
  vec3 light118=mix(vec3(.47,.49,.52),vec3(.944,.917,.897),shade118);
  outgoingLight=mix(outgoingLight,sandColor*light118,bunkerSand);
+ }
  float cloud140=noise64(pos.xz*.014+clockTime*vec2(.046,.018));
  outgoingLight*=1.-.16*smoothstep(.4,.72,cloud140)-.082*wet140;
  outgoingLight=mix(outgoingLight,water,waterMask114);
@@ -498,7 +510,7 @@ function* build147(tile,step,slice){
  function retire(){
  if(tile.step){
   reuse121.set(tile.origin.join()+':'+tile.step,tile.geometry)
-  if(reuse121.size>64){const first=reuse121.keys().next().value;reuse121.get(first).dispose();reuse121.delete(first)}
+  if(reuse121.size>64){const first=reuse121.keys().next().value;reuse121.get(first).setIndex(null);reuse121.get(first).dispose();reuse121.delete(first)}
  }
  }
  if(hit){retire();tile.geometry=hit;tile.step=step;if(!slice&&step<=1)renderer.shadowMap.needsUpdate=true;return}
@@ -577,7 +589,7 @@ function batchTerrain141(){
 const waiting144=[]
 function stream144(){
  if(!waiting144.length)return
- const end=performance.now()+(window.airborne147?2.1:4)
+ const end=performance.now()+(window.airborne147?1.15:4)
  let changed=false
  do{
   const job=waiting144[waiting144.length-1]
@@ -587,12 +599,14 @@ function stream144(){
  if(changed)batchTerrain141()
 }
 function terrain(moving){
+ // Finish partially built meshes across camera-cell boundaries.
+ const active150=waiting144.at(-1)
  waiting144.length=0
  const base121=park?ground(camera.position.x,camera.position.z):0
  for(let tile of tiles){const [x,z]=tile.origin,d=Math.hypot(x+32-camera.position.x,z+32-camera.position.z,(camera.position.y-base121)*.73)
  let step=d<53?.25:d<151?.5:d<260?1:d<430?2:d<810?4:8
  if(step!==tile.step){
-   if(moving&&tile.step&&(window.airborne147||d>110&&step>=.5))waiting144.push({tile,step,d})
+   if(moving&&tile.step&&(window.airborne147||d>110&&step>=.5))waiting144.push({tile,step,d,work:active150?.tile===tile&&active150.step===step?active150.work:null})
    else buildTile(tile,step)
   }}
  waiting144.sort((a,b)=>(b.d+(b.step>b.tile.step?240:0))-(a.d+(a.step>a.tile.step?240:0)))
@@ -2162,6 +2176,56 @@ async function warm79(renderer,scene,camera){
  for(const t of maps)renderer.initTexture(t)
  if(renderer.compileAsync)await renderer.compileAsync(scene,camera)
  else renderer.compile(scene,camera)
+ // Three lazily resolves uniforms and vertex bindings on the first draw.
+ // Prime both framebuffer colour spaces before the chase camera uncovers new materials.
+ const previous150=renderer.getRenderTarget()
+ try{
+  renderer.setRenderTarget(mirror64)
+  await renderer.compileAsync(scene,camera)
+ }finally{renderer.setRenderTarget(previous150)}
+ // Resolve every caster variant on the loading screen. Three's normal
+ // compileAsync does not compile the depth materials in the shadow pass.
+ const culled150=[],ranges150=new Map(),depth150=new Map()
+ try{
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.castShadow)return
+   // Shared depth materials otherwise switch shader variants as new
+   // combinations of instancing, texture and sidedness enter the frustum.
+   const m=o.material
+   if(!o.customDepthMaterial&&!Array.isArray(m)&&!m.alphaTest&&!m.displacementMap){
+    const key=[m.shadowSide??('s'+m.side),!!o.isInstancedMesh,!!o.instanceColor,!!m.map].join('/')
+    if(!depth150.has(key))depth150.set(key,new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}))
+    o.customDepthMaterial=depth150.get(key)
+   }
+   if(o.frustumCulled){culled150.push(o);o.frustumCulled=false}
+   const g=o.geometry
+   if(!ranges150.has(g)){
+    ranges150.set(g,g.drawRange.count)
+    g.drawRange.count=Math.min(g.drawRange.count,3)
+   }
+  })
+  scene.updateMatrixWorld(true)
+  drawShadow150()
+  // Prime the actual MSAA pipeline too. Never display this loading pass.
+  renderer.setScissor(0,0,1,1)
+  renderer.setScissorTest(true)
+  renderer.render(scene,camera)
+  // The water reflection has a separate attachment format and pipeline.
+  renderer.setRenderTarget(mirror64)
+  renderer.setScissor(0,0,1,1)
+  renderer.setScissorTest(true)
+  renderer.render(scene,camera)
+ }finally{
+  renderer.setRenderTarget(previous150)
+  renderer.setScissorTest(false)
+  for(const o of culled150)o.frustumCulled=true
+  for(const [g,n] of ranges150)g.drawRange.count=n
+  renderer.shadowMap.needsUpdate=true
+ }
+ for(const program of renderer.info.programs){
+  program.getUniforms()
+  program.getAttributes()
+ }
 }
 let meadowAtlas96,grass96=()=>0
 function fescueClumps(){
@@ -2337,6 +2401,7 @@ function fescueClumps(){
   geometry.boundingSphere=box.getBoundingSphere(new T.Sphere())
   const mesh=new T.Mesh(geometry,material)
   mesh.visible=false;scene.add(mesh)
+  meadow150.push(mesh)
   chunks.push({mesh,size:size*4,x:(key%100)*64+32,z:Math.floor(key/100)*64+32})
  }
  tiles.clear()
@@ -2356,6 +2421,7 @@ function fescueClumps(){
   }
  }
 }
+const meadow150=[]
 const updateFescue67=fescueClumps()
 const rough89=bio89?.cfg.useEnhancedRough?Biome89.rough(bio89,meadow65):null
 
@@ -2445,12 +2511,31 @@ const copies79=pins.children.map((p,i)=>{
  m.matrixAutoUpdate=false;moving79.add(m);return m
 })
 let lastPin79='',backup79=null
+// Use the same light set for moving and stationary depth programs. No
+// framebuffer readback or static-map copies while the shot is in motion.
+const depthPass150=new T.Scene()
+depthPass150.onAfterRender=()=>{
+ renderer.shadowMap.needsUpdate=true
+ renderer.shadowMap.render([sun],scene,camera)
+}
+function drawShadow150(){
+ const clear=renderer.autoClear
+ try{
+  renderer.autoClear=false
+  renderer.shadowMap.needsUpdate=false
+  renderer.render(depthPass150,camera)
+ }finally{renderer.autoClear=clear}
+}
 let flightShadow147=false
 function updatePin79(){
  // In flight the pin stays fixed. Let the scene pass draw it into the shadow map
  // directly, without reading framebuffer state back or blitting the static map.
  if(window.airborne147||(flightShadow147&&window.busy141)){
   flightShadow147=true
+  if(renderer.shadowMap.needsUpdate){
+   scene.updateMatrixWorld()
+   drawShadow150()
+  }
   return
  }
  if(flightShadow147){
@@ -2479,10 +2564,7 @@ function updatePin79(){
    try{
     scene.updateMatrixWorld()
     renderer.shadowMap.needsUpdate=true
-    const pass=new T.Scene()
-    pass.onAfterRender=()=>{renderer.shadowMap.needsUpdate=true;renderer.shadowMap.render([sun],scene,camera)}
-    renderer.autoClear=false
-    renderer.render(pass,camera)
+    drawShadow150()
    }finally{pins.visible=visible}
    if(!backup79)backup79=sun.shadow.map.clone()
    copy(sun.shadow.map,backup79)
@@ -2526,12 +2608,18 @@ function drift140(t){
 // Tight bounds for flat tiles. Restore visibility before any reflection or shadow pass.
 const hidden141=[]
 function mainPass141(){
- if(!renderer.shadowMap.needsUpdate){
+ if(!renderer.shadowMap.needsUpdate||window.airborne147){
   for(const tile of tiles){
-   if(tile.visible&&!frustum79.intersectsBox(tile.geometry.boundingBox)){
+   if(tile.visible&&!tile.castShadow&&!frustum79.intersectsBox(tile.geometry.boundingBox)){
     hidden141.push(tile);tile.visible=false
    }
   }
+ }
+ // Frustum spheres for instanced meadow geometry include all displaced corners.
+ if(window.airborne147)for(const mesh of meadow150){
+  if(!mesh.visible)continue
+  const b=mesh.geometry.boundingSphere
+  if(b&&camera.position.distanceToSquared(b.center)>(192+b.radius)**2){mesh.visible=false;hidden141.push(mesh)}
  }
  try{renderer.render(scene,camera)}
  finally{for(const tile of hidden141)tile.visible=true;hidden141.length=0}
