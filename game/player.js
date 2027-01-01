@@ -131,7 +131,7 @@ function link(a,b,r,s,c,aspect=1){
 }
 
 const diffuse=gl.createTexture()
-function bindTex(){let old=gl.TEXTURE0;gl.activeTexture(gl.TEXTURE0);let prev=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,diffuse);return ()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,prev);gl.activeTexture(old)}}
+function bindTex(){let old=gl.TEXTURE0;gl.activeTexture(gl.TEXTURE0);let prev=typeof levels!=='undefined'&&levels?null:gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,diffuse);return ()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,prev);gl.activeTexture(old)}}
 const avatarVAO=gl.createVertexArray(),bodyV=gl.createBuffer(),bodyI=gl.createBuffer(),photo=gl.createTexture()
 gl.bindVertexArray(avatarVAO);gl.bindBuffer(gl.ARRAY_BUFFER,bodyV);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bodyI)
 ;['a','n','c','rest118'].forEach((k,i)=>{let j=gl.getAttribLocation(prog,k);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,i===2?2:3,gl.FLOAT,false,44,[0,12,24,32][i])})
@@ -262,13 +262,13 @@ function stride140(t){
 function model(t,power){
  const pose=window.portrait20||window.walk140?null:window.pose142
  const club142=pose?.old??club
- const drop142=phase==='flight'&&shot?.miss142?lim((time-.43)/.54)**2:0
+ const drop142=phase==='flight'&&shot?.miss142?lim((time-.31)/.59)**2:0
  if(window.walk140)return stride140(window.walk140.t)
  const put=club142===13,chip=style==='Chip'||style==='Bump',pitch=style==='Pitch'||style==='Flop',short=put||chip
  const L=put?.69:chip?.78:club142<3?1.005:.936-.015*(club142-3),stance=put?.163:chip?.149:club142>8?.191:.235
  const sw=t*(put?.016+.129*sqrt(power*min(1,puttRange/6)):chip?.088+.195*power:pitch?.25+.39*power:(.56+.44*power)*(style==='Stinger'?.73:style==='Knockdown'?.84:1))
  const load=max(0,-sw),finish=max(0,sw),transition=short?0:phase==='flight'?1:phase==='swing'?lim((time-swingTiming()[0]+.115)/(swingTiming()[1]+.115))**2*(3-2*lim((time-swingTiming()[0]+.115)/(swingTiming()[1]+.115))):0,
- recovery=finish*finish,turn=short?sw*(chip?.64:.46):sw*1.49+transition*.24*(1-abs(sw))+.13*finish+.245*recovery,
+ recovery=finish*finish,turn=(pose?.look||0)*.24-(pose?.lift||0)*.33+(short?sw*(chip?.64:.46):sw*1.49+transition*.24*(1-abs(sw))+.13*finish+.245*recovery),
  shift=short?.01*sw:.097*finish-.023*load+.072*transition
  const horiz=k=>[cos(k),0,-sin(k)]
  const sand137=typeof lie!=='undefined'&&lie==='Sand'&&!put
@@ -289,7 +289,7 @@ function model(t,power){
  const grade137=lim((front137.foot[1]-back137.foot[1])/(2*stance),-.52,.52)
  const crouch137=(sand137?.046:0)+.042*abs(grade137)
  const hips=horiz(short?turn*.28:turn*(.435-.055*load)+transition*transition*.64*(1-.23*finish)+.23*recovery+open137*.77),hip=[shift-(club142<3?.115:put?.04:.021),.948+rise137-crouch137-.018*load-.027*sin(PI*transition)+.041*finish,-L-(put?.056:.009)]
- const spine=unit([-.03-.48*grade137+.08*finish-.084*transition*(1-recovery),1,(put?.68:.49)+crouch137+.24*lim(rise137,-.3,.3)-.335*recovery]),shoulder=add(hip,spine,.537+(pose?.breath||0))
+ const spine=unit([-.03-.48*grade137+.08*finish-.084*transition*(1-recovery),1,(put?.68:.49)+crouch137+.24*lim(rise137,-.3,.3)-.335*recovery-(pose?.lift||0)*.19-(pose?.look||0)*.085-(pose?.breath||0)*1.4]),shoulder=add(hip,spine,.537+(pose?.breath||0))
  const side=unit(add(horiz(turn+open137*.38),spine,-dot(horiz(turn+open137*.38),spine)+(short?.028:.085)*(1-lim(abs(sw)*2))))
  const neck=add(shoulder,spine,.129),base=[-.024,.039,-.161],chest=[-.024,.546,-.17]
  // Track the rendered ball in stance space. Hold address through contact,
@@ -342,12 +342,12 @@ function model(t,power){
   roll=a+hinge
  }
  if(pose){
-  roll+=pose.roll-.99*pose.lift
-  grip=add(grip,[-.17*pose.lift,.19*pose.lift+.007*abs(pose.roll),-.04*pose.lift])
+  roll+=pose.roll-1.67*pose.lift
+  grip=add(grip,[-.25*pose.lift+.14*pose.roll,.31*pose.lift+.15*abs(pose.roll)+.45*pose.breath,-.095*pose.lift])
  }
  if(drop142&&!short){
-  grip=blend(grip,add(add(shoulder,side,.08),front31Drop(),.43),drop142)
-  roll=mix(roll,5.84,drop142)
+  grip=blend(grip,add(add(add(shoulder,side,.08),front31Drop(),.46),Y,-.32),drop142)
+  roll=mix(roll,5.99,drop142)
  }
  function front31Drop(){return unit(cross(side,spine))}
  d=rotateHead(unit(shaft))
@@ -460,8 +460,8 @@ for(const [type,src] of [[gl.VERTEX_SHADER,`out vec2 uv;void main(){uv=vec2(floa
  void main(){
  if(strength<0.){color=texture(image,uv);return;}if(strength==0.){color=texture(image,vec2(uv.x,1.-uv.y));return;}
  vec2 px=1.18/vec2(textureSize(image,0));
- float a=texture(image,uv).a*.24;
- a+=.19*(texture(image,uv+px).a+texture(image,uv-px).a+texture(image,uv+vec2(px.x,-px.y)).a+texture(image,uv+vec2(-px.x,px.y)).a);
+ float a=texture(image,uv).r*.24;
+ a+=.19*(texture(image,uv+px).r+texture(image,uv-px).r+texture(image,uv+vec2(px.x,-px.y)).r+texture(image,uv+vec2(-px.x,px.y)).r);
  color=vec4(.025,.047,.074,strength*a);
  }`]]){
  const shader=gl.createShader(type);gl.shaderSource(shader,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(shader)
@@ -476,8 +476,9 @@ function texture2D(tex){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
  for(let wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
 }
+const strength143=gl.getUniformLocation(layer,'strength')
 function composite(strength){
- gl.uniform1f(gl.getUniformLocation(layer,'strength'),strength)
+ gl.uniform1f(strength143,strength)
  gl.drawArrays(gl.TRIANGLES,0,3)
 }
 
@@ -514,7 +515,7 @@ return (eye,f,r,u,t,power,guides)=>{
  F=forward(aim);B=right(aim);O=add(ball,Y,-R);count=num=0
  if(window.walk140){F=forward(window.walk140.a-PI/2);B=right(window.walk140.a-PI/2);O=add(window.walk140.actor,Y,-R)}
  const cw=gl.drawingBufferWidth,ch=gl.drawingBufferHeight
- const key=t===0&&phase!=='swing'&&phase!=='flight'?[cw,ch,eye,f,r,u,F,B,O,club,JSON.stringify(window.pose142),style,golden,!!window.portrait20,teeLift(),JSON.stringify(pro)].join('|'):''
+ const key=!window.pose142&&t===0&&phase!=='swing'&&phase!=='flight'?[cw,ch,eye,f,r,u,F,B,O,club,style,golden,!!window.portrait20,teeLift(),JSON.stringify(pro)].join('|'):''
  const hit=key&&cacheKey===key
  const restore=bindTex()
  let prevPhoto
@@ -531,14 +532,14 @@ return (eye,f,r,u,t,power,guides)=>{
  for(let [name,key] of Object.entries({polo20:"shirt",trouser20:"pants",cap20:"cap",skin20:"skin",shoes105:"shoe105",hair106:"hairColor"}))gl.uniform3fv(ploc23(name),shade20(key))
  gl.uniform1i(ploc23("design20"),["Plain","Stripe","Panel","Dot","Pinstripe"].indexOf(pro.pattern))
  gl.uniform1f(ploc23("sunset"),+golden);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf)
- gl.uniform1i(ploc23("look118"),pro.outfit118);const key26=[pro.outfit118,pro.model,club,num,count,pro.shorts105,pro.hair105,pro.kicks108].join('/')
+ gl.uniform1i(ploc23("look118"),pro.outfit118);const key26=[pro.outfit118,pro.model,window.pose142?.old??club,num,count,pro.shorts105,pro.hair105,pro.kicks108].join('/')
  if(topology26!==key26){gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx.subarray(0,num),gl.STATIC_DRAW);topology26=key26}
  gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,count*12),gl.STREAM_DRAW)
  for(let [key,val] of Object.entries({eye,f,r,u}))gl.uniform3fv(ploc23(key),val)
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
  gl.uniform4fv(ploc23('joints119[0]'),new Float32Array(bones.slice(0,13).flat()))
  gl.uniformMatrix3fv(ploc23('frame119'),false,[...F,...Y,...B]);gl.uniform1f(ploc23('build119'),pro.fit-1)
- gl.activeTexture(gl.TEXTURE1);prevPhoto=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,photo);gl.activeTexture(gl.TEXTURE0)
+ gl.activeTexture(gl.TEXTURE1);prevPhoto=typeof levels!=='undefined'&&levels?null:gl.getParameter(gl.TEXTURE_BINDING_2D);gl.bindTexture(gl.TEXTURE_2D,photo);gl.activeTexture(gl.TEXTURE0)
  gl.uniform1i(ploc23('original119'),1)
  if(window.walk140||!prevBall||ball[0]!==prevBall[0]||ball[2]!==prevBall[2]){
   prevBall=window.walk140?null:ball
@@ -572,7 +573,7 @@ return (eye,f,r,u,t,power,guides)=>{
  if(cw!==swidth||ch!==sheight){
   swidth=cw;sheight=ch
   texture2D(mask)
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,cw,ch,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,cw,ch,0,gl.RED,gl.UNSIGNED_BYTE,null)
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mask,0)
  }
  gl.bindTexture(gl.TEXTURE_2D,diffuse)
