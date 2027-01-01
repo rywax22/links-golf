@@ -389,15 +389,16 @@ const ren=new T.WebGLRenderer({antialias:true});const screen41=document.getEleme
 const pending=[]
 const tex=new T.TextureLoader()
 function texture(f){let t;pending.push(new Promise((resolve,reject)=>t=tex.load(art41[f],resolve,undefined,reject)));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+const drift140={value:0}
 const sky=texture('sky.jpg');sky.mapping=T.EquirectangularReflectionMapping;const dusk=texture('evening.jpg'),late43={value:0}
 sky.wrapS=dusk.wrapS=T.RepeatWrapping
 const dome=new T.Mesh(new T.SphereGeometry(2600,32,18),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{dayMap:{value:sky},nightMap:{value:dusk},late:late43},
+ side:T.BackSide,depthWrite:false,uniforms:{drift140,dayMap:{value:sky},nightMap:{value:dusk},late:late43},
  vertexShader:`varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w;}`,
- fragmentShader:`varying vec3 ray;uniform sampler2D dayMap,nightMap;uniform float late;
+ fragmentShader:`varying vec3 ray;uniform float drift140;uniform sampler2D dayMap,nightMap;uniform float late;
  void main(){
  vec3 d=normalize(ray);
- vec2 uv=vec2(.267+atan(d.x,d.z)*.15915494,.5+asin(clamp(d.y,-.999,.999))*.31831);
+ vec2 uv=vec2(.267+drift140*.00064+atan(d.x,d.z)*.15915494,.5+asin(clamp(d.y,-.999,.999))*.31831);
  vec3 col=mix(texture2D(dayMap,uv).rgb*1.19,vec3(.65,.77,.84),.14+.36*exp(-max(d.y,0.)*17.));
  if(late>.5)col=texture2D(nightMap,uv+vec2(.036,0.)).rgb*vec3(1.15,.99,.87)+pow(max(dot(d,normalize(vec3(.9,.23,-.34))),0.),24.)*vec3(.25,.126,.03);
  gl_FragColor=vec4(col,1.);
@@ -429,8 +430,8 @@ const turf=new T.MeshLambertMaterial({map:land})
 turf.onBeforeCompile=s=>{
  s.vertexShader='uniform sampler2D relief;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  transformed.y+=(texture2D(relief,uv+vec2(.5/2800.,-.5/1200.)).g*255.-128.)/610.;`)
- Object.assign(s.uniforms,{land71:{value:land71},bent:{value:bent},quartz:{value:quartz},pours:{value:pours},relief:{value:relief},raked:{value:raked},paving:{value:paving},banks:{value:banks},grass:{value:grass},sand:{value:sand},cuts:{value:cuts},tone:{value:tone}})
- s.fragmentShader='uniform sampler2D land71,bent,quartz,pours,relief,raked,paving,banks,grass,sand,cuts,tone;float hash5(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}float noise5(vec2 p){vec2 a=floor(p),t=fract(p);t=t*t*(3.-2.*t);return mix(mix(hash5(a),hash5(a+vec2(1,0)),t.x),mix(hash5(a+vec2(0,1)),hash5(a+1.),t.x),t.y);}\n'+s.fragmentShader.replace('#include <map_fragment>',`
+ Object.assign(s.uniforms,{drift140,land71:{value:land71},bent:{value:bent},quartz:{value:quartz},pours:{value:pours},relief:{value:relief},raked:{value:raked},paving:{value:paving},banks:{value:banks},grass:{value:grass},sand:{value:sand},cuts:{value:cuts},tone:{value:tone}})
+ s.fragmentShader='uniform float drift140;uniform sampler2D land71,bent,quartz,pours,relief,raked,paving,banks,grass,sand,cuts,tone;float hash5(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}float noise5(vec2 p){vec2 a=floor(p),t=fract(p);t=t*t*(3.-2.*t);return mix(mix(hash5(a),hash5(a+vec2(1,0)),t.x),mix(hash5(a+vec2(0,1)),hash5(a+1.),t.x),t.y);}\n'+s.fragmentShader.replace('#include <map_fragment>',`
  vec2 p=vMapUv*vec2(1400.,600.);
  vec3 field=(texture2D(cuts,vMapUv+vec2(.5/2800.,-.5/1200.)).rgb*255.-128.)/17.;
  vec3 b=(texture2D(banks,vMapUv+vec2(.5/2800.,-.5/1200.)).rgb*255.-128.)/17.;
@@ -586,6 +587,7 @@ turf.onBeforeCompile=s=>{
  base=mix(base,sandColor,bunkerSand);
  
  diffuseColor.rgb=base*mix(pow(max(.22,shade),1.14),.49+.51*shade,max(gr,bunkerSand));
+ diffuseColor.rgb*=1.-.15*smoothstep(.39,.75,noise5(p*.014+drift140*vec2(.046,.018)));
  diffuseColor.rgb*=mix(texture2D(relief,vMapUv).b,1.,bunkerSand);
  `)
 }
@@ -1281,7 +1283,7 @@ let last='',nearX=-500,nearZ=-500
 function render({eye,target,fov,golden,hole,day,flagVisible,seconds,dpr},pos){
  ren.domElement.style.transform=screen41.style.transform
  const key=[...eye,...target,fov,golden,hole,day,flagVisible,dpr,innerWidth,innerHeight].join()
- if(key===last)return
+ if(key===last&&seconds-drift140.value<.36)return;drift140.value=seconds
  last=key
  const W=Math.round(innerWidth*dpr),L=Math.round(innerHeight*dpr)
  if(ren.domElement.width!==W||ren.domElement.height!==L)ren.setSize(W,L,false)
@@ -1291,7 +1293,7 @@ function render({eye,target,fov,golden,hole,day,flagVisible,seconds,dpr},pos){
  fill43.color.setHex(golden?0xffe4d6:0xdbeaff);fill43.intensity=golden?1.46:1.87
  fog.color.setHex(golden?0xf3c9a5:0xc9d9e3)
  sun.color.setHex(golden?0xffba77:0xfff3d8);sun.intensity=golden?2.13:2.56
- fog.density=.00109/(1+Math.max(0,eye[1])/56)
+ fog.density=(.00109+.005*(window.weather140?.fog||0)+.002*(window.weather140?.rain||0))/(1+Math.max(0,eye[1])/56)
  active43=[1,7,8,9,11,12,15,16,18].includes(hole)||eye[1]>40
  lastPaint43=performance.now()
  if(active43&&!waterClock)waterClock=requestAnimationFrame(drift43)
