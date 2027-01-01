@@ -1001,7 +1001,7 @@ function studio140(){
 const air140=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const weather=window.weather140={fog:0,rain:0,wet:0,mode:'Live'}
- let since=performance.now(),last=since,cut=null,banner,expire,walked=false,prints=[],pitches=[],seen=null,cue=null,music=null
+ let since=performance.now(),last=since,cut=null,banner,expire,walked=false,pitches=[],seen=null,cue=null,music=null
  const career=()=>typeof event28!=='undefined'&&event28
  const style=document.createElement('style')
  style.textContent=`
@@ -1127,14 +1127,6 @@ const air140=(()=>{
  }
  function impact(){
   banner?.remove()
-  if(lie==='Sand'){
-   const side=right(aim),f=forward(aim)
-   for(let j=0;j<8;j++){
-    const sign=j%2?1:-1
-    const p=ground(add(add(ball,side,-.72-.29*j),f,.14*sign))
-    if(isFinite(p[1])&&lieAt(p)==='Sand')prints.push({p,angle:aim+PI/2-.23*sign,t:sceneTime})
-   }
-  }
   shot.stats140=numbers()
  }
  function landed(){
@@ -1164,17 +1156,6 @@ const air140=(()=>{
     }
    }
   }
-  prints=prints.filter(m=>sceneTime-m.t<6)
-  for(const {p,angle:a,t} of prints){
-   const fade=lim((sceneTime-t-3)/2.6)
-   ctx.globalAlpha=1-fade
-   patch(p,a,.063,.136,'#ffebbd9c',.01);patch(p,a,.058,.086,'#62462478',.045);patch(p,a,.046,.046,'#52381877',-.072)
-   if(fade>0)for(let j=-3;j<=3;j++){
-    const c=add(p,right(a),j*.023)
-    line([add(c,forward(a),-.15),add(c,forward(a),-.15+.30*fade)],'#fff4d499',1.3)
-   }
-  }
-  ctx.globalAlpha=1
   for(const p of pitches){
    patch(p,0,.034,.03,'#b2c762a8',.008);patch(p,0,.025,.022,'#304620bd')
   }
@@ -1268,7 +1249,7 @@ const air140=(()=>{
   render()
  }
  function intro(){
-  if(seen!==roundData.seed){since=performance.now();weather.wet=weather.mode==="Rain"?1:0;seen=roundData.seed}walked=false;prints=[];pitches=[];banner?.remove();sky();loadMusic()
+  if(seen!==roundData.seed){since=performance.now();weather.wet=weather.mode==="Rain"?1:0;seen=roundData.seed}walked=false;pitches=[];banner?.remove();sky();loadMusic()
  }
  function finish(previous){
   if(phase!=='ready'||behind(previous)||practice)return
