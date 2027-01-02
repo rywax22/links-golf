@@ -34,11 +34,11 @@ header,footer{gap:12px;flex-wrap:wrap}aside button{margin-top:4px;padding:5px 9p
 main section aside{align-self:center;background:#081f1ddd;border:1px solid #ffffff26;border-radius:18px;padding:22px;width:min(355px,100%);height:auto}
 #calendar button{padding:13px 6px;border-top:1px solid #ffffff20;margin-top:12px;min-height:70px}
 #calendar button span b{font-size:15px}#calendar small{display:block;margin-top:5px;color:#bbcec8}#tag{letter-spacing:.13em;text-transform:uppercase}
-</style><main><img id="cover" alt=""><header><strong><svg width="29" height="39" viewBox="0 0 29 39" fill="currentColor"><path d="M6 1h2v32H6zM8 2l20 6-20 7z"/><ellipse cx="9" cy="33" rx="8" ry="2.7"/></svg>Links</strong><a href="Play.html">Quick play</a><a href="../index.html" id="profile"></a><a href="Clubhouse.html" id="club41">My golfer</a><a href="Clubhouse.html#cabinet">Trophies</a><a href="Clubhouse.html#settings">Settings</a><button id="rules">Format　ⓘ</button></header>
+</style><main><img id="cover" alt=""><header><strong><svg width="29" height="39" viewBox="0 0 29 39" fill="currentColor"><path d="M6 1h2v32H6zM8 2l20 6-20 7z"/><ellipse cx="9" cy="33" rx="8" ry="2.7"/></svg>Links</strong><a href="Play.html">Quick play</a><a href="../index.html" id="profile"></a><a href="Clubhouse.html" id="club41">My golfer</a><a href="Clubhouse.html#cabinet">Trophies</a><a href="Clubhouse.html#settings">Settings</a><button id="room160">Locker room</button><button id="rules">Format　ⓘ</button></header>
 <section><div><img id="badge" alt=""><small id="tag"></small><h1></h1><div id="meta"></div><button class="play" id="enter"></button><button class="play" id="leaders"></button><button id="wd129" hidden>Withdraw · −5 tokens</button><a id="preview">Preview course　↗</a></div><aside><small id="season"></small><div id="calendar"></div></aside></section>
 <footer><span id="stats"></span><button id="points32"></button><button id="archive">Season record　↗</button><button id="reset32">Reset career</button></footer></main>
 <dialog><button onclick="this.parentNode.close()">Close</button><h2></h2><div id="content"></div></dialog>
-<script src="field.js"></script><script src="tour.js"></script><script>
+<script src="field.js"></script><script src="tour.js?v=160"></script><script>
 const T=Tour28,{db,events,esc}=T,q=id=>document.getElementById(id),all=Object.values(db.events),finished=all.filter(e=>e.result)
 let current=events.find(x=>T.active60(x.i)&&!db.events[x.i]?.result)?.i??15
 const week129=current
@@ -107,4 +107,47 @@ q('reset32').onclick=()=>{
 }
 q('club41').textContent=T.overall()+' OVR · '+T.tokens()+' tokens';pick(current)
 </script>
-<script src="venue45.js"></script>
+<script src="venue45.js"></script><style>
+#content .locker{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#content .locker>*{border:1px solid #849991;padding:8px;border-radius:5px;color:inherit;background:transparent;text-decoration:none;font:600 13px system-ui;cursor:pointer}
+#content .locker .chosen{background:#134636;color:#fff}
+#content .cover160{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1.62;isolation:isolate;padding:5%;overflow:hidden;color:white;background:#073532}
+.cover160 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cover160:before{content:"";position:absolute;inset:0;background:linear-gradient(#021e29a8,transparent,#021e29ed);z-index:-1}
+.cover160 b{font:900 clamp(22px,4vw,48px)/1 Georgia;letter-spacing:-.045em}
+.cover160 strong{font:700 27px Georgia;display:block}
+#content .entry160{padding:12px 0;border-bottom:1px solid #82948f55}
+#content .entry160 b{float:right}
+</style><script>
+if(!db.book160&&db.history.length){
+ db.book160=db.history.flatMap((r,j)=>r.flatMap(([name,result,pos,champ])=>{
+  const i=events.findIndex(e=>e.name===name)
+  return i<0?[]:[{i,year:j+1,result,pos,champ,score:null,rivals:[],earn:Math.max(0,T.payout(result,pos))}]
+ }))
+ T.save()
+}
+finished.forEach(e=>T.log160(e))
+let reel160
+document.querySelector('dialog').addEventListener('close',()=>clearInterval(reel160))
+function room160(tab=0){
+ clearInterval(reel160)
+ const book=db.book160||[],wins=book.filter(x=>x.result==='Champion'),major=x=>[5,9,11,13].includes(x.i),majors=wins.filter(major).length
+ const pts=wins.length*2+majors*3+book.filter(x=>parseInt(String(x.pos).replace('T',''))<=5).length
+ const total=book.reduce((n,x)=>n+x.earn,0)
+ const nav=['LINKS Weekly','Timeline','Rivals','Hall of Fame','Highlights','Winners']
+ const cover=(x,title)=>{const ev=events[x.i],pic=x.result==='Champion'&&localStorage.getItem('links.win160.'+x.i)||ev.pic
+ return '<div class="cover160"><img alt="" src="'+esc(pic)+'"><b>'+title+'</b><div>SEASON '+x.year+'　/　'+esc(ev.name)+'<strong>'+esc(x.champ)+'　'+(x.score==null?'':T.signed(x.score))+'</strong></div></div>'}
+ const item=(x,y)=>'<div class="entry160"><b>'+esc(String(y))+'</b>'+esc(String(x))+'</div>'
+ let html='',reel=[]
+ if(tab===0&&book.length)html=cover(book.at(-1),'LINKS Weekly')
+ if(tab===1)html=book.slice().reverse().map(x=>item('S'+x.year+' · '+events[x.i].name,x.result==='Champion'?'🏆 Champion':x.pos)).join('')
+ if(tab===2){const counts=new Map();for(const x of book)for(const r of x.rivals)counts.set(r,(counts.get(r)||0)+1)
+ html=[...counts].sort((a,b)=>b[1]-a[1]).filter(a=>a[1]>=2).slice(0,8).map(([r,n])=>item(r,n+' close finishes')).join('')||'Rivals appear after two finishes within two shots of the same golfer.'}
+ if(tab===3)html=item(pts>=35&&majors?'Inducted':'Hall of Fame',pts+' / 35')+'<progress max="35" value="'+pts+'"></progress>'+item('Titles',wins.length)+item('Major wins · one required',majors)+'<p>Each top five earns one point. Wins add two more and major victories add another three.</p>'
+ if(tab===4){const yr=book.at(-1)?.year;reel=book.filter(x=>x.year===yr);if(reel.length)html='<div id="reel160"></div>'}
+ if(tab===5)html=book.slice().reverse().map(x=>cover(x,'Winner’s gallery')).join('')
+ show((T.profile.name||'My')+' · Locker room','<div>'+wins.length+' TITLES　 /　 '+total+' TOKENS EARNED</div><div class="locker">'+nav.map((n,i)=>'<button class="'+(i===tab?'chosen':'')+'" onclick="room160('+i+')">'+n+'</button>').join('')+'<a href="Clubhouse.html#cabinet">Trophy room ↗</a><a href="Clubhouse.html">Equipment ↗</a></div>'+(html||'Finish your first event to open this collection.'))
+ if(reel.length){let j=0;const next=()=>{const x=reel[j++];q('reel160').innerHTML=cover(x,'Season highlights')+item('Your finish',x.pos);q('reel160').animate([{opacity:.2},{opacity:1}],460);if(j===reel.length)clearInterval(reel160)};next();if(reel.length>1)reel160=setInterval(next,3200)}
+}
+q('room160').onclick=()=>room160()
+</script>

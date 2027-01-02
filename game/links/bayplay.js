@@ -113,7 +113,7 @@ const surface=new T.MeshLambertMaterial({side:T.DoubleSide})
 // One connected canopy. Only the fine tips use separate geometry.
 const meadow94= !bio89?.cfg.useEnhancedRough
 surface.onBeforeCompile=s=>{
- Object.assign(s.uniforms,uni);s.uniforms.wet159={get value(){return window.weather140?.wet||0}};bio89?.bind(s)
+ Object.assign(s.uniforms,uni);bio89?.bind(s)
  s.vertexShader='varying vec3 pos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npos=position;')
  if(meadow94){
  s.vertexShader='uniform sampler2D nativeMap,cutMap,lieMap; uniform vec2 scaleXZ;\n'+s.vertexShader.replace('pos=position;',`
@@ -130,7 +130,7 @@ surface.onBeforeCompile=s=>{
  smoothstep(.6,2.,dist94)*(1.-smoothstep(95.,205.,dist94));
  `)
  }
- s.fragmentShader='uniform float wet159;uniform mat4 reflectedPV; uniform float reflectionY,reflecting64; float hash64(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);} float noise64(vec2 p){vec2 f=fract(p);p=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash64(p),hash64(p+vec2(1,0)),f.x),mix(hash64(p+vec2(0,1)),hash64(p+1.),f.x),f.y);} varying vec3 pos; uniform vec2 scaleXZ;uniform float clockTime,wet140; uniform sampler2D '+names.join(',')+';\n'+s.fragmentShader.replace('#include <map_fragment>',`
+ s.fragmentShader='uniform mat4 reflectedPV; uniform float reflectionY,reflecting64; float hash64(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);} float noise64(vec2 p){vec2 f=fract(p);p=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash64(p),hash64(p+vec2(1,0)),f.x),mix(hash64(p+vec2(0,1)),hash64(p+1.),f.x),f.y);} varying vec3 pos; uniform vec2 scaleXZ;uniform float clockTime,wet140; uniform sampler2D '+names.join(',')+';\n'+s.fragmentShader.replace('#include <map_fragment>',`
  if(reflecting64>.5 && pos.y<reflectionY+.055)discard;
  vec2 p=pos.xz, uv=(p+.25)/scaleXZ;
  vec3 cut=(texture2D(cutMap,uv).rgb*255.-128.)/vec3(9.,20.,20.);
@@ -388,7 +388,7 @@ surface.onBeforeCompile=s=>{
  sidewalk59*=1.-.25*smoothstep(.477,.497,max(joint59.x,joint59.y))*(1.-smoothstep(.04,.18,aa));
  sidewalk59+=.135*exp(-abs(sdf59+.15)*8.);
  vec3 blacktop59=vec3(.094,.098,.105)*clamp(.38+texture2D(tar59,p*.18).r+.54*texture2D(tar59,cutUV*.67).r+.15*weather48,.61,1.45);
- blacktop59=mix(blacktop59,blacktop59*.65+vec3(.24,.29,.35)*pow(1.-abs(normalize(cameraPosition-pos).y),4.),wet159);blacktop59*=1.-.28*exp(-abs(sdf59-.14)*4.);
+ blacktop59*=1.-.28*exp(-abs(sdf59-.14)*4.);
  turf=mix(turf,mix(sidewalk59,blacktop59,smoothstep(-margin59,margin59,sdf59)),path59);
  lane59*=1.-path59;
  `}
@@ -686,8 +686,6 @@ function grove65(map,columns,rows,all79,shadow,bounds=null){
  const material=new T.MeshBasicMaterial({map,alphaTest:.39,side:T.DoubleSide});if(bio89?.slots.treeSide?.map===map)material.alphaToCoverage=true
  const mesh=new T.InstancedMesh(geometry,material,locations.length)
  function facing(shader){
-  shader.uniforms.gust159={get value(){return window.gust159||[0,0,0]}}
-  shader.vertexShader='uniform vec3 gust159;\n'+shader.vertexShader
   shader.fragmentShader='varying vec2 localUV66;\n'+shader.fragmentShader
   shader.vertexShader='attribute vec3 cell65; attribute vec4 rect66; varying vec2 localUV66;\n'+shader.vertexShader
     .replace('#include <uv_vertex>',`#include <uv_vertex>
@@ -698,7 +696,6 @@ function grove65(map,columns,rows,all79,shadow,bounds=null){
      vec3 center=instanceMatrix[3].xyz;
      vec3 axis=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));
      vec3 vertex=center+axis*position.x*instanceMatrix[0][0]+vec3(0.,position.y*instanceMatrix[1][1],0.);
-     vertex.xz+=gust159.xy*(.62+.38*sin(gust159.z*1.65+center.x*.54+center.z*.31))*uv.y*uv.y*min(.24,instanceMatrix[1][1]*.019);
      vec4 mvPosition=viewMatrix*vec4(vertex,1.);
      gl_Position=projectionMatrix*mvPosition;`)
  }
@@ -843,7 +840,6 @@ function plant(group){
   if(height<4&&seed<.81){
    const sheet=park?3:4
    const flower=park&&[0,1,3,5].includes(species)
-   if(flower)(window.flowers159??=[]).push([x,z])
    const size=height*(flower?.68:.91)
    const width=size*Math.min(2.5,bounds66[sheet][species][4])*aspect
    variants[sheet].push([x,z,width,size,species,tint,flip])
@@ -2659,7 +2655,7 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
  if(!window.airborne147)batchTerrain141()
  pending143=detail(moving143)
  if(!window.airborne147)step143()
- sun.intensity=2.82-.36*(window.sun159||0);scene.background=golden?dusk:day;sky.intensity=golden?1.36:1.66;sun.color.setHex(golden?0xffba77:0xfff4dc)
+ scene.background=golden?dusk:day;sky.intensity=golden?1.36:1.66;sun.color.setHex(golden?0xffba77:0xfff4dc)
  scene.fog.color.setHex(golden?0xe1baa1:0xcddce3)
  // The shadow camera spans 140 m. Anchor it to the course rather than the ball's altitude.
  if(!moving143||!window.airborne147||Math.hypot(last.x-sun.target.position.x,last.z-sun.target.position.z)>49){
