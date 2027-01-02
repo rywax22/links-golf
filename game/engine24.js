@@ -1994,6 +1994,11 @@ function television154(){
     const row=label('');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.46em .6em;background:#ffffff10;border-bottom:1px solid #fff3;font-size:.91em'
     row.append(label(key),label(val));body.append(row)
    }
+   if(data.plan){
+    const c=document.createElement('canvas');c.width=640;c.height=256
+    c.style.cssText='position:static!important;display:block;width:100%!important;height:auto!important;transform:none!important;pointer-events:none'
+    planView168={c,row:body.lastChild};body.prepend(c);refresh168()
+   }
    const foot=label(data.foot);foot.style.cssText='text-align:center;font-size:.8em;background:#f6f8fa;color:#12304b;padding:.5em';body.append(foot)
    move(body,reveal,310);return
   }
@@ -2170,6 +2175,7 @@ function television154(){
   }
   if(streakUntil>0&&now>=streakUntil){streakUntil=-1;endStreak(bug())}
   if(!e)return
+  if(active==="feature"&&planView168)refresh168()
   if(active&&now>=until)stop()
   if(active)return
   if(plan164!=='quiet'&&window.weather140.rain>.88&&storm!==roundData.seed&&!roundData.strokes&&last164!==key164()){
@@ -2343,14 +2349,29 @@ function television154(){
   if(!claim164())return
   present('feature',{caption:title,rows,foot,art})
  }
+ let planView168
  function shape164(){
-  const v=shape>0?'FADE':'DRAW',bend=shape>0?-1:1
-  const c=document.createElement('canvas');c.width=680;c.height=150
-  const g=c.getContext('2d')
-  g.strokeStyle='#ffffff66';g.setLineDash([8,8]);g.beginPath();g.moveTo(340,140);g.lineTo(340,12);g.stroke()
-  g.setLineDash([]);g.strokeStyle='#ffdf76';g.lineWidth=6;g.beginPath();g.moveTo(340,140);g.quadraticCurveTo(340+bend*(100+130*abs(shape)),32,340,12);g.stroke()
-  g.fillStyle='white';g.beginPath();g.arc(340,12,8,0,7);g.fill()
-  panel164('SHOT PLAN',[[v,trajectory137>0?'High':trajectory137<0?'Low':'Standard']],'Intended flight',c.toDataURL())
+  if(!curveScale()||club===13||!claim164())return
+  present('feature',{caption:'SHOT PLAN',rows:[['','']],foot:'Intended flight',plan:true})
+ }
+ function refresh168(){
+  const v=planView168
+  if(!v||!v.c.isConnected){planView168=null;return}
+  if(club===13||!curveScale()){planView168=null;stop();return}
+  const t=flight137()
+  if(v.shape===shape&&v.t===t&&v.club===club)return
+  v.shape=shape;v.t=t;v.club=club
+  const g=v.c.getContext('2d')
+  g.fillStyle=palette[0];g.fillRect(0,0,640,256)
+  g.strokeStyle='#ffffff70';g.lineWidth=3;g.setLineDash([9,10])
+  g.beginPath();g.moveTo(320,226);g.lineTo(320,30);g.stroke()
+  g.setLineDash([]);g.strokeStyle='#ffdf76';g.lineWidth=7;g.lineCap='round'
+  g.beginPath();g.moveTo(320,226)
+  g.quadraticCurveTo(320-shape*(220+900*shapeEnd105()),116,320,30);g.stroke()
+  g.fillStyle='#fff';g.beginPath();g.arc(320,226,8,0,7);g.fill()
+  g.lineWidth=4;g.strokeStyle='#fff';g.beginPath();g.arc(320,30,14,0,7);g.stroke()
+  v.row.firstChild.textContent=round(abs(shape)*100)+'% '+(shape>0?'FADE':'DRAW')
+  v.row.lastChild.textContent=abs(t)<.06?'MID':(t>0?'HIGH ':'LOW ')+round(abs(t)*100)+'%'
  }
  function location164(){
   const dir=angle(tee.xyz,pin),f=forward(dir),r=right(dir)
