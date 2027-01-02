@@ -17,7 +17,12 @@ sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.normalBias=.085
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:360});sun.shadow.camera.updateProjectionMatrix()
 scene.add(sun,sky,sun.target);scene.fog=new T.FogExp2(0xcddce3,.0015)
 const pending79=[]
-const loader=new T.TextureLoader(),json=async f=>(await fetch(path+f+'.json',{cache:'no-cache'})).json(),texture=f=>{let done;pending79.push(new Promise(r=>done=r));let t=loader.load("links/"+f,()=>{dirty=true;done()},undefined,done);t.colorSpace=T.SRGBColorSpace;return t}
+const loader=new T.TextureLoader(),json=async f=>{
+ const zip=f==='site'||f==='planting'
+ const r=await fetch(path+f+'.json'+(zip?'.bin':''))
+ if(!r.ok)throw Error('Missing '+f)
+ return zip?new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json():r.json()
+},texture=f=>{let done;pending79.push(new Promise(r=>done=r));let t=loader.load("links/"+f,()=>{dirty=true;done()},undefined,done);t.colorSpace=T.SRGBColorSpace;return t}
 let dirty=true
 const [data,rakes,heights,plan,day,dusk,...maps]=await Promise.all([json('site'),json('rakes'),Promise.all([0,1].map(i=>fetch(path+'elevation'+i+'.bin',{cache:'no-cache'}).then(r=>r.blob()))).then(parts=>new Blob(parts)).then(async r=>new Int16Array(await new Response(r.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())),new T.ImageLoader().loadAsync(path+'plan.png'),...['sky.jpg','evening.jpg',...['cut','lie','cover','grain'].map(n=>path+n+'.png'),'turf3.jpg','mary71.png',null,'sand3.jpg','path.jpg',null,'meadow62.png','fescue.jpg','rough53.jpg'].map(n=>n===null?new T.Texture():loader.loadAsync(n.includes("/")?n:"links/"+n))])
 const {routes,w,h}=data,W=2*w,H=2*h
@@ -669,7 +674,7 @@ const region69='el'
 const pool69={el:[4,5,8,9],ar:[0,1,2,3,8,9],cv:[0,1,2,3,8,9],sa:[7],sh:[6]}[region69]
 const [meadow65,...atlases66]=await Promise.all(['maryGrass.png',...[0,1,2,3,4].map(i=>i===(park?3:4)?'grove66'+i+'.png':null),...Array.from({length:10},(_,i)=>pool69.includes(i)?'wood69-'+i+'.png':null)].map(async file=>{
  if(!file)return null
- const image=await loader.loadAsync(new URL(file,import.meta.url).href)
+ const image=await loader.loadAsync(new URL(/^(wood69-|grove66|maryGrass)/.test(file)?file.replace('.png','.webp'):file,import.meta.url).href)
  if(file.startsWith('wood69-')){
   const src=image.image,canvas=document.createElement('canvas')
   canvas.width=src.width;canvas.height=src.height
