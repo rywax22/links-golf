@@ -18,12 +18,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.normalBias=.085
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:360});sun.shadow.camera.updateProjectionMatrix()
 scene.add(sun,sky,sun.target);scene.fog=new T.FogExp2(0xcddce3,.0015)
 const pending79=[]
-const loader=new T.TextureLoader(),json=async f=>{
- const zip=f==='site'||f==='planting'
- const r=await fetch(path+f+'.json'+(zip?'.bin':''))
- if(!r.ok)throw Error('Missing '+f)
- return zip?new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json():r.json()
-},texture=f=>{let done;pending79.push(new Promise(r=>done=r));let t=loader.load("links/"+f,()=>{dirty=true;done()},undefined,done);t.colorSpace=T.SRGBColorSpace;return t}
+const loader=new T.TextureLoader(),json=async f=>(await fetch(path+f+'.json',{cache:'no-cache'})).json(),texture=f=>{let done;pending79.push(new Promise(r=>done=r));let t=loader.load("links/"+f,()=>{dirty=true;done()},undefined,done);t.colorSpace=T.SRGBColorSpace;return t}
 let dirty=true
 const [data,rakes,heights,plan,day,dusk,...maps]=await Promise.all([json('site'),json('rakes'),Promise.all([0,1].map(i=>fetch(path+'elevation'+i+'.bin',{cache:'no-cache'}).then(r=>r.blob()))).then(parts=>new Blob(parts)).then(async r=>new Int16Array(await new Response(r.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())),new T.ImageLoader().loadAsync(path+'plan.png'),...['sky.jpg','evening.jpg',...['cut','lie','cover','grain'].map(n=>path+n+'.png'),'turf3.jpg','mary71.png',null,'sand3.jpg','path.jpg',null,'meadow62.png','fescue.jpg','rough53.jpg'].map(n=>n===null?new T.Texture():loader.loadAsync(n.includes("/")?n:"links/"+n))])
 const {routes,w,h}=data,W=2*w,H=2*h
@@ -528,18 +523,43 @@ function* build147(tile,step,slice){
  if(hit){retire();tile.geometry=hit;tile.step=step;if(!slice&&step<=1)renderer.shadowMap.needsUpdate=true;return}
 
  const [x,z]=tile.origin,N=64/step,L=N+1,a=new Float32Array((L*L+4*L)*3),idx=indices[step]?null:[]
+ // Interior quarter-metre grids reuse four horizontally interpolated rows.
+ // Compute the original bilinear normal heights in the same pass.
+ const dense166=step===.25&&x*2>=1&&z*2>=1&&x*2+128<W-2&&z*2+128<H-2
+ const samples166=dense166?new Float64Array(4*L):null
+ const raw=step===.25?new Float64Array(L*L):null
+ function row166(row){
+  const from=(z*2+row)*W+2*x,dst=(row&3)*L
+  for(let i=0;i<L;i+=2){
+   const n=from+(i>>1)
+   samples166[dst+i]=heights[n]
+   if(i<N)samples166[dst+i+1]=midpoint(heights[n-1],heights[n],heights[n+1],heights[n+2])
+  }
+ }
+ if(dense166){row166(-1);row166(0);row166(1)}
  let k=0
  for(let j=0;j<L;j++)for(let i=0;i<L;i++){
   if(slice&&i===0&&j%6===0)yield
   const u=x+i*step,v=z+j*step
-  a[k++]=u;a[k++]=step===.25?fineHeight(u,v):ground(u,v);a[k++]=v
+  a[k++]=u
+  if(dense166){
+   const row=j>>1,off=(row&3)*L+i
+   if(!i&&!(j&1))row166(row+2)
+   a[k++]=.01*((j&1)?midpoint(samples166[((row-1)&3)*L+i],samples166[off],samples166[((row+1)&3)*L+i],samples166[((row+2)&3)*L+i]):samples166[off])
+   const n=(z*2+row)*W+x*2+(i>>1)
+   let h=heights[n]
+   if(i&1)h=(h+heights[n+1])*.5
+   if(j&1)h=(h+((i&1)?(heights[n+W]+heights[n+W+1])*.5:heights[n+W]))*.5
+   raw[j*L+i]=h*.01
+  }else a[k++]=step===.25?fineHeight(u,v):ground(u,v)
+  a[k++]=v
   if(idx&&i<N&&j<N){let b=i+j*L;idx.push(b,b+L,b+1,b+1,b+L,b+L+1)}
  }
  // Sample each normal height once. Quarter-metre normals use the original bilinear field.
- const normals=new Float32Array(a.length),raw=step===.25?new Float64Array(L*L):null
- if(raw)for(let i=0;i<raw.length;i++){if(slice&&i%4096===0)yield;raw[i]=ground(a[i*3],a[i*3+2])}
+ const normals=new Float32Array(a.length)
+ if(raw&&!dense166)for(let i=0;i<raw.length;i++){if(slice&&i%2048===0)yield;raw[i]=ground(a[i*3],a[i*3+2])}
  for(let i=0;i<L*L;i++){
- if(slice&&i%4096===0)yield
+ if(slice&&i%2048===0)yield
  const u=a[i*3],v=a[i*3+2]
  const dx=i%L>0&&i%L<N?(raw?raw[i-1]-raw[i+1]:a[i*3-2]-a[i*3+4]):ground(u-step,v)-ground(u+step,v)
  const dz=i>=L&&i<L*N?(raw?raw[i-L]-raw[i+L]:a[(i-L)*3+1]-a[(i+L)*3+1]):ground(u,v-step)-ground(u,v+step)
@@ -601,7 +621,7 @@ function batchTerrain141(){
 const waiting144=[]
 function stream144(){
  if(!waiting144.length)return
- const end=performance.now()+(window.airborne147?1.15:4)
+ const end=performance.now()+(window.airborne147?.85:window.busy141?1.5:4)
  let changed=false
  do{
   const job=waiting144[waiting144.length-1]
@@ -618,7 +638,7 @@ function terrain(moving){
  for(let tile of tiles){const [x,z]=tile.origin,d=Math.hypot(x+32-camera.position.x,z+32-camera.position.z,(camera.position.y-base121)*.73)
  let step=d<53?.25:d<151?.5:d<260?1:d<430?2:d<810?4:8
  if(step!==tile.step){
-   if(moving&&tile.step&&(window.airborne147||d>110&&step>=.5))waiting144.push({tile,step,d,work:active150?.tile===tile&&active150.step===step?active150.work:null})
+   if(moving&&tile.step&&(window.airborne147||settle147||d>110&&step>=.5))waiting144.push({tile,step,d,work:active150?.tile===tile&&active150.step===step?active150.work:null})
    else buildTile(tile,step)
   }}
  waiting144.sort((a,b)=>(b.d+(b.step>b.tile.step?240:0))-(a.d+(a.step>a.tile.step?240:0)))
@@ -661,7 +681,7 @@ const region69=['mv','rh'].includes(id)?'ar':'el'
 const pool69={riv:[7,4,5,8,9],ht:[4,5,8,9],qh:[0,2,3,5,8,9],mv:[0,1,2,3,8,9],rh:[0,1,2,3,8,9]}[id]
 const [meadow65,...atlases66]=await Promise.all(['maryGrass.png',...[0,1,2,3,4].map(i=>i===(park?3:4)?'grove66'+i+'.png':null),...Array.from({length:10},(_,i)=>pool69.includes(i)?'wood69-'+i+'.png':null)].map(async file=>{
  if(!file)return null
- const image=await loader.loadAsync(new URL(/^(wood69-|grove66|maryGrass)/.test(file)?file.replace('.png','.webp'):file,import.meta.url).href)
+ const image=await loader.loadAsync(new URL(file,import.meta.url).href)
  if(file.startsWith('wood69-')){
   const src=image.image,canvas=document.createElement('canvas')
   canvas.width=src.width;canvas.height=src.height
@@ -2816,11 +2836,12 @@ function idleWater(t){
 }
 await renderer.compileAsync(moving79,sun.shadow.camera);await Promise.all(pending79);await warm79(renderer,scene,camera)
 requestAnimationFrame(idleWater)
+let flag166,hole166,px166,py166,pz166
 function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
 
  step143()
  if(window.busy141)stream144()
- back.style.transform=screen.style.transform
+ if(back.style.transform!==screen.style.transform)back.style.transform=screen.style.transform
  const now=[...eye,...target,fov,golden,hole,flagVisible,dpr,innerWidth,innerHeight,...pos].join()
  if(key===now&&!dirty&&!(settle147&&!window.busy141)&&(window.busy141||performance.now()-painted<350))return
  key=now;dirty=false;rough89?.(eye,target)
@@ -2842,10 +2863,13 @@ function render({eye,target,fov,golden,hole,flagVisible,seconds,dpr},pos){
   sun.position.copy(sun.target.position).add(golden?new V(-131,52,48):new V(...({riv:[-123,78,69],ht:[-67,142,-43],qh:[81,119,64],mv:[-112,74,84],rh:[-75,115,-91]})[id]));renderer.shadowMap.needsUpdate=true
  }
  }
+ if(hole166!==hole||flag166!==flagVisible||px166!==pos[0]||py166!==pos[1]||pz166!==pos[2]){
+  hole166=hole;flag166=flagVisible;[px166,py166,pz166]=pos
  const offset=new V().fromArray(pos).sub(at(routes[hole-1].route.at(-1)))
 
  pins.position.copy(offset);pins.children.forEach((m,i)=>m.visible=!!flagVisible&&Math.floor(i/2)===hole-1)
  cup.position.fromArray(pos);cup.position.y=ground(pos[0],pos[2])+.012
+ }
  // Never schedule a second full scene pass on a shadow rebuild
  // if the previous pond reflection can still be reprojected.
  const reuseMirror151=window.airborne147&&renderer.shadowMap.needsUpdate&&mirrorLight===scene.background
