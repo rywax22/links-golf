@@ -615,7 +615,7 @@ function progression41(){
    paper.innerHTML=sim80(n)
    n++
    $('autoLabel').textContent='Hole '+n+' · '+outcome+' ('+score+')'
-   $('simTotal').textContent=(n===18?'Round complete':'Through '+n)+' · '+signed(scoreTotal())+'　 /　'+(n-start)+' of '+(end-start)+' simulated'
+   $('simTotal').textContent=(n===18?'Round complete':'Through '+n)+' · '+signed(scoreTotal())+'　 /　'+(n-start)+' of '+(end-start)+' auto-played'
    if(n<end){schedule();return}
    pace.remove()
    step.textContent=finishLabel
@@ -658,7 +658,7 @@ install24=function(html,player){
  raw+=(ideal-raw)*(.19*finesse+(['Sand','Rough'].includes(lie)?.24*stats41[5]:0))
  if(['Sand','Rough'].includes(lie))offset*=1-.25*stats41[5]`)
  .replace(' setup(restore)\n',' prepare42(restore);setup(restore)\n')
- .replace('18 holes &nbsp; / &nbsp; Stroke play',"' + count41 + ' played · ' + (18-count41) + ' simulated")
+ .replace('18 holes &nbsp; / &nbsp; Stroke play',"' + count41 + ' played · ' + (18-count41) + ' auto-played")
 }
 
 const installBefore89=install24
@@ -1704,8 +1704,8 @@ function television154(){
   ctx.beginPath();ctx.rect(left,top,w*lim((t-k)/18),26);ctx.clip();ctx.fillRect(left,top,w,26);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(label,left+9,top+18);ctx.restore()
  }
  const boardEl=()=>$('tourButton'),bug=()=>$('score')?.querySelector('.dist80,.tvDistance')
- const line='.line80,.tvRow'
- const nodes=()=>[...boardEl().querySelectorAll(line)]
+ const rowSelector162='.line80,.tvRow'
+ const nodes=()=>[...boardEl().querySelectorAll(rowSelector162)]
  const move=(x,frames,ms=400,delay=0)=>!reduced&&x.animate(frames,{duration:ms*.54,delay:delay*.48,easing:'ease-in-out',fill:'backwards'})
  const reveal=[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}]
  const style=document.createElement('style')
@@ -1929,11 +1929,11 @@ function television154(){
   const stats=roundData.stats156??={}
   const stat=stats[n]??={}
   if(!roundData.strokes&&hole.par>3&&!behind(shot.result)){
-   stat.drive=y;stat.offline=dot(sub(shot.p,ball),right(aim))/yd;if(club===0)distance160=y
+   stat.drive=y;stat.finish162=shot.p.slice();if(club===0&&mode!=='Minimal'&&slot162(n,3))distance160=y
    if(club===0&&y>(roundData.drive154||0)){roundData.drive154=y;drive=y}
   }
   if(['Green','Holed'].includes(shot.result)&&roundData.strokes+1<=hole.par-2)stat.gir=true
-  if(shot.result==='Green'&&lie!=='Green')nearUntil=performance.now()+4000
+  if(shot.result==='Green'&&lie!=='Green'&&slot162(n,4))nearUntil=performance.now()+4000
   const expected=(d,g)=>d<.1?0:g?1+Math.min(1.5,1.35*(1-Math.exp(-d/5))):2.15+Math.sqrt(d)*.106
   const sg=roundData.sg155??=[0,0,0,0],d=dist(ball,pin)
   sg[lie==='Green'?3:!roundData.strokes&&hole.par>3?0:d<28?2:1]+=expected(d,lie==='Green')-1-(behind(shot.result)?1+expected(d,lie==='Green'):expected(dist(shot.p,pin),shot.result==='Green'))
@@ -1965,7 +1965,7 @@ function television154(){
   const own=lines.find(mine)||lines[rows.indexOf(me)]
   saved=Array.from(b.childNodes,n=>n.cloneNode(true))
   saved.forEach((x,i)=>{
-   if(!x.matches?.(line))return
+   if(!x.matches?.(rowSelector162))return
    const cell=x.querySelector('em')
    if(cell?.dataset.thru){cell.classList.remove('arrow158');cell.textContent=cell.dataset.thru;cell.style.color='';delete cell.dataset.thru}
   })
@@ -2007,7 +2007,7 @@ function television154(){
    const direction=['N','NE','E','SE','S','SW','W','NW'][(Math.round(windDir*4/Math.PI)%8+8)%8]
    const status=label(''),skip=label('Skip delay','stripe156')
    skip.style.cssText='padding:.5em;cursor:pointer';status.style.fontSize='.83em'
-   const credit=label('Esri World Imagery • Simulated radar')
+   const credit=label('Esri World Imagery • Weather radar')
    credit.style.cssText='font-size:.76em;text-align:center;padding:.35em 0 0'
    status.style.cssText='font-size:.88em;text-align:center;padding:.3em'
    for(const a of [status,credit])a.classList.add('radarLabel158')
@@ -2081,7 +2081,7 @@ function television154(){
    b.style.width='min(17em,70vw)'
    const stats=Object.values(roundData.stats156||{}),drives=stats.map(a=>a.drive).filter(Number.isFinite)
    const scores=a=>a.p.holes[e.r-1].slice(0,a.thru).filter(Number.isFinite)
-   // Opponents only have hole scores. Derive stable simulated shot stats for this round.
+   // Opponents only have hole scores. Derive stable auto-played shot stats for this round.
    const partnerScores=scores(other),lengths=[]
    let seed=(e.seed+other.p.id*281+e.r*4099)>>>0,gir=0
    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -2132,7 +2132,7 @@ function television154(){
   if(e.r===4&&n>=13&&n%2)due.push(['points'])
   if(n>1&&(n-1)%6===0)due.push(['sg'])
   if(n>1&&(n-1)%9===0)due.push(['compare'])
-  if(hole.par>3&&n%3===2)due.push(['scatter'])
+  if(hole.par>3&&slot162(n,0))due.push(['scatter'])
   if(e.r===4&&n%3===0&&rows.find(a=>!a.p.id)?.total>rows[0].total)due.push(['chase'])
   if(e.r===4&&n===8&&T.db.records160?.[index]!=null)due.unshift(['record'])
  }
@@ -2158,7 +2158,7 @@ function television154(){
   if(streakUntil>0&&now>=streakUntil){streakUntil=-1;const x=bug();endStreak(x)}
   if(!e)return
   if(!roundData.strokes&&n>1&&(n-1)%3===0&&shown160!==key){shown160=key;if(!bug()?.classList.contains('streak156'))nine()}
-  if(mode!=='Minimal'&&club===13&&lie==='Green'&&dist(ball,pin)>.5&&lastHeat!==ball){lastHeat=ball;due.push(['heat'])}
+  if(mode!=='Minimal'&&club===13&&lie==='Green'&&dist(ball,pin)>.5&&slot162(n,1)&&lastHeat!==key){lastHeat=key;due.push(['heat'])}
   if(active&&now>=until)stop()
   if(active)return
   if(window.weather140.rain>.88&&storm!==roundData.seed&&!roundData.strokes){
@@ -2243,6 +2243,53 @@ function television154(){
   if(replay){ev.stopImmediatePropagation();ev.preventDefault();if(['Escape','Space','Enter'].includes(ev.code))replay.skip=true}
   else if(ev.code==='KeyN'&&!ev.repeat&&!dialog.open&&!ev.metaKey&&!ev.ctrlKey){ev.stopImmediatePropagation();nine()}
  },true)
+ function landing162(g,drives,mean,own){
+  // Find the point on the hole route at the field's average distance.
+  const start=tee.xyz,route=[start,...(hole.routingXZ||[]).map(([x,z])=>[x,start[1],z]),pin]
+  let left=mean*yd,center=pin
+  for(let i=1;i<route.length;i++){
+   const length=dist(route[i-1],route[i])
+   if(length>0&&left<=length){center=blend(route[i-1],route[i],left/length);break}
+   left-=length
+  }
+  const a=angle(start,center),f=forward(a),r=right(a)
+  const samples=drives.map(([x,y])=>add(add(center,f,(y-mean)*yd),r,x*yd))
+  const pts=own?[...samples,own]:samples
+  const target=ground(own?blend(center,own,.38):center)
+  if(!Number.isFinite(target[1]))target[1]=start[1]
+  const aspect=414/242,ratio=innerWidth/innerHeight
+  const span=Math.max(49,...pts.map(p=>Math.max(abs(dot(sub(p,target),f)),abs(dot(sub(p,target),r))/aspect)*1.25))
+  const altitude=span*max(1,aspect/ratio)/Math.tan(PI/8)+9
+  const eye=add(add(target,up,altitude),f,-.08),lens=camera(eye,target,45)
+  const behindScene=canvas.previousElementSibling
+  const source=behindScene?.tagName==='CANVAS'?behindScene:canvas
+  const projectDrive=p=>{
+   const v=sub(p,eye),z=dot(v,lens.f)
+   return [225+dot(v,lens.r)/z*121*max(ratio,aspect),193-dot(v,lens.u)/z*121*max(1,aspect/ratio)]
+  }
+  g.save()
+  try{
+   view.render({eye,target,fov:45,hole:hole.hole,day:hole.pins[roundData.di]?.day||hole.pins[0].day,seconds:sceneTime,golden,flagVisible:false,ballCenter:add(target,up,-15),dpr:min(devicePixelRatio,1.5)})
+   const w=min(source.width,source.height*aspect),h=w/aspect
+   g.beginPath();g.rect(18,72,414,242);g.clip()
+   g.drawImage(source,(source.width-w)/2,(source.height-h)/2,w,h,18,72,414,242)
+   g.fillStyle='#06211830';g.fillRect(18,72,414,242)
+   for(const p of pts){
+    const mine=p===own,q=mine?p:ground(p)
+    const [x,y]=projectDrive(Number.isFinite(q[1])?q:p)
+    g.beginPath();g.arc(x,y,mine?11:4.3,0,2*PI)
+    g.lineWidth=mine?5:1.6;g.strokeStyle=mine?'#051928':'#06191baa';g.stroke()
+    g.fillStyle=mine?'#ffda34':'#ffffffdc';g.fill()
+   }
+  }finally{
+   g.restore()
+   if(typeof static23!=='undefined'&&static23)static23.key=''
+   dirty=true;paint()
+  }
+ }
+ function slot162(n,offset){
+  return (n+Math.abs((roundData.seed|0)+(event()?.r||0)*3))%6===offset
+ }
  function fieldFeature(type,e,data,b,lines){
   const holeNo=hole.hole,rows=field(e),me=rows.find(a=>!a.p.id)
   const x=label('','feature160')
@@ -2251,17 +2298,17 @@ function television154(){
   if(type==='heat'){
    const feet=dist(ball,pin)/.3048
    const chance=d=>Math.round(100/(1+(d/8.1)**1.86))
-   heading='Putting • '+feet.toFixed(1)+' ft';main=chance(feet)+'% made';foot='Simulated field • 1 to 40 ft'
+   heading='Putting • '+feet.toFixed(1)+' ft';main=chance(feet)+'% made';foot='Field • 1 to 40 ft'
    chart=true;heading='Putting heat map'
   }else if(type==='scatter'||type==='distance'){
    let seed=(e.seed+holeNo*931+e.r*21)>>>0
    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
    const gauss=()=>rand()+rand()+rand()-1.5
    const field=rows.filter(a=>a.p.id).map(()=>[gauss()*31,294+gauss()*39])
-   const mean=Math.round(avg(field.map(a=>a[1])))
+   const mean=field.length?Math.round(avg(field.map(a=>a[1]))):data||294
    heading=type==='distance'?'Driving distance':'Drive dispersion'
-   main=type==='distance'?data+' yd':mean+' yd avg'
-   foot='Simulated field • '+mean+' yd'+(type==='distance'?' • '+signed(data-mean):'')
+   main=type==='distance'?data+' yd':field.length?mean+' yd avg':'Landing area'
+   foot=!field.length?'Hole '+holeNo:'Field • '+mean+' yd'+(type==='distance'?' • '+signed(data-mean):'')
    chart={drives:field,mean}
   }else if(type==='record'){
    const best=T.db.records160?.[index]
@@ -2277,10 +2324,9 @@ function television154(){
    const c=document.createElement('canvas'),g=c.getContext('2d')
    c.width=900;c.height=760;g.scale(2,2)
    const txt=(v,x,y,size,color='white',align='center')=>{
-    g.font='700 '+size+'px Arial';g.textAlign=align;g.fillStyle=color;g.fillText(v,x,y,414)
+    g.font=b.style.getPropertyValue('--weight158')+' '+size+'px '+b.style.getPropertyValue('--face158');g.letterSpacing=b.style.getPropertyValue('--spacing158')||'0px';g.textAlign=align;g.fillStyle=color;g.fillText(v,x,y,414)
    }
    const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)}
-   const dot161=(x,y,r,color)=>{g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=color;g.fill()}
    rect(0,0,450,380,palette[0]);rect(0,0,450,4,palette[1])
    if(type==='heat'){
     const feet=dist(ball,pin)/.3048,limit=Math.max(20,Math.ceil(feet/10)*10)
@@ -2294,21 +2340,14 @@ function television154(){
     rect(x-5,151,10,85,'#001a31');rect(x-2,149,4,85,'white')
     g.fillStyle='white';g.beginPath();g.moveTo(x,157);g.lineTo(x-14,135);g.lineTo(x+14,135);g.fill()
     for(let j=0;j<=4;j++)txt(j*limit/4,28+j*98.5,272,26)
-    txt('Distance in feet',225,314,26)
+    txt('Distance in feet',225,337,29)
    }else{
     const drives=chart.drives,mean=chart.mean,has=type==='distance'
-    const lateral=roundData.stats156?.[holeNo]?.offline||0
-    const span=Math.max(60,...drives.map(a=>abs(a[0])+4),has?abs(lateral)+6:0)
-    const depth=Math.max(65,...drives.map(a=>abs(a[1]-mean)+6),has?abs(data-mean)+10:0)
-    const px=a=>225+198*a/span,py=d=>194-111*(d-mean)/depth
-    txt(has?data+' YD   /   '+signed(data-mean)+' VS AVG':mean+' YD FIELD AVG',225,53,34)
-    rect(18,72,414,242,'#164438');rect(px(-17),72,px(17)-px(-17),242,'#407956')
-    g.strokeStyle='#ffffff70';g.lineWidth=2;g.setLineDash([8,6]);g.beginPath();g.moveTo(18,194);g.lineTo(432,194);g.moveTo(225,72);g.lineTo(225,314);g.stroke()
-    for(const [a,d] of drives)dot161(px(a),py(d),4.6,'#ffffffb8')
-    if(has){dot161(px(lateral),py(data),16,'#102938');dot161(px(lateral),py(data),11,'#ffdb50')}
-    txt(has?'● YOU     • FIELD '+mean+' YD':'LEFT                 RIGHT',225,344,24,has?'#ffe697':'white')
+    txt(!drives.length?(has?data+' YD':'HOLE '+holeNo):has?data+' YD   /   '+signed(data-mean)+' VS AVG':mean+' YD FIELD AVG',225,53,34)
+    landing162(g,drives,mean,has?roundData.stats156?.[holeNo]?.finish162:null)
+    txt(!drives.length?(has?'● YOUR DRIVE':'LANDING AREA'):has?'● YOU     • FIELD '+mean+' YD':'HOLE '+holeNo+'   /   LANDING AREA',225,356,28,has?'#ffe697':'white')
    }
-   txt('SIMULATED FIELD',225,373,21,'#d3e2e9')
+
    x.style.cssText='display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:45/38;padding:0!important;border:0!important;background:url('+c.toDataURL()+') center/100% 100% no-repeat!important;overflow:hidden'
    x.setAttribute('role','img');x.setAttribute('aria-label',heading+' '+main+' '+foot)
    b.append(x);move(x,reveal);return
@@ -2398,6 +2437,12 @@ function television154(){
   ctx.restore()
  }
  function play160(){
+  try{drawClip162()}catch(error){
+   console.warn('Replay interrupted',error)
+   if(replay)replay.skip=true
+  }
+ }
+ function drawClip162(){
   const r=replay,[kind,ms]=r.clips[0],u=lim((performance.now()-r.start)/ms)
   r.el.firstChild.textContent='REPLAY   /   '+kind.toUpperCase()
   const path=shot.track,end=min(path.length-1,shot.drop||path.length-1),f=forward(aim),side=right(aim)
@@ -2436,7 +2481,11 @@ function television154(){
     divot161(seconds)
    }finally{phase='flight';time=old;shot.react159=rx;shot.impact161=false;window.pose142=pose}
   }
-  if(reverse&&j>=3)line(path.slice(0,j+1).filter((_,i)=>i%3===0),'#f9f5dbce',2.2)
+  if(reverse&&j>=3){
+   const tracePoints=[]
+   for(let i=0;i<j;i+=max(3,Math.ceil(j/180)))tracePoints.push(path[i])
+   tracePoints.push(p);line(tracePoints,'#f9f5dbce',2.2)
+  }
   if(club!==13&&!impact){const [x,y,z]=project(p);if(z>4){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}}
 
  }
