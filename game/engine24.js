@@ -2215,9 +2215,76 @@ function television154(){
  .feature160 canvas{display:block;width:100%;margin:.4em 0}
  .feature160 strong{display:block;font-size:1.65em}
  .feature160 small{font:inherit;font-size:.74em;opacity:.85}
- dialog.take160[open]{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;box-sizing:border-box;overflow:auto;padding:4vh 6vw!important;border-radius:0;background:linear-gradient(140deg,var(--tv160),#061723)!important;color:white}
- dialog.take160 #body28{max-height:60vh!important;overflow:auto}
- dialog.take160 #body28 .standings{background:#f6f9fa;color:#123}
+ #dialog.take160[open]{
+ --base:#06365b;--mid:#166399;--stripe:#18afe3;--ink:#fff;--on:#001e32;--display:Tour33,Arial,sans-serif;
+ width:100vw!important;height:100dvh!important;max-height:none!important;max-width:none!important;box-sizing:border-box;padding:clamp(10px,4vh,55px) max(3vw,(100vw - 1140px)/2)!important;margin:0!important;border:none;border-radius:0;display:flex;flex-direction:column;gap:0;background:linear-gradient(125deg,color-mix(in srgb,var(--base) 93%,transparent),#03151ef7),var(--course) center/cover;color:white;overflow:hidden;font-family:Tour33,Arial,sans-serif}
+ #dialog.take160[data-cast=masters]{--base:#004830;--mid:#006844;--stripe:#ffe05a;--on:#004830;--display:Georgia,serif}
+ #dialog.take160[data-cast=players]{--base:#003959;--mid:#004c72;--stripe:#dabe91;--on:#002a44;--display:Georgia,serif}
+ #dialog.take160[data-cast=pga]{--base:#061d40;--mid:#143567;--stripe:#d3ad61;--on:#091e3d;--display:Georgia,serif}
+ #dialog.take160[data-cast=us]{--base:#003454;--mid:#03446c;--stripe:#cf2746;--on:white}
+ #dialog.take160[data-cast=open]{--base:#080d24;--mid:#161e3d;--stripe:#ffdc18;--on:#111730;--display:Georgia,serif}
+ #dialog.take160[data-cast=champ]{--base:#371322;--mid:#991c32;--stripe:#fff;--on:#9c132c}
+ #dialog.take160 .mast163{display:flex;align-items:center;gap:1.5vw;position:static;background:linear-gradient(90deg,var(--mid) 20%,var(--base) 67%,transparent),var(--course) center 53%/cover;padding:clamp(12px,2.5vh,28px) 2.2%;border-bottom:4px solid var(--stripe);text-align:left}
+ .mast163 img{width:clamp(52px,6vw,86px);height:clamp(52px,6vw,86px);background:#fff;object-fit:contain;padding:6px;box-sizing:border-box}
+ #dialog.take160 .mast163 small{color:white;letter-spacing:.14em;font:bold clamp(10px,1vw,13px) Tour33,Arial;text-transform:uppercase}
+ #dialog.take160 .mast163 h1{font:700 clamp(23px,3.2vw,44px)/1.1 var(--display);color:white;margin:4px 0;text-align:left}
+ #dialog.take160 .mast163 p{font:500 15px/1.2 Tour33,Arial;margin:0;color:#fff;opacity:.92}
+ #dialog.take160 .totals163{margin-left:auto;display:flex;align-self:stretch;background:var(--base);min-width:24%;justify-content:space-evenly;align-items:center}
+ .totals163 div{flex:1;text-align:center;padding:6px 10px}
+ .totals163 div+div{background:var(--stripe);color:var(--on);align-self:stretch;display:grid;align-content:center}
+ .totals163 b{display:block;font-size:clamp(24px,3vw,42px);line-height:1.12}
+ .totals163 span{font-weight:700;letter-spacing:.11em;font-size:11px}
+ #dialog.take160 #body28{flex:1;min-height:0;overflow:auto;background:white;color:#102437;margin:0}
+ #dialog.take160 #body28 .standings{display:flex;flex-direction:column;background:#f4f7fa;height:100%;margin:0;padding:0;border-radius:0;box-sizing:border-box}
+ #dialog.take160 .standings nav{background:var(--base);gap:24px;padding:0 2%;border:0;margin:0;flex-shrink:0}
+ #dialog.take160 .standings nav button{font:700 16px var(--display);color:#ffffffbc;padding:12px 0 9px;margin:0;border-bottom:3px solid transparent}
+ #dialog.take160 .standings nav button[aria-pressed=true]{color:white;border-bottom-color:var(--stripe)}
+ #dialog.take160 .find33{margin:6px 2%;color:var(--base)}
+ #dialog.take160 .find33 input{background:white;border:1px solid #c8d3dc;width:min(54%,320px);padding:7px 10px}
+ #dialog.take160 .standings .scroll{flex:1;min-height:0;max-height:none;overflow:auto;scrollbar-color:var(--mid) #edf2f5}
+ #dialog.take160 .scroll tr>*{padding:clamp(7px,1.2vh,15px) 8px;border-bottom:1px solid #dce4ea}
+ #dialog.take160 .scroll tr>*:first-child{padding-left:2%;width:10%}
+ #dialog.take160 .scroll thead th{color:white;background:var(--mid);font:700 12px Tour33,Arial;letter-spacing:.08em;padding-block:6px}
+ #dialog.take160 .scroll select{color:var(--on);background:var(--stripe);padding:3px 7px}
+ #dialog.take160 .scroll tbody tr:nth-child(even) td{background:#f4f7fa}
+ #dialog.take160 .scroll tbody tr.mine td{background:var(--base);color:white}
+ #dialog.take160 .scroll tbody tr.mine td:nth-child(3){background:var(--stripe);color:var(--on);font-weight:800}
+ #dialog.take160 .standings .jump33{background:var(--mid);color:white;border:0;padding:9px 2%;margin:0}
+ #dialog.take160 .actions163{display:flex;gap:14px;align-items:center;padding-top:12px;flex-wrap:wrap}
+ #dialog.take160 .actions163>*{box-sizing:border-box;color:white;font:600 15px Tour33,Arial;width:auto;margin:0;border:none;padding:10px;background:none;text-decoration:none;cursor:pointer}
+ #dialog.take160 .actions163>*:hover{text-decoration:underline}
+ #dialog.take160 .actions163 #continue{order:5;margin-left:auto;background:var(--stripe);color:var(--on);border-radius:3px;padding:12px 23px;font-weight:750}
+ #dialog.take160 .actions163 #withdraw129{opacity:.76}
+ #dialog.take160 .award160{margin:0;background:var(--mid)}
+ @media(max-width:660px){
+ #dialog.take160[open]{padding:0!important}
+ #dialog.take160 .mast163{flex-wrap:wrap;padding:12px;gap:9px}
+ #dialog.take160 .mast163 h1{font-size:22px}
+ #dialog.take160 .mast163 p{font-size:12px}
+ #dialog.take160 .totals163{width:100%}
+ .totals163 div,.totals163 div+div{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px}
+ .totals163 b{font-size:22px}
+ #dialog.take160 .actions163{padding:6px 8px 12px;gap:2px;justify-content:space-between}
+ #dialog.take160 .actions163>*{font-size:13px;padding:7px 4px}
+ #dialog.take160 .actions163 #continue{width:100%;padding:10px}
+ #dialog.take160 .standings nav{gap:18px}
+ #dialog.take160 .scroll table{font-size:14px}
+ }
+ #dialog.take160[open].venue89{border:0!important;border-radius:0!important;background:linear-gradient(120deg,color-mix(in srgb,var(--base) 94%,transparent),#03141df2),var(--course) center/cover!important}
+ #dialog.take160[data-cast=masters] .mast163{background:linear-gradient(90deg,#fff 44%,#fffffff0 65%,#ffffff66),var(--course) center/cover}
+ #dialog.take160[data-cast=masters] .mast163 :is(small,h1,p){color:var(--base)}
+ #dialog.take160[data-cast=open] .totals163 div+div{color:#bd251b}
+ #dialog.take160[data-cast=us] .mast163 h1,#dialog.take160[data-cast=champ] .mast163 h1{text-transform:uppercase;letter-spacing:-.025em}
+ #dialog.take160[data-cast=players] .standings nav{background:var(--stripe)}
+ #dialog.take160[data-cast=players] .standings nav button{color:var(--base)}
+ #dialog.take160[data-cast=players] .standings nav button[aria-pressed=true]{border-bottom-color:var(--base)}
+ #dialog.take160 .mast163>div:nth-child(2){flex:1;min-width:0}
+ @media(max-width:660px){#dialog.take160 .mast163>div:nth-child(2){flex-basis:70%}}
+ #dialog.take160[open]{background:linear-gradient(120deg,color-mix(in srgb,var(--base) 95%,transparent),#03141df7),var(--course) center/cover!important}
+ #dialog.take160[data-cast=masters] .mast163 :is(small,h1,p){color:#004830!important;-webkit-text-fill-color:#004830!important}
+ #dialog.take160 .standings nav button[aria-pressed=true],#dialog.take160 .standings button.jump33{color:#fff!important;background-color:var(--mid)!important;transition:none!important}
+ #dialog.take160 .standings nav button[aria-pressed=true]{background-color:transparent!important}
+ #dialog.take160[data-cast=players] .standings nav button[aria-pressed=true]{color:#003959!important}
  .award160{background:var(--tv160);color:white;border-left:4px solid var(--accent160);padding:10px;margin:10px auto;font-weight:700}
  `
  function hideNine(){
@@ -2529,8 +2596,30 @@ function television154(){
  function complete(e,ids,end){
   const b=$('body28'),modal=b.closest('dialog')
   if(end&&modal){
-   modal.classList.add('take160');b.innerHTML=T.board(e)
-   modal.addEventListener('close',()=>modal.classList.remove('take160'),{once:true})
+   const ev=T.events[e.i],row=T.rows(e).find(a=>!a.p.id)
+   modal.classList.add('take160')
+   modal.dataset.cast=({4:'players',5:'masters',9:'pga',11:'us',13:'open',15:'champ'})[e.i]||'tour'
+   modal.style.setProperty('--course','url("'+ev.pic+'")')
+   const mast=label('','mast163'),info=label(''),icon=document.createElement('img')
+   icon.alt='';icon.src=ev.logo
+   const sub=modal.querySelector(':scope > p')
+   sub.textContent=roundData.strokes+' strokes on 18'+(e.result?'   ·   '+T.earned(e)+' tokens'+(e.i===10?'':'   ·   '+T.points(e)+' pts   ·   Season '+T.total()):'')
+   const title=modal.querySelector(':scope > small')
+   title.textContent=ev.name+'   /   '+ev.file
+   info.append(title,modal.querySelector(':scope > h1'),sub)
+   const stats=label('','totals163')
+   for(const [k,val] of [['Position',row.pos],['Total',T.signed(row.total)]]){
+    const x=label('');x.innerHTML='<span>'+k.toUpperCase()+'</span><b></b>';x.lastChild.textContent=val;stats.append(x)
+   }
+   mast.append(icon,info,stats);modal.prepend(mast)
+   const actions=label('','actions163'),toggle=$('board28')
+   actions.append(toggle,modal.querySelector(':scope > a'),$('withdraw129'),$('continue'))
+   b.after(actions)
+   if(e.result)$('withdraw129').remove()
+   else $('withdraw129').onclick=()=>T.withdraw(e)
+   toggle.textContent='Scorecard'
+   toggle.addEventListener('click',()=>queueMicrotask(()=>{toggle.textContent=b.querySelector('.standings')?'Scorecard':'Leaderboard'}))
+   modal.addEventListener('close',()=>{modal.classList.remove('take160');modal.style.removeProperty('--course');delete modal.dataset.cast},{once:true})
   }
   const gone=ids.filter(id=>!(e.playoff?.ids||[e.winner]).includes(id))
   const msg=gone.length?['Eliminated • '+gone.map(i=>e.field[i].name).join(', ')]:[]
@@ -2585,7 +2674,7 @@ function extras159(){
     kind=[5,9,11,13].includes(venue)?'major':'win';duration=kind==='major'?4:3
    }else if(under>=2||!put||d>7){kind='pump';duration=2.15}
    else if(under===1){kind='birdie';duration=1.25}
-   else if(put&&d>.65&&d<7){kind='walk';duration=min(2.3,d*.75)}
+
   }else if(put){
    if(shot.lip142||miss<.115){kind='knees';duration=1.85}
    else if(d<2.5)kind='step'
