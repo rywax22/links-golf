@@ -172,7 +172,7 @@ function install24(html,player){html=html.replace("<head>","<head>"+window.boot1
  .replace('if(guides)ctx.clearRect(0,0,w,h)','if(guides)ctx.clearRect(0,0,w,h);if(cached24&&put&&!going)ball24(p,false,0)')
  .replace('if(z>3.5&&t<shot.drop','if(!cached24&&z>3.5&&t<shot.drop')
  .replace('function course23',ball24.toString()+'\nfunction course23')
- .replace(" $('status').innerHTML='<small>'"," const status24='<small>'").replace("fmt(dist(ball,p))+'</b>'","fmt(dist(ball,p))+'</b>';if(status24!==shot.status24){$('status').innerHTML=status24;shot.status24=status24}")
+ .replace(" $('status').innerHTML='<small>'"," const status24='<small>'").replace("fmt(dist(ball,p))+'</b>'","fmt(dist(ball,p))+'</b>';if(status24!==shot.status24){const el=$('status'),k=status24.indexOf('<b>');if(shot.status24&&el.lastElementChild?.tagName==='B'&&shot.status24.slice(0,k)===status24.slice(0,k))el.lastElementChild.textContent=status24.slice(k+3,-4);else el.innerHTML=status24;shot.status24=status24}")
  const begin=g.indexOf(" }else if(going){\n let a=lim((time-")
  const end=g.indexOf(' if(!scouting&&(!going',begin)
  const zoom=g.indexOf(" if(going&&!put&&shot.result==='Holed')",end)
@@ -223,14 +223,14 @@ function install24(html,player){html=html.replace("<head>","<head>"+window.boot1
  .replace('view.render(args);return}', 'view.render({...args,ballCenter:add(args.ballCenter,up,-4)});return true}')
  g=controls30.toString()+'\n'+track30.toString()+'\n'+chase31.toString()+'\n'+g
  .replace('function course23(args){',`function course23(args){
- if(phase==='flight'&&club!==13&&time>=1.03&&clockShot()<shot.track.length-1){
+ if(phase==='flight'&&club!==13&&time>=1.03&&!tv154.replay&&clockShot()<shot.track.length-1){
    if(static23)static23.key=''
    view.render({...args,ballCenter:null})
    return true
  }`)
  .replace('let refresh=c.key!==key',`let refresh=c.key!==key
  // Leave the prior canvas image on screen while the separate overlay animates.
- const overlayOnly=phase==='flight'&&(club===13?time>=.49:time>=1.03)
+ const overlayOnly=phase==='flight'&&!tv154.replay&&(club===13?time>=.49:time>=1.03)
  if(club!==13&&!refresh&&overlayOnly&&c.clean26)return true
  c.clean26=overlayOnly`)
  .replace('const [pace23,miss23]=strike23','const [pace23,miss23,contact47]=strike23')
@@ -1564,10 +1564,10 @@ install24=function(html,player){
  return {render(args){
  // The ball and trail are on the HUD. Once the golfer leaves the frame,
  // keep the transparent WebGL player layer clear without resubmitting it.
- const chase150=window.airborne147&&time>=follow143()
+ const chase150=phase==='flight'&&!tv154.replay&&club!==13&&time>=follow143()
  if(chase150&&cleared150){east.render(args,pin);return}
  cleared150=chase150
- const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=152").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=151').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.32}\nfunction motion(){')
+ const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=152").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=166').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.32}\nfunction motion(){')
  .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
  .replace('function advance(dt){',`function advance(dt){
   // Repay short display stalls gradually. The simulation and all impact cues share one clock.
@@ -2746,19 +2746,23 @@ function television154(){
  }
  function drawClip162(){
   const r=replay,[kind,ms]=r.clips[0],u=lim((performance.now()-r.start)/ms)
-  r.el.firstChild.textContent='REPLAY   /   '+kind.toUpperCase()
+  if(r.label166!==kind){r.label166=kind;r.el.firstChild.textContent='REPLAY   /   '+kind.toUpperCase()}
   const path=shot.track,end=min(path.length-1,shot.drop||path.length-1),f=forward(aim),side=right(aim)
   let eye,target,fov=36,frame=u*end
   const impact=kind.startsWith('Slow'),cup=kind==='Cup camera',reverse=kind==='Reverse tracer'
   const v=u-.46,seconds=v*.054+v**3*(v<0?.28:.64)
   const recap=kind==='Hole recap',compare=kind==='Drive comparison',flag=kind==='Flagstick'
   if(recap||compare){
+   if(!r.overhead166||r.overhead166.kind!==kind){
    const paths=recap?roundData.paths164:[shot.before164,shot.track],points=paths.flat()
    const first=paths[0][0],last=paths.at(-1).at(-1),dir=forward(angle(first,last))
    target=blend(first,last,.5)
    const radius=max(6,...points.map(q=>dist(target,q)))
    eye=add(add(target,up,radius*2.95+max(...points.map(q=>q[1]-target[1]))),dir,-.4);fov=48
-   if(compare)r.el.firstChild.textContent='REPLAY   /   WHITE R'+(event().r-1)+'    •    GOLD R'+event().r
+   r.overhead166={kind,eye,target,fov}
+   }
+   ;({eye,target,fov}=r.overhead166)
+   if(compare&&!r.compare166){r.compare166=true;r.el.firstChild.textContent='REPLAY   /   WHITE R'+(event().r-1)+'    •    GOLD R'+event().r}
   }else if(flag){
    eye=add(add(pin,up,1.82),side,.08);frame=max(0,end-180)+u*min(180,end);target=blend(path[Math.floor(frame)],pin,.12);fov=66
   }else if(impact){
@@ -2779,9 +2783,14 @@ function television154(){
   const floor=height(eye[0],eye[2]);if(isFinite(floor))eye[1]=max(eye[1],floor+.15)
   frame=lim(frame,0,end);const j=Math.floor(frame),p=blend(path[j],path[min(j+1,end)],frame-j)
   cam=camera(eye,target,fov)
-  view.render({eye,target,fov,golden,hole:hole.hole,day:hole.pins[roundData.di]?.day||hole.pins[0].day,ballCenter:recap||compare?add(pin,up,-10):p,flagVisible:!flag&&lie!=='Green',seconds:sceneTime,dpr:min(devicePixelRatio,1.5)})
+  // Reuse the same course compositor as live shots for fixed replay cameras.
+  const render166=impact||flag?args=>view.render(args):course23
+  render166({eye,target,fov,golden,hole:hole.hole,day:hole.pins[roundData.di]?.day||hole.pins[0].day,ballCenter:add(pin,up,-10),flagVisible:!flag&&lie!=='Green',seconds:sceneTime,dpr:min(devicePixelRatio,1.5)})
   ctx.clearRect(0,0,overlay.width,overlay.height)
-  if(!impact&&dot(sub(ball,eye),cam.f)>.1){
+  // Cull only when the full golfer and extended club are outside the replay frustum.
+  const offset166=sub(add(ball,up,1),eye),depth166=dot(offset166,cam.f)
+  const sy166=Math.tan(fov*PI/360),sx166=sy166*innerWidth/innerHeight
+  if(!impact&&depth166>0&&abs(dot(offset166,cam.r))<depth166*sx166+4*hypot(1,sx166)&&abs(dot(offset166,cam.u))<depth166*sy166+4*hypot(1,sy166)){
    const old=time,rx=shot.react159,pose=window.pose142
    try{
     window.pose142=null;shot.react159=null;time=frame/120
@@ -3080,5 +3089,5 @@ install24=function(html,player){
  .replace('cam=camera(eye,target,fov)\n if(going&&!put','if(put&&!scouting&&!going&&tv154.low()){eye=add(add(ball,f,-2.1),up,.53);target=blend(ball,pin,.52);fov=42} cam=camera(eye,target,fov)\n if(going&&!put')
  .replace('if(settled){}','const oldIds160=po?.ids.slice()||[];if(settled){}')
  .replace("$('board28').onclick=()=>","tv154.complete(e,oldIds160,end);$('board28').onclick=()=>")
- .replace(/(eastGame41|links\/(?:play|bayplay))\.js\?v=\d+/g,'$1.js?v=160')
+ .replace(/(eastGame41|links\/(?:play|bayplay|venues109))\.js\?v=\d+/g,'$1.js?v=166')
 }
