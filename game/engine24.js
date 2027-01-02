@@ -1567,7 +1567,7 @@ install24=function(html,player){
  const chase150=phase==='flight'&&!tv154.replay&&club!==13&&time>=follow143()
  if(chase150&&cleared150){east.render(args,pin);return}
  cleared150=chase150
- const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=152").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=166').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.32}\nfunction motion(){')
+ const w=round(innerWidth*args.dpr)`).replace(/eastGame41\.js(?:\?v=\d+)?/g,"eastGame41.js?v=152").replace(/(links\/(?:play|bayplay|venues109)\.js)\?v=\d+/g,'$1?v=167').replace('function motion(){','function follow143(){return club===13||style==="Chip"||style==="Bump"||!shot||shot.air<320?1.03:1.32}\nfunction motion(){')
  .replace(/(time>=|time<|time-|put\?\.44:)1\.03/g,'$1follow143()')
  .replace('function advance(dt){',`function advance(dt){
   // Repay short display stalls gradually. The simulation and all impact cues share one clock.
@@ -3089,5 +3089,5 @@ install24=function(html,player){
  .replace('cam=camera(eye,target,fov)\n if(going&&!put','if(put&&!scouting&&!going&&tv154.low()){eye=add(add(ball,f,-2.1),up,.53);target=blend(ball,pin,.52);fov=42} cam=camera(eye,target,fov)\n if(going&&!put')
  .replace('if(settled){}','const oldIds160=po?.ids.slice()||[];if(settled){}')
  .replace("$('board28').onclick=()=>","tv154.complete(e,oldIds160,end);$('board28').onclick=()=>")
- .replace(/(eastGame41|links\/(?:play|bayplay|venues109))\.js\?v=\d+/g,'$1.js?v=166')
+ .replace(/(eastGame41|links\/(?:play|bayplay|venues109))\.js\?v=\d+/g,'$1.js?v=167')
 }
