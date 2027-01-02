@@ -180,7 +180,7 @@ window.Tour28=(()=>{
   return pos<=3?[0,500,300,190][pos]:Math.max(10,Math.round(10+130*(Math.max(0,50-pos)/46)**2))
  }
  function total(){return Object.values(db.events).reduce((s,e)=>s+points(e),0)}
- function reset(){db.carried129=db.gear129?.length||0;delete db.skip60;delete db.legacy48;db.year=1;db.draw46={};db.history=[];db.stats=skills.map(()=>65);db.events={};save()}
+ function reset(){delete db.book160;delete db.records160;events.forEach((_,i)=>localStorage.removeItem("links.win160."+i));db.carried129=db.gear129?.length||0;delete db.skip60;delete db.legacy48;db.year=1;db.draw46={};db.history=[];db.stats=skills.map(()=>65);db.events={};save()}
  const skills=['Power','Accuracy','Approach','Short game','Putting','Recovery']
  db.stats??=skills.map(()=>65)
  const overall=()=>Math.round(sum(db.stats)/skills.length)
@@ -248,5 +248,20 @@ window.Tour28=(()=>{
  }
  function rank(){const i=standings().findIndex(x=>x.me);return i<0?null:i+1}
  function ended(){return !!db.events[15]?.result||(!db.events[15]&&(db.events[14]?.result?rank()>30:!db.events[14]&&!!db.events[13]?.result&&rank()>50))}
- return {buy,withdraw,hasCut,hosted,active60,plan42,earned,payout,skills,overall,wins,tokens,upgrade,standings,ended,rank,points,total,reset,unlocked,events,db,save,profile,create,rows,complete,extra,nextDay,board,tab,jump,filter,signed,esc,clock}
+
+ function log160(e){
+  const book=db.book160??=[]
+  if(!e.result||book.some(x=>x.year===db.year&&x.i===e.i))return
+  const list=rows(e,true),me=list.find(a=>!a.p.id),champ=list.find(a=>a.p.id===e.winner)
+  if(!champ)return
+  const score=champ.total
+  const rivals=me.p.out?[]:list.filter(a=>a.p.id&&!a.p.out&&Math.abs(a.total-me.total)<=2).slice(0,6).map(a=>a.p.name)
+  const earn=Math.max(0,earned(e)),before=book.reduce((s,x)=>s+x.earn,0)
+  book.push({i:e.i,year:db.year,pos:me.pos,result:e.result,champ:champ.p.name,score,rivals,earn})
+  const records=db.records160??={}
+  records[e.i]=Math.min(records[e.i]??Infinity,score)
+  save()
+  if(Math.floor((before+earn)/25)>Math.floor(before/25))return 'Career earnings • '+(before+earn)+' tokens'
+ }
+ return {log160,buy,withdraw,hasCut,hosted,active60,plan42,earned,payout,skills,overall,wins,tokens,upgrade,standings,ended,rank,points,total,reset,unlocked,events,db,save,profile,create,rows,complete,extra,nextDay,board,tab,jump,filter,signed,esc,clock}
 })()

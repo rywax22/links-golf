@@ -853,8 +853,6 @@ function grove65(map,columns,rows,all79,shadow,bounds=null){
  const material=new T.MeshBasicMaterial({map,alphaTest:.39,side:T.DoubleSide})
  const mesh=new T.InstancedMesh(geometry,material,locations.length)
  function facing(shader){
-  shader.uniforms.gust159={get value(){return window.gust159||[0,0,0]}}
-  shader.vertexShader='uniform vec3 gust159;\n'+shader.vertexShader
   shader.fragmentShader='varying vec2 localUV66;\n'+shader.fragmentShader
   shader.vertexShader='attribute vec3 cell65; attribute vec4 rect66; varying vec2 localUV66;\n'+shader.vertexShader
     .replace('#include <uv_vertex>',`#include <uv_vertex>
@@ -865,7 +863,6 @@ function grove65(map,columns,rows,all79,shadow,bounds=null){
      vec3 center=instanceMatrix[3].xyz;
      vec3 axis=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));
      vec3 vertex=center+axis*position.x*instanceMatrix[0][0]+vec3(0.,position.y*instanceMatrix[1][1],0.);
-     vertex.xz+=gust159.xy*(.62+.38*sin(gust159.z*1.65+center.x*.54+center.z*.31))*uv.y*uv.y*min(.24,instanceMatrix[1][1]*.019);
      vec4 mvPosition=viewMatrix*vec4(vertex,1.);
      gl_Position=projectionMatrix*mvPosition;`)
  }
@@ -961,7 +958,6 @@ function plant(group){
   if(height<4&&seed<.81){
    const sheet=park?3:4
    const flower=park&&[0,1,3,5].includes(species)
-   if(flower)(window.flowers159??=[]).push([x,z])
    const size=height*(flower?.68:.91)
    const width=size*Math.min(2.5,bounds66[sheet][species][4])*aspect
    variants[sheet].push([x,z,width,size,species,tint,flip])
@@ -1320,7 +1316,7 @@ function render({eye,target,fov,golden,hole,day,flagVisible,seconds,dpr},pos){
  sun.position.set(...(golden?[90,32,-34]:[-70,102,45]));late43.value=golden?1:0
  fill43.color.setHex(golden?0xffe4d6:0xdbeaff);fill43.intensity=golden?1.46:1.87
  fog.color.setHex(golden?0xf3c9a5:0xc9d9e3)
- sun.color.setHex(golden?0xffba77:0xfff3d8);sun.intensity=(golden?2.13:2.56)*(1-.13*(window.sun159||0))
+ sun.color.setHex(golden?0xffba77:0xfff3d8);sun.intensity=golden?2.13:2.56
  fog.density=(.00109+.005*(window.weather140?.fog||0)+.002*(window.weather140?.rain||0))/(1+Math.max(0,eye[1])/56)
  active43=[1,7,8,9,11,12,15,16,18].includes(hole)||eye[1]>40
  lastPaint43=performance.now()
