@@ -44,6 +44,7 @@ section:has(#tempo) {grid-template-columns:1fr}#shop105 section{grid-template-co
 const el=k=>document.getElementById(k),cv=el('avatar'),gl20=cv.getContext('webgl2',{alpha:true,antialias:true})
 const {min,max,sqrt,hypot,cos,sin,abs,PI}=Math,up=[0,1,0],aim=0,club=0,ball=[0,.02135,0],R=.02135,puttRange=6
 const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),sub=(a,b)=>add(a,b,-1),mul=(a,k)=>a.map(v=>v*k),unit=a=>mul(a,1/hypot(...a)),mix=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>add(a,sub(b,a),t),lim=(a,b=0,c=1)=>min(c,max(b,a)),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),forward=()=>[1,0,0],right=()=>[0,0,1],height=()=>0,teeLift=()=>.035,decode=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0)).buffer
+const lie='Tee',shot=null
 let phase='ready',time=0,angle20=.39,close20=false,draw,frame
 for(let [k,label] of Object.entries({shirt:'Top',pants:'Trousers',skin:'Skin tone'}))el('palette').insertAdjacentHTML('beforeend','<div><label for="'+k+'">'+label+'</label><input type=color id="'+k+'"></div>')
 for(let k in defaults20){el(k).value=pro[k];el(k).oninput=()=>{pro[k]=['tempo','fit'].includes(k)?+el(k).value:el(k).value;render20()}}
@@ -108,5 +109,5 @@ document.querySelector('form').addEventListener('invalid',()=>pane23(0),true)
 el('bio').append(el('skin').parentElement)
 function mark23(){}
 onresize=render20
-makePlayer(cv).then(fn=>{draw=fn;render20()}).catch(e=>{el('error').textContent='WebGL 2 required. '+e.message})
+makePlayer(cv).then(fn=>{draw=fn;render20()}).catch(e=>{el('error').textContent=gl20?'Golfer preview unavailable. '+e.message:'WebGL 2 required.'})
 </script><script src="shop105.js"></script><script src="venue45.js"></script></html>
