@@ -2252,10 +2252,7 @@ function television154(){
    const feet=dist(ball,pin)/.3048
    const chance=d=>Math.round(100/(1+(d/8.1)**1.86))
    heading='Putting • '+feet.toFixed(1)+' ft';main=chance(feet)+'% made';foot='Simulated field • 1 to 40 ft'
-   chart=(g,w,h)=>{
-    for(let i=0;i<40;i++){g.fillStyle='hsl('+chance(i+1)*1.35+',65%,47%)';g.fillRect(i*w/40,14,w/40+1,h-22)}
-    g.fillStyle='white';g.fillRect(lim((feet-1)/39)*w-2,3,5,h-4)
-   }
+   chart=true;heading='Putting heat map'
   }else if(type==='scatter'||type==='distance'){
    let seed=(e.seed+holeNo*931+e.r*21)>>>0
    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -2265,11 +2262,7 @@ function television154(){
    heading=type==='distance'?'Driving distance':'Drive dispersion'
    main=type==='distance'?data+' yd':mean+' yd avg'
    foot='Simulated field • '+mean+' yd'+(type==='distance'?' • '+signed(data-mean):'')
-   chart=(g,w,h)=>{
-    g.fillStyle='#315b43';g.fillRect(0,0,w,h);g.fillStyle='#608c4d';g.fillRect(w*.31,0,w*.38,h)
-    g.fillStyle='#fff9';for(const [a,d] of field){g.beginPath();g.arc(w*(.5+a/100),h*(.5-(d-mean)/110),3.4,0,7);g.fill()}
-    if(data){const a=roundData.stats156?.[holeNo]?.offline||0;g.fillStyle='#ffdf4e';g.beginPath();g.arc(lim(.5+a/100,.04,.96)*w,lim(.5-(data-mean)/110,.06,.94)*h,8,0,7);g.fill()}
-   }
+   chart={drives:field,mean}
   }else if(type==='record'){
    const best=T.db.records160?.[index]
    if(best==null)return stop(true)
@@ -2279,8 +2272,49 @@ function television154(){
   }
   title(heading)
   lines.slice(3).forEach(r=>r.remove())
+  if(chart){
+   // Keep the bitmap out of the game's full-screen canvas and resize handlers.
+   const c=document.createElement('canvas'),g=c.getContext('2d')
+   c.width=900;c.height=760;g.scale(2,2)
+   const txt=(v,x,y,size,color='white',align='center')=>{
+    g.font='700 '+size+'px Arial';g.textAlign=align;g.fillStyle=color;g.fillText(v,x,y,414)
+   }
+   const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)}
+   const dot161=(x,y,r,color)=>{g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=color;g.fill()}
+   rect(0,0,450,380,palette[0]);rect(0,0,450,4,palette[1])
+   if(type==='heat'){
+    const feet=dist(ball,pin)/.3048,limit=Math.max(20,Math.ceil(feet/10)*10)
+    txt(main.toUpperCase(),225,64,48)
+    txt(feet.toFixed(1)+' FT  /  MAKE RATE',225,105,27,'#e2ebf2')
+    for(let i=0;i<200;i++){
+     const rate=1/(1+((i+.5)*limit/200/8.1)**1.86)
+     rect(28+i*1.97,158,2.2,72,'hsl('+rate*145+',65%,45%)')
+    }
+    const x=28+394*feet/limit
+    rect(x-5,151,10,85,'#001a31');rect(x-2,149,4,85,'white')
+    g.fillStyle='white';g.beginPath();g.moveTo(x,157);g.lineTo(x-14,135);g.lineTo(x+14,135);g.fill()
+    for(let j=0;j<=4;j++)txt(j*limit/4,28+j*98.5,272,26)
+    txt('Distance in feet',225,314,26)
+   }else{
+    const drives=chart.drives,mean=chart.mean,has=type==='distance'
+    const lateral=roundData.stats156?.[holeNo]?.offline||0
+    const span=Math.max(60,...drives.map(a=>abs(a[0])+4),has?abs(lateral)+6:0)
+    const depth=Math.max(65,...drives.map(a=>abs(a[1]-mean)+6),has?abs(data-mean)+10:0)
+    const px=a=>225+198*a/span,py=d=>194-111*(d-mean)/depth
+    txt(has?data+' YD   /   '+signed(data-mean)+' VS AVG':mean+' YD FIELD AVG',225,53,34)
+    rect(18,72,414,242,'#164438');rect(px(-17),72,px(17)-px(-17),242,'#407956')
+    g.strokeStyle='#ffffff70';g.lineWidth=2;g.setLineDash([8,6]);g.beginPath();g.moveTo(18,194);g.lineTo(432,194);g.moveTo(225,72);g.lineTo(225,314);g.stroke()
+    for(const [a,d] of drives)dot161(px(a),py(d),4.6,'#ffffffb8')
+    if(has){dot161(px(lateral),py(data),16,'#102938');dot161(px(lateral),py(data),11,'#ffdb50')}
+    txt(has?'● YOU     • FIELD '+mean+' YD':'LEFT                 RIGHT',225,344,24,has?'#ffe697':'white')
+   }
+   txt('SIMULATED FIELD',225,373,21,'#d3e2e9')
+   x.style.cssText='display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:45/38;padding:0!important;border:0!important;background:url('+c.toDataURL()+') center/100% 100% no-repeat!important;overflow:hidden'
+   x.setAttribute('role','img');x.setAttribute('aria-label',heading+' '+main+' '+foot)
+   b.append(x);move(x,reveal);return
+  }
   const big=document.createElement('strong');big.textContent=main;x.append(big)
-  if(chart){const c=document.createElement('canvas');c.width=440;c.height=type==='heat'?66:210;chart(c.getContext('2d'),c.width,c.height);x.append(c)}
+
   const note=document.createElement('small');note.textContent=foot;x.append(note);b.append(x);move(x,reveal)
  }
  function begin(){
@@ -2297,7 +2331,7 @@ function television154(){
   const best=home&&(!put||d>=5.4864||hole.par-roundData.strokes-1>=2||win)||!put&&shot.result==='Green'&&dist(shot.p,pin)<.9144
   if(!best&&!shot.perfect159)return false
   const clips=[]
-  if(shot.perfect159)clips.push(['Slow motion • Impact',1450])
+  if(shot.perfect159)clips.push(['Slow motion • Impact',2600])
   if(best&&put){if(win)clips.push(['Championship putt',2400]);clips.push(['Cup camera',2200])}
   else if(best)clips.push(['Greenside',2350],['Reverse tracer',2400])
   if(!clips.length)return false
@@ -2318,14 +2352,63 @@ function television154(){
   }
   return true
  }
+ function divot161(t){
+  if(t<=.001||club<3||club>12||power<.22||style==='Chip'||!/^(Fairway|Tee|Rough|First Cut|Cut)$/.test(lie))return
+  const a=aim+(dial89.path||0)*PI/180,f=forward(a),r=right(a)
+  const length=.105+.095*power,width=.034+.009*power,opened=lim((t-.001)/.006)
+  const at=(x,z,y=0)=>{const p=add(add(ball,f,x),r,z);p[1]=height(p[0],p[2])+y+.002;return project(p)}
+  const poly=(arr,c)=>{
+   if(arr.some(p=>p[2]<.08||!isFinite(p[1])))return
+   ctx.fillStyle=c;ctx.beginPath();for(const p of arr)ctx.lineTo(p[0],p[1]);ctx.closePath();ctx.fill()
+  }
+  const rand=i=>{const v=sin(i*91.731+hole.hole)*8731;return v-Math.floor(v)}
+  ctx.save()
+  for(let j=0;j<3;j++){
+   const pts=[]
+   for(const s of [-1,1])for(let i=0;i<=26;i++){
+    const k=(s===1?i:26-i)/26
+    pts.push(at(.024+length*k*opened,s*width*(.93-.21*j)*(.83+.26*rand(i+32*s))*sin(PI*k)**.32))
+   }
+   poly(pts,['#343219','#604126','#805833'][j])
+  }
+  const q=max(0,t-.006),x=.024+length*.5+q*3.55,z=.024*sin(q*9),y=max(0,2.12*q-4.905*q*q)
+  const slab=(k,s,h,shade=false)=>{
+   const l=(k-.5)*length*opened,spin=q*17+.45*sin(PI*k)*lim(q*36)
+   return at(x+l*cos(spin)-h*sin(spin)+(shade?y*.36:0),z+s*width*(.78+.21*rand(23*k))*(.64+.36*sin(PI*k)),shade?0:y+l*sin(spin)+h*cos(spin))
+  }
+  if(q>0&&y>0){
+   for(let i=0;i<12;i++){
+    const k=i/12,m=(i+1)/12
+    poly([slab(k,-1,0,true),slab(m,-1,0,true),slab(m,1,0,true),slab(k,1,0,true)],'#15241155')
+    poly([slab(k,-1,0),slab(m,-1,0),slab(m,1,0),slab(k,1,0)],cos(q*17)>0?'#567b2b':'#4b321f')
+    poly([slab(k,1,0),slab(m,1,0),slab(m,1,-.012),slab(k,1,-.012)],i%2?'#624429':'#50361f')
+   }
+   for(let i=1;i<=84;i++){
+    const k=rand(i),s=rand(i+250)*2-1
+    poly([slab(k,s,0),slab(k+.018,s,0),slab(k+.036,s,.006+.008*rand(i+164))],['#94ac49','#59732e','#aac560'][i%3])
+   }
+  }
+  for(let i=1;i<=132;i++){
+   const v=t-.001-.009*rand(i),h=v*(.5+3.1*rand(i+136))-4.905*v*v
+   if(v<=0||h<=0)continue
+   const X=.03+rand(i)*length+v*(1.1+5*rand(i+282)),Z=(rand(i+432)-.5)*(.076+v*1.9)
+   const b=.0012+.004*rand(i+556),rot=v*(18+i)+i
+   poly([at(X-b,Z,h),at(X+b,Z,h),at(X+b*2*cos(rot),Z+b,h+sin(rot)*b*2)],['#47331e','#7d5937','#93ae49','#5b792c','#362719'][i%5])
+  }
+  ctx.restore()
+ }
  function play160(){
   const r=replay,[kind,ms]=r.clips[0],u=lim((performance.now()-r.start)/ms)
   r.el.firstChild.textContent='REPLAY   /   '+kind.toUpperCase()
   const path=shot.track,end=min(path.length-1,shot.drop||path.length-1),f=forward(aim),side=right(aim)
   let eye,target,fov=36,frame=u*end
   const impact=kind.startsWith('Slow'),cup=kind==='Cup camera',reverse=kind==='Reverse tracer'
+  const v=u-.46,seconds=v*.054+v**3*(v<0?.28:.64)
   if(impact){
-   eye=add(add(ball,side,1.85),up,.48);target=add(ball,up,.24);frame=max(0,(u-.56)*7);fov=31
+   const follow=lim(v*2),reach=1.55+.94*follow**2
+   eye=add(add(add(ball,side,reach),up,.35+.22*follow),f,-.18+.36*u)
+   target=add(add(ball,up,.135+.22*follow**2),f,.29*follow)
+   frame=max(0,seconds*120);fov=29+follow*9
   }else if(cup){
    eye=add(add(add(pin,f,.86),side,.28),up,.19);target=add(pin,f,-.19);frame=max(0,end-155)+lim(u*1.24)*min(end,155)
   }else if(club===13){
@@ -2337,14 +2420,21 @@ function television154(){
    target=blend(pin,path[Math.floor(frame)],.65);fov=46
   }
   const floor=height(eye[0],eye[2]);if(isFinite(floor))eye[1]=max(eye[1],floor+.15)
-  const j=Math.floor(frame),p=blend(path[j],path[min(j+1,end)],frame-j)
+  frame=lim(frame,0,end);const j=Math.floor(frame),p=blend(path[j],path[min(j+1,end)],frame-j)
   cam=camera(eye,target,fov)
   view.render({eye,target,fov,golden,hole:hole.hole,day:hole.pins[roundData.di]?.day||hole.pins[0].day,ballCenter:p,flagVisible:lie!=='Green',seconds:sceneTime,dpr:min(devicePixelRatio,1.5)})
   ctx.clearRect(0,0,overlay.width,overlay.height)
   if(impact){
-   const old=time
-   try{phase='swing';time=swingTiming()[0]+swingTiming()[1]+(u-.56)*.28;player(cam.eye,cam.f,cam.r,cam.u,motion(),power,null)}
-   finally{phase='flight';time=old}
+   const old=time,rx=shot.react159,pose=window.pose142
+   try{
+    window.pose142=null;shot.react159=null;shot.impact161=true
+    phase=seconds<0?'swing':'flight'
+    time=seconds<0?swingTiming()[0]+swingTiming()[1]+seconds:seconds
+    const k=lim((abs(seconds)-.012)/.045)
+    const swing=mix(seconds*5.65/max(.6,.56+.44*power),motion(),k*k*(3-2*k))
+    player(cam.eye,cam.f,cam.r,cam.u,swing,power,null)
+    divot161(seconds)
+   }finally{phase='flight';time=old;shot.react159=rx;shot.impact161=false;window.pose142=pose}
   }
   if(reverse&&j>=3)line(path.slice(0,j+1).filter((_,i)=>i%3===0),'#f9f5dbce',2.2)
   if(club!==13&&!impact){const [x,y,z]=project(p);if(z>4){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}}
@@ -2502,6 +2592,10 @@ install24=function(html,player){
    roll-=.91*(celebrate159+walk159+step159+knees159)
    d=rotateHead(unit(shaft))
   }
+ }
+ if((phase==="swing"||phase==="flight")&&shot?.impact161&&!short&&club142>=3&&club142<=12&&abs(sw)<.16&&phase!=='ready'&&!amt159){
+  const travel=sw*3.42,k=lim(1-abs(sw)/.16)
+  grip[1]-=.026*Math.exp(-((travel-.121)**2)/.022)*k
  }
  let end=add(grip,d,radius)`)
  .replace('let pivot=lead?',`if(walk159||step159){
