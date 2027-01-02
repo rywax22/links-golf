@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Links · Customize</title>
-<script src="defaults.js"></script><script src="lineup.js"></script><script src="crests.js"></script><script src="identity.js?v=146"></script>
+<script src="defaults.js"></script><script src="lineup.js"></script><script src="crests.js"></script><script src="identity.js?v=164"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#123e34;font:15px/1.5 system-ui}header{background:#0c352f;color:white;padding:28px 0}main,section{width:min(1060px,92%);margin:auto}a{color:#f1d59d;text-decoration:none}small,label{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.5px}small{color:#f1d59d}h1{font:44px Georgia;margin:14px 0}button,input{font:inherit;border-radius:6px;border:1px solid #ccd3ce;background:white;color:#123e34;padding:9px 14px;min-width:0}button{cursor:pointer;font-weight:600}button:hover,button.on{background:#1e604e;color:white}#save{background:#edce8c;color:#123e34;border-color:#edce8c}nav,article,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{position:sticky;top:0;background:#f5f4ed;padding:18px 0}article{background:white;border-bottom:1px solid #e6e7de;padding:15px}label{flex:1 1 200px;color:#567268}label input{display:block;width:100%;margin-top:5px;text-transform:none;font:16px system-ui;letter-spacing:normal}img{object-fit:contain}#msg{color:#ffe4ac;margin-top:12px}#search{margin-left:auto}main{padding-bottom:70px}
 </style>
@@ -222,6 +222,15 @@ function render(){
  l.append(input);row.append(l)}
  field(tab,({events:'Event',players:'Golfer',brands:'Label'})[tab]+' '+(i+1))
  if(tab==='players'){
+ const bio=draft.bios?.[i]
+ if(bio?.name===draft.players[i]){
+ const info=document.createElement('small')
+ info.style.cssText='display:block;line-height:1.6;max-width:27em'
+ info.textContent=[bio.age&&'Age '+bio.age,bio.town&&'Plays from '+bio.town,bio.rank&&'World #'+bio.rank,bio.wins!=null&&bio.wins+' Tour wins'].filter(Boolean).join(' • ')
+ if(bio.source){const ref=document.createElement('a');ref.href=bio.source;ref.textContent=' Tour profile ↗';ref.target='_blank';ref.rel='noopener noreferrer';info.append(ref)}
+ row.append(info);row.querySelector('input').addEventListener('input',ev=>info.hidden=ev.target.value!==bio.name)
+ }
+
  const l=document.createElement('label'),r=document.createElement('input')
  l.textContent='Opponent OVR (1–99)';r.type='number';r.min=1;r.max=99;r.required=true;r.value=draft.ratings[i]
  r.oninput=()=>draft.ratings[i]=r.valueAsNumber
