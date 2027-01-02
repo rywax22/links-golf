@@ -744,9 +744,9 @@ install24=function(html,player){
   // Run-length encode the sign face into the existing static marker buffer.
   const panel136=window.board136(game.holes.indexOf(current)+1,current.par,Math.round(current.tees[0].meters/.9144))
   const ctx136=document.createElement('canvas').getContext('2d')
-  ctx136.canvas.width=108;ctx136.canvas.height=144
-  ctx136.drawImage(panel136,0,0,108,144)
-  const pixels136=ctx136.getImageData(0,0,108,144).data
+  ctx136.canvas.width=216;ctx136.canvas.height=288
+  ctx136.drawImage(panel136,0,0,216,288)
+  const pixels136=ctx136.getImageData(0,0,216,288).data
   const sx136=cos(dir116),sz136=sin(dir116)
   const offset136=-3.20,forward144=.95
   const px144=tee116[0]+offset136*sx136+forward144*sz136,pz144=tee116[2]+offset136*sz136-forward144*sx136
@@ -761,10 +761,10 @@ install24=function(html,player){
    tri(A,B,C,color);tri(A,C,B,color)
   }
   const [mid138,low138,width138,height138,z138]=rect138.map(a=>a*.001)
-  const at=(u,v)=>point136(mid138+(u/108-.5)*width138,low138+(1-v/144)*height138,z138)
-  for(let row=0;row<144;row++)for(let col=0;col<108;){
-   const k=4*(108*row+col),start=col++
-   while(col<108&&[0,1,2].every(j=>Math.abs(pixels136[k+j]-pixels136[4*(108*row+col)+j])<14))col++
+  const at=(u,v)=>point136(mid138+(u/216-.5)*width138,low138+(1-v/288)*height138,z138)
+  for(let row=0;row<288;row++)for(let col=0;col<216;){
+   const k=4*(216*row+col),start=col++
+   while(col<216&&[0,1,2].every(j=>Math.abs(pixels136[k+j]-pixels136[4*(216*row+col)+j])<8))col++
 
    quad(at(start,row),at(start,row+1),at(col,row+1),at(col,row),[0,1,2].map(j=>(pixels136[k+j]/255)**2.2))
   }
@@ -880,7 +880,7 @@ function swingInput102(){
 function swingDisplay102(){
  const root=$('meter'),stage=phase==='contact'?(club===13?'putt':dial89.path==null?'path':'face'):phase
  if(stage==='ready')input102.clear()
- if(stage==='ready'&&!scouting)txt('action',matchMedia('(pointer:coarse)').matches?'Tap to start':'Hold Space')
+ if(stage==='ready'&&!scouting)txt('action',tv154.tap()?(matchMedia('(pointer:coarse)').matches?'Tap in':'Space · Tap in'):matchMedia('(pointer:coarse)').matches?'Tap to start':'Hold Space')
  if(stage==='power')txt('action',input102.charging()?'Release':'Set power')
  if(root.dataset.step102!==stage){
   root.dataset.step102=stage
@@ -1148,7 +1148,7 @@ const air140=(()=>{
    ctx.fillStyle=color;ctx.fill()
   }
   if(lie==='Sand'&&phase!=='flight'&&!scouting){
-   const opening=style==='Flop'?.58:.38
+   const opening=style==='Flop'?.58:dist(ball,pin)<50*yd?.38:0
    for(const sign of [1,-1]){
     const p=ground(add(add(ball,right(aim),-.84-sign*.25*sin(opening)),forward(aim),sign*.25*cos(opening)))
     if(isFinite(p[1])&&lieAt(p)==='Sand'){
@@ -1253,14 +1253,13 @@ const air140=(()=>{
  }
  function finish(previous){
   if(phase!=='ready'||behind(previous)||practice)return
-  if(hole.hole===18&&!walked&&lie==='Green'){
-   walked=true;startCut(true);if(cut)return
-  }
+
   situation()
  }
  function movie(){
   const {walk,start}=cut,t=(performance.now()-start)*.001,k=lim(t/(walk?6.4:2.65))
   if(k>=1){stop();return}
+  if(k>.87&&!cut.out)cut.out=cut.el.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'})
   const s=k*k*(3-2*k),a=cut.direction,f=forward(a),r=right(a)
   let eye,target,actor
   if(walk){
@@ -1718,6 +1717,45 @@ function television154(){
  .radar156:after{content:'';position:absolute;inset:-40%;background:radial-gradient(ellipse 20% 12%,#cd171ddc,#ffbb0099 40%,#00af7188 76%,transparent);animation:storm156 15s linear forwards}
  @keyframes storm156{from{translate:calc(-1 * var(--x)) calc(-1 * var(--y))}to{translate:var(--x) var(--y)}}
  @media(prefers-reduced-motion:reduce){.fill156:before,.radar156:after{animation:none!important}}
+ #hud #score:not([data-tv80]) .tvDistance,#hud #score[data-tv80=TPC] .dist80,#hud #score[data-tv80=SH] .dist80{padding-top:.1em;box-sizing:border-box}
+ #cin140 section:has(.tv154){left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(78vw,640px);max-width:92vw}
+ #cin140 section:has(.tv154)>:not(.tv154),#cin140 section>small{display:none}
+ #cin140 #blimp140{top:6vh}
+ #cin140 .tv154{position:relative!important;inset:auto!important;width:100%!important;font-size:clamp(15px,2.1vw,29px);line-height:1.15}
+ #cin140 .tv154 .head154{min-height:2.6em}
+ #cin140 .tv154 .row154{min-height:2.35em;gap:.25em}
+ #cin140 .tv154 .row154 span{min-width:0;overflow-wrap:anywhere}
+ #cin140 .tv154 .head154 img{display:block;object-fit:contain;width:2.4em;height:1.85em;flex:none}
+ #cin140 .tv154.open .head154 img{filter:brightness(0) invert(1)}
+ #hud #tourButton[data-live]{--bright:#338ac5;--dark:#063453;--left:white;--right:white}
+ #hud #tourButton[data-tv80=AN]{--bright:white;--dark:#00613d;--left:#005635}
+ #hud #tourButton[data-tv80=AGC]{--bright:#fff;--dark:#003659;--left:#002d4e}
+ #hud #tourButton[data-tv80=EL]{--bright:white;--dark:#b91730;--left:#9c122a}
+ #hud #tourButton[data-tv80=CV]{--bright:#bce4ff;--dark:#074684;--left:#002b56}
+ #hud #tourButton[data-tv80=STA]{--bright:#f8ce43;--dark:#070d2b;--left:#070d2b}
+ #hud #tourButton[data-tv80=TPC]{--bright:#247ba5;--dark:#003451}
+ #hud #tourButton[data-live] .fill156{background:var(--dark)!important;color:var(--right)!important;border:0!important;box-shadow:none!important}
+ #hud #tourButton[data-live] .fill156:before{left:0;right:auto;transform-origin:left;background:var(--bright)}
+ #hud #tourButton[data-live] .fill156>:is(i,span,b,em,small){color:transparent!important;background:linear-gradient(to right,var(--left) var(--width),var(--right) var(--width))!important;background-size:var(--boardW) 100%!important;background-position:var(--dx) 0!important;background-clip:text!important;-webkit-background-clip:text!important;box-shadow:none!important;border:0!important;opacity:1!important;text-shadow:none!important}
+ #hud #tourButton[data-live=cut] :is(.line80,.tvRow){background:transparent!important;border-top:none!important;color:white!important}
+ #hud #tourButton[data-live=cut] :is(.line80,.tvRow) span{color:white!important;background:none!important}
+ #hud #tourButton[data-live] :is(.stripe156,.dual156,.news158,.stat158,.radarLabel158,.compare158){font-family:var(--face158)!important;font-weight:var(--weight158)!important;letter-spacing:var(--spacing158)}
+ #hud #tourButton[data-live] .dual156>div{font:inherit}
+ #hud #tourButton[data-live] .driver158{display:flex!important;flex-direction:column;align-items:flex-start;padding-left:.3em;line-height:1.12}
+ #hud #tourButton[data-live] .driver158 small{font:.71em/1.1 var(--face158)!important;color:inherit!important;background:none!important;letter-spacing:0}
+ #hud #tourButton .arrow158{background:#102d45!important;color:white!important;white-space:nowrap}
+ #hud #tourButton[data-live=rain] .radar156{display:block;aspect-ratio:1;width:100%;background-size:50% 50%;background-repeat:no-repeat;background-position:left top,right top,left bottom,right bottom}
+ #hud #score .streak156{padding:0!important;line-height:1.4!important;text-align:center;white-space:normal}
+ #hud #score .streak156 .sim80{position:relative!important;display:flex!important;width:100%;height:4.4em;gap:0;font-size:1em;line-height:1.08}
+ #hud #score .streak156 .box80{display:grid;grid-template-rows:24% 25% 51%;font-size:.78em;gap:0}
+ #hud #score .streak156 .box80>div{display:grid;place-items:center;gap:0}
+ #hud #score .streak156 .box80 span{display:grid;width:1.42em;height:1.42em;place-items:center}
+ #hud #score .streak156 .box80 i{font:inherit;font-style:normal}
+ #hud #score .streak156 .box80>div:last-child{font-size:1.32em}
+ #hud #score[data-tv80=STA] .streak156{width:82%!important}
+ #hud #score[data-tv80=STA] .dist80.press158{white-space:nowrap;font-size:.6em}
+ #hud #meter.tap158 :is(#ring89,#track,#readout,#locks101,#wave101){visibility:hidden}
+ #hud #meter.tap158 #action{visibility:visible}
  `
  document.head.append(style)
  let saved=null,prior=[],seen='',first='',due=[],active=null,until=0,readyAt=0,movement=new Map(),streakUntil=0,nearUntil=0,storm='',rainTimer,drive=0
@@ -1742,15 +1780,25 @@ function television154(){
    const cue=movement.get(a.p.id),em=r.querySelector('em')
    if(cue&&cue.end>now&&em){
     const value=em.textContent
-    em.dataset.thru=value;em.textContent=(cue.d>0?'↑':'↓')+Math.abs(cue.d)
+    em.classList.add('arrow158');em.dataset.thru=value;
+    move(em,[{opacity:1},{opacity:0}],180,Math.max(0,cue.end-now-180));em.textContent=(cue.d>0?'↑':'↓')+Math.abs(cue.d)
     em.style.color=cue.d>0?'#a7ffc4':'#ffada2'
-    setTimeout(()=>{em.textContent=value;em.style.color='';delete em.dataset.thru},cue.end-now)
+    setTimeout(()=>{em.classList.remove('arrow158');em.textContent=value;em.style.color='';delete em.dataset.thru},cue.end-now)
    }
   })
   pressure(e,rows)
  }
- function stop(){
+ let closing
+ function stop(force=false){
   if(!active)return
+  const panel=boardEl()
+  if(!force&&!reduced&&panel.querySelector('[data-part156]')){
+   if(closing)return
+   closing=panel.animate(reveal.slice().reverse(),{duration:235,easing:'ease-in'})
+   closing.onfinish=()=>{stop(true);move(panel,reveal,180)}
+   return
+  }
+  if(closing){closing.onfinish=null;closing.cancel();closing=null}
   active=null;clearInterval(rainTimer)
   const b=boardEl()
   delete b.dataset.live;b.style.removeProperty('width')
@@ -1788,18 +1836,22 @@ function television154(){
   const majors=[5,9,11,13],wins=T.wins()
   const firstMajor=majors.includes(e.i)&&!majors.some(i=>wins[i]?.length)
   box.textContent=diff===0?(e.playoff?'To Extend Playoff':'To Force a Playoff'):firstMajor?'For First Major Win':!wins.some(w=>w.length)?(window.pack115.tour[0]?'For First PGA Tour Win':'For First Tour Win'):'For the Win'
-  box.style.width='100%'
+  const last=$('score').querySelector('.shots80 .now80')
+  if(index===13&&last){box.classList.add('press158');box.style.width=Math.ceil(last.getBoundingClientRect().right-box.getBoundingClientRect().left)+'px'}
+  else box.style.width='100%'
  }
  function streak(){
   const arr=[],box=bug()
   for(let j=roundData.n-2;j>=0&&roundData.scores[j]===course.holes[j].par-1;j--)arr.unshift([j+1,roundData.scores[j]])
   if(arr.length<3||!box)return
-  box.clean156=box.cloneNode(true);box.classList.add('streak156');box.textContent=arr.length+' birdies in a row'
+  box.clean156=box.cloneNode(true);box.classList.add('streak156');box.textContent=arr.length+' BIRDIES IN A ROW'
   const group=label('');box.append(group)
-  arr.forEach(([n,s],i)=>{
-   const q=document.createElement('i');q.textContent='#'+n
-   const c=document.createElement('b');c.textContent=s;q.append(c);group.append(q)
-   move(c,[{scale:'0'},{scale:'1.2'},{scale:'1'}],340,i*170)
+  arr.slice(-3).forEach(([n],i)=>{
+   const tmp=label('');tmp.innerHTML=sim80(n-1)
+   group.className=tmp.querySelector('.sim80').className
+   const c=[...tmp.querySelectorAll('.box80')].find(c=>Number(c.firstElementChild.textContent)===n)
+   if(!c)return
+   c.classList.remove('new89');c.style.flex='1';group.append(c);move(c,reveal,320,i*145)
   })
   move(box,reveal);streakUntil=performance.now()+5100
  }
@@ -1818,10 +1870,18 @@ function television154(){
   const sg=roundData.sg155??=[0,0,0,0],d=dist(ball,pin)
   sg[lie==='Green'?3:!roundData.strokes&&hole.par>3?0:d<28?2:1]+=expected(d,lie==='Green')-1-(behind(shot.result)?1+expected(d,lie==='Green'):expected(dist(shot.p,pin),shot.result==='Green'))
  }
+ function closePin(){
+  nearUntil=0
+  const p=$('pin'),old=p.dataset.old156
+  if(!old)return
+  delete p.dataset.old156
+  p.innerHTML=old
+  if(!reduced)move(p,[{opacity:1},{opacity:0},{opacity:1}],240)
+ }
  function proximity(){
   if(!nearUntil||phase!=='ready'||lie!=='Green'||scouting)return
   const box=$('pin')
-  if(performance.now()>nearUntil){nearUntil=0;box.innerHTML=box.dataset.old156||box.innerHTML;delete box.dataset.old156;return}
+  if(performance.now()>nearUntil){closePin();return}
   if(!box.dataset.old156){box.dataset.old156=box.innerHTML;move(box,[{opacity:0},{opacity:1}])}
   const text=fmt(dist(ball,pin))+'  ·  '+lie
   if(box.textContent!==text)box.textContent=text
@@ -1831,13 +1891,15 @@ function television154(){
  function present(type,data){
   const e=event(),b=boardEl(),rows=field(e),lines=nodes(),me=rows.find(a=>!a.p.id)
   if(!lines.length||!me)return
+  const font=getComputedStyle(lines[0].children[1])
+  b.style.setProperty('--face158',font.fontFamily);b.style.setProperty('--weight158',font.fontWeight);b.style.setProperty('--spacing158',font.letterSpacing)
   const h=lines[0].getBoundingClientRect().height||22
   const own=lines.find(mine)||lines[rows.indexOf(me)]
   saved=Array.from(b.childNodes,n=>n.cloneNode(true))
   saved.forEach((x,i)=>{
    if(!x.matches?.(line))return
    const cell=x.querySelector('em')
-   if(cell?.dataset.thru){cell.textContent=cell.dataset.thru;cell.style.color='';delete cell.dataset.thru}
+   if(cell?.dataset.thru){cell.classList.remove('arrow158');cell.textContent=cell.dataset.thru;cell.style.color='';delete cell.dataset.thru}
   })
   active=type;b.dataset.live=type;lines[0].dataset.part156='1';until=performance.now()+5100
   function dual(l,c,r){
@@ -1858,7 +1920,7 @@ function television154(){
      move(bar,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],430,4000)
     }
     const r=lines[0].cloneNode(true);r.style.cssText='height:'+h+'px;box-sizing:border-box'
-    if(!a.p.id)r.classList.add(r.matches('.tvRow')?'top81':'mine80')
+    r.className=r.matches('.tvRow')?'tvRow':'line80';r.querySelector('em')?.classList.remove('arrow158')
     ;[i&&a.total===rows[i-1].total?'':rank(a),name(a.p),signed(a.total),a.thru===18?'F':a.thru||'–'].forEach((v,j)=>{r.children[j].textContent=v;r.children[j].style.color=''})
     track.append(r)
     if(Math.abs(i-k+.5)<2)move(r,[{backgroundColor:'transparent'},{backgroundColor:'#ffffff66'},{backgroundColor:'transparent'}],750,4440)
@@ -1871,7 +1933,7 @@ function television154(){
   }else if(type==='rain'){
    title('Rain Delay');lines.forEach(x=>x.remove());until=Infinity
    const map=label('','radar156')
-   for(const suffix of ['00','10','01','11']){const tile=new Image();tile.src='radar154/'+index+'-'+suffix+'.jpg';map.append(tile)}
+   map.style.backgroundImage=['00','10','01','11'].map(k=>'url("radar154/'+index+'-'+k+'.jpg")').join(',')
    map.style.setProperty('--x',Math.sin(windDir)*30+'%');map.style.setProperty('--y',-Math.cos(windDir)*30+'%')
    const direction=['N','NE','E','SE','S','SW','W','NW'][(Math.round(windDir*4/Math.PI)%8+8)%8]
    const status=label(''),skip=label('Skip delay','stripe156')
@@ -1879,6 +1941,7 @@ function television154(){
    const credit=label('Esri World Imagery • Simulated radar')
    credit.style.cssText='font-size:.76em;text-align:center;padding:.35em 0 0'
    status.style.cssText='font-size:.88em;text-align:center;padding:.3em'
+   for(const a of [status,credit])a.classList.add('radarLabel158')
    b.append(map,credit,status,skip);move(map,reveal)
    let sec=15
    const update=()=>status.textContent='Moving '+direction+' · '+sec+'s'
@@ -1886,31 +1949,31 @@ function television154(){
   }else if(type==='drive'||type==='news'){
    const idx=type==='drive'?lines.indexOf(own):rows.findIndex(a=>a.p.id===data.id)
    const r=lines[idx]
-   if(!r)return stop()
+   if(!r||type==='news'&&data.score==null)return stop()
    r.style.height=2*h+'px';r.style.gridTemplateColumns='10% 55% 35%'
    r.children[1].style.cssText='font-size:1.16em!important;white-space:normal;line-height:1.05;overflow-wrap:anywhere'
    move(r.children[1],[{scale:'.86'},{scale:'1'}],500)
    r.children[2].style.cssText='display:grid;align-content:center;height:100%;font-size:1em'
    r.children[2].style.gridColumn='3 / -1';r.children[3].style.display='none'
    move(r,[{height:h+'px'},{height:h*2+'px'}],500)
-   if(type==='drive'){r.children[2].textContent=data+' YD';return}
+   if(type==='drive'){const driver=r.children[1];driver.classList.add('driver158');const cap=document.createElement('small');cap.textContent='Longest Drive';driver.append(cap);r.children[2].textContent=data+' YD';return}
    lines.slice(idx+1).forEach(x=>{move(x,[{translate:'0 0'},{translate:'110% 0'}],420);setTimeout(()=>x.remove(),415)})
-   const details=label('');details.style.cssText='text-align:center;padding:.55em;background:#041d3680;color:white'
+   const details=label('','news158');details.style.cssText='text-align:center;padding:.55em;background:#041d3680;color:white'
    if(data.score!=null){
     const score=label(data.score)
     score.style.cssText='margin:.3em auto;width:1.65em;line-height:1.65em;border:2px solid;border-radius:50%;outline:1px solid;outline-offset:3px;font-size:1.4em'
     details.append(score,label(data.label+' • Hole '+data.hole))
-   }else details.textContent='Takes the lead'
+   }
    setTimeout(()=>{if(r.isConnected){r.after(details);move(details,reveal)}},420)
   }else if(type==='win'||type==='points'){
    const points=type==='points'
-   title(points?'Projected Standings':'Win Probability')
+   title(points?(e.i===15?'Season Points':'Projected Standings'):'Win Probability')
    const order=points?projected(e):rows.slice(0,8),prob=points?null:win(rows)
    lines.forEach((r,i)=>{
     if(i>=8||!order[i]){r.remove();return}
     const a=order[i],v=points?a.points:prob.get(a)||0
     const share=points?v/Math.max(1,order[0].points)*100:v
-    r.style.setProperty('--width',share+'%');r.classList.add('fill156')
+    r.style.setProperty('--width',share+'%');r.className=(r.matches('.tvRow')?'tvRow':'line80')+' fill156'
     if(points){
      r.classList.remove('mine80','extra32','top81')
      r.children[0].textContent=i+1;r.children[1].textContent=name(a)
@@ -1919,12 +1982,14 @@ function television154(){
     }else{
      r.children[2].style.gridColumn='3 / -1';r.children[2].textContent=v+'%';r.children[3].style.display='none'
     }
+    r.style.setProperty('--boardW',r.offsetWidth+'px')
+    for(const cell of r.children)cell.style.setProperty('--dx',-cell.offsetLeft+'px')
     move(r.children[2],[{opacity:0},{opacity:1}],650)
    })
   }else if(type==='sg'){
    title('Strokes Gained')
    if(!own)return stop()
-   const offset=own.offsetTop-lines[0].offsetTop
+   own.firstElementChild.textContent=rank(me);const offset=own.offsetTop-lines[0].offsetTop
    lines.filter(x=>x!==own).forEach(x=>x.remove());move(own,[{translate:'0 '+offset+'px'},{translate:'0 0'}],600)
    let total=0,count=0
    for(let j=0;j<roundData.n-1;j++){
@@ -1936,14 +2001,13 @@ function television154(){
    ;['Off the tee','Approach','Around green','Putting','Total'].forEach((key,i)=>{
     const v=i===4?total:sg[i]+(total-sum)/4,x=label('')
     x.style.cssText='display:flex;justify-content:space-between;padding:.2em .6em;border-top:1px solid #fff4'
-    x.append(label(key),label((v>0?'+':'')+v.toFixed(2)));b.append(x);move(x,reveal,320,500+i*90)
+    x.classList.add('stat158');x.append(label(key),label((v>0?'+':'')+v.toFixed(2)));b.append(x);move(x,reveal,320,500+i*90)
    })
-   b.append(label('Estimated breakdown'))
   }else if(type==='compare'){
    const other=partners(rows,me)[0];if(!other)return stop()
    title('');const head=b.querySelector('.tvRound,section,.title156')
    head.style.cssText='display:flex;justify-content:space-between;padding:.25em .5em'
-   head.append(label(name(me.p)),label(name(other.p)))
+   head.classList.add('compare158');head.append(label(name(me.p)),label(name(other.p)))
    lines.forEach(x=>x.remove())
    b.style.width='min(17em,70vw)'
    const stats=Object.values(roundData.stats156||{}),drives=stats.map(a=>a.drive).filter(Number.isFinite)
@@ -1961,7 +2025,6 @@ function television154(){
    dual(stats.length?stats.filter(x=>x.gir).length+'/'+stats.length:'–','GIR',partnerScores.length?gir+'/'+partnerScores.length:'–')
    dual(scores(me).filter(v=>v<0).length,'BIRDIE OR BETTER',scores(other).filter(v=>v<0).length)
    dual(signed(me.today||0),'TODAY',signed(other.today||0))
-   const note=label('Partner drive and GIR simulated');note.style.cssText='font-size:.8em;text-align:center;padding:.3em';b.append(note)
   }
  }
  function projected(e){
@@ -1986,7 +2049,6 @@ function television154(){
      if(delta<=-2)story={id:a.p.id,score:course.holes[j].par+delta,hole:j+1,label:delta===-2?'Eagle':'Albatross'}
     }
    }
-   if(!story&&rows[0].total<rows[1]?.total&&(rows[0].p.id!==prior[0].p.id||prior[0].total===prior[1]?.total))story={id:rows[0].p.id}
    if(story)due.push(['news',story])
   }
   if(changed){
@@ -1998,7 +2060,7 @@ function television154(){
   if(mode==='Minimal'||e.playoff||roundData.strokes)return
   if(e.r===2&&T.hasCut(e.i)&&rows.length>50&&n%4===0)due.unshift(['cut'])
   if(e.r===4&&n>=10&&n%2===0)due.unshift(['win'])
-  if(e.r===4&&n>=13&&n%2&&e.i!==15)due.push(['points'])
+  if(e.r===4&&n>=13&&n%2)due.push(['points'])
   if(n>1&&(n-1)%6===0)due.push(['sg'])
   if(n>1&&(n-1)%9===0)due.push(['compare'])
  }
@@ -2011,7 +2073,7 @@ function television154(){
   }
   const key=[roundData.seed,e?.r,n,e?.playoff?.n].join('/')
   if(seen!==key){
-   if(active)stop()
+   if(active)stop(true)
    if(seen.split('/')[1]!==String(e?.r))prior=[]
    seen=key;due=[];streakUntil=0
    if(e)schedule(e,n)
@@ -2021,7 +2083,7 @@ function television154(){
    }
   }
   if(streakUntil===0&&!roundData.strokes){streakUntil=-1;streak()}
-  if(streakUntil>0&&now>=streakUntil){streakUntil=-1;const x=bug();if(x?.classList.contains('streak156'))x.replaceWith(x.clean156)}
+  if(streakUntil>0&&now>=streakUntil){streakUntil=-1;const x=bug();endStreak(x)}
   if(!e)return
   if(active&&now>=until)stop()
   if(active)return
@@ -2031,20 +2093,44 @@ function television154(){
   if(drive){present('drive',drive);drive=0;return}
   if(due.length&&now>=readyAt)present(...due.shift())
  }
+ function endStreak(x){
+  if(!x?.clean156||x.exiting)return
+  x.exiting=true
+  if(reduced)x.replaceWith(x.clean156)
+  else move(x,reveal.slice().reverse(),220).onfinish=()=>x.replaceWith(x.clean156)
+ }
  function cancel(){
   due=[];drive=0;stop()
   const x=bug()
-  if(x?.clean156)x.replaceWith(x.clean156)
-  if(nearUntil){const p=$('pin');if(p.dataset.old156)p.innerHTML=p.dataset.old156;delete p.dataset.old156;nearUntil=0}
+  endStreak(x)
+  if(nearUntil)closePin()
  }
  document.addEventListener('click',ev=>{
   if(active==='rain'&&boardEl().contains(ev.target)){ev.stopImmediatePropagation();ev.preventDefault();stop()}
  },true)
- return {tick,cancel,board,trace,shotEnd,proximity,history,get rain(){return active==='rain'},get mode(){return mode}}
+ function tap(){return club===13&&lie==='Green'&&dist(ball,pin)<.3048}
+ function hitTap(){
+  aim=angle(ball,pin);power=.035;precision=0
+  swing(0)
+  const track=[],frames=Math.max(10,Math.round(dist(ball,pin)*150))
+  for(let j=0;j<=frames;j++)track.push(blend(ball,add(pin,up,R),j/frames))
+  const drop=track.length
+  for(let j=1;j<=84;j++)track.push(add(pin,up,R-Math.min(.104,4.905*(j/120)**2)))
+  shot={...shot,track,drop,p:track[track.length-1],carry:0,peak:0,air:0,hit:false,result:'Holed',contacts142:[],lip142:false,miss142:false}
+ }
+ return {tick,cancel,board,trace,tap,hitTap,shotEnd,proximity,history,get rain(){return active==='rain'},get mode(){return mode}}
 }
 const base154=install24
 install24=function(html,player){
  return base154(html,player)
+ .replace("if(phase==='ready'){phase='power';","if(phase==='ready'&&tv154.tap())return tv154.hitTap();if(phase==='ready'){phase='power';")
+ .replace('function meter(){',"function meter(){$('meter').classList.toggle('tap158',phase==='ready'&&!scouting&&tv154.tap());")
+ .replace("$('round').onclick=()=>{dialog.close();stamp=performance.now();render()}","$('round').onclick=()=>{dialog.close();stamp=performance.now();tv154.tick();render()}")
+ .replace('life142.bounce(t);flight102(t)','life142.bounce(t)')
+ .replace("const open137=(style==='Flop'?.58:sand137?.38:0)","const tap158=put&&dist(ball,pin)<.3048,open137=(style==='Flop'?.58:sand137&&dist(ball,pin)<50*yd?.38:0)")
+ .replace('z=-L-sign*half*sin(open137)','z=-L-sign*half*sin(open137)-(tap158&&sign>0?.42:0)')
+ .replace('x=sign*half*cos(open137)','x=sign*half*cos(open137)-(tap158&&sign>0?.16:0)')
+ .replace('function point(x,y,z){return add(end,rotateHead([x,y,z]))}', 'function point(x,y,z){const a=open137*.55;return add(end,rotateHead([x*cos(a)-z*sin(a),y,z*cos(a)+x*sin(a)]))}')
  .replace('const air140=(()=>{',()=>television154.toString()+'\nconst tv154=television154()\nconst air140=(()=>{')
  .replace('function situation(){','function situation(){return;')
  .replace('fade=lim(1-(clockShot()-air)/30)', 'fade=t<air?1:lim(1-(performance.now()-(shot.landed155??=performance.now())-2000)/450)')

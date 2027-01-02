@@ -225,7 +225,7 @@ window.Tour28=(()=>{
   const count=Number(localStorage.getItem('links.round42.'+day)||localStorage.getItem('links.holes41'))||18
   const size=[1,3,6,9,12,15,18].includes(count)?count:18
   const u=random((seed^Math.imul(day,0x9e3779b9))>>>0)()
-  const first=day===4?19-size:size===9?(u<.5?1:10):1+Math.floor(u*(19-size))
+  const first=day===1?1:day===4?19-size:size===9?(u<.5?1:10):1+Math.floor(u*(19-size))
   return {first,size}
  }
  function upgrade(i){
