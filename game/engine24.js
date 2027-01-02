@@ -1268,7 +1268,7 @@ const air140=(()=>{
    const dir=angle(A,P),eye=add(add(add(P,forward(dir),sig?-82+24*(elapsed-1.7):-42+elapsed*7),right(dir),sig?18:-15+elapsed*8),up,sig?22:10),target=add(P,up,sig?1:5),fov=44
    const champion=season28.db.book160?.filter(x=>x.i===e.i&&x.year<season28.db.year).at(-1)
    cut.caption.textContent=venue28.name+'   /   '+(sig?'Hole '+no:'Round '+e.r)+(champion?'   ·   Defending champion '+champion.champ:'')
-   if(!cut.medal164){const medal=document.createElement('div');medal.style.cssText='position:absolute;left:6%;top:10%;color:#f6cd72;width:11vmin';medal.innerHTML='<svg viewBox="0 0 100 100" fill="currentColor"><path d="M24 9h52Q74 52 55 59v15l14 6v5H31v-5l14-6V59Q26 52 24 9"/><path fill="none" stroke="currentColor" stroke-width="5" d="M26 16H7Q8 43 37 48M74 16h19Q92 43 63 48"/><rect x="25" y="87" width="50" height="8"/></svg>';cut.el.append(medal);cut.medal164=medal}
+   if(!cut.medal164){const badge=new Image();badge.style.cssText='position:absolute;left:6%;top:10%;width:16vmin;height:13vmin;object-fit:contain;background:#fffffff2;padding:1vmin';badge.src=tv154.mark165();cut.el.append(badge);cut.medal164=badge}
    cam=camera(eye,target,fov);view.render({eye,target,fov,golden,hole:no,day:H.pins[0].day,ballCenter:add(P,up,-4),flagVisible:true,seconds:sceneTime,dpr:min(devicePixelRatio,1.5)})
    ctx.clearRect(0,0,overlay.width,overlay.height);return
   }
@@ -1982,6 +1982,21 @@ function television154(){
    for(const v of [l,c,r])x.append(label(v))
    b.append(x);move(x,reveal,420,b.querySelectorAll('.dual156').length*95)
   }
+  if(type==='feature'){
+   title(data.caption)
+   const body=label('')
+   body.dataset.part156='1'
+   body.style.cssText='background:'+palette[0]+';color:white;font:inherit;font-family:var(--face158);text-align:left;text-transform:none;white-space:normal;line-height:1.2'
+   lines[0].before(body);lines.forEach(x=>x.remove())
+   b.style.width='min(82vw, 18em, 44vh)'
+   if(data.art){const img=new Image();img.src=data.art;img.alt=data.caption;img.style.cssText='width:100%;display:block;height:auto;position:static';body.append(img)}
+   for(const [key,val] of data.rows){
+    const row=label('');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.46em .6em;background:#ffffff10;border-bottom:1px solid #fff3;font-size:.91em'
+    row.append(label(key),label(val));body.append(row)
+   }
+   const foot=label(data.foot);foot.style.cssText='text-align:center;font-size:.8em;background:#f6f8fa;color:#12304b;padding:.5em';body.append(foot)
+   move(body,reveal,310);return
+  }
   if(['scatter','distance','heat','chase','record'].includes(type))return fieldFeature(type,e,data,b,lines)
   if(type==='cut'){
    const limit=Math.max(rows[49].total,T.hosted(e.i)?rows[0].total+10:-Infinity)
@@ -2288,7 +2303,7 @@ function television154(){
  }
  function nine(){
   if(phase!=='ready'||dialog.open||air140.active()||!hole||scouting)return
-  if($('nine160'))return hideNine()
+  if($('nine160'))return hideNine();if(active||bug()?.classList.contains('streak156'))return
   const n=roundData.n,start=n>9?9:0,box=label('')
   box.id='nine160'
   for(let j=start;j<start+9;j++){
@@ -2305,7 +2320,7 @@ function television154(){
   else if(ev.code==='KeyN'&&!ev.repeat&&!dialog.open&&!ev.metaKey&&!ev.ctrlKey){ev.stopImmediatePropagation();nine()}
  },true)
  let active164,slot164='',last164='',timer164,plan164='',strip164
- const key164=()=>[event()?.seed,event()?.r,hole.hole,event()?.playoff?.n].join('/')
+ const key164=()=>[event()?.seed,event()?.r,hole.hole,event()?.playoff?.n,roundData.strokes].join('/')
  function claim164(){
   if(!event()||mode==='Off'||mode==='Minimal'||practice||last164===key164()||plan164==='quiet')return false
   last164=key164();due=[];drive=distance160=0;return true
@@ -2326,10 +2341,7 @@ function television154(){
  }
  function panel164(title,rows,foot,art){
   if(!claim164())return
-  const el=active164=card(title,rows,foot)
-  el.classList.add('feature164');el.style.cssText='left:50%;translate:-50% 0;top:15vh;bottom:auto;width:min(26em,48vw,49vh);font-family:'+getComputedStyle(nodes()[0]?.children[1]||$('score')).fontFamily
-  if(art){const img=document.createElement('img');img.alt=title;img.src=art;img.style.cssText='display:block;width:100%;height:auto';el.firstChild.after(img)}
-  document.body.append(el);move(el,reveal,440);timer164=setTimeout(clear164,4100)
+  present('feature',{caption:title,rows,foot,art})
  }
  function shape164(){
   const v=shape>0?'FADE':'DRAW',bend=shape>0?-1:1
@@ -2413,7 +2425,7 @@ function television154(){
   return hole.par===3&&['distance','scatter'].includes(selected)?'location':selected
  }
  function direct164(e,n,key){
-  if(active||!e||mode==='Minimal'||last164===key164()||plan164==='quiet')return
+  if($('nine160')||active||!e||mode==='Minimal'||last164===key164()||plan164==='quiet')return
   const first=!roundData.strokes
   if(first&&streakUntil===0){streakUntil=-1;streak();if(bug()?.classList.contains('streak156')){claim164();return}}
   const news=due.find(x=>x[0]==='news')
@@ -2421,7 +2433,13 @@ function television154(){
   if(plan164==='heat'&&club===13&&lie==='Green'&&dist(ball,pin)>.5&&claim164()){present('heat');return}
   if(plan164==='distance'&&distance160){const y=distance160;if(claim164())present('distance',y);return}
   if(drive&&plan164==='nine'){const y=drive;if(claim164())present('drive',y);return}
-  if(!first||slot164===key)return
+  if(!first){
+   if(roundData.strokes===1&&n%3===0&&club!==13&&plan164!=='location'&&slot164!==key164()){
+    slot164=key164();location164()
+   }
+   return
+  }
+  if(slot164===key)return
   slot164=key
   if(plan164==='shape')shape164()
   else if(plan164==='location')location164()
@@ -2443,10 +2461,19 @@ function television154(){
    drives[e.r+'/'+hole.hole]=path
   }
  }
+ let png165=''
+ const badge165=new Image()
+ badge165.onload=()=>{
+  const c=document.createElement('canvas');c.width=512;c.height=Math.min(1024,Math.max(1,Math.round(512*badge165.height/badge165.width)))
+  c.getContext('2d').drawImage(badge165,0,0,c.width,c.height)
+  png165=c.toDataURL('image/png')
+ }
+ badge165.src=window.logo115(index)
+ function mark165(){return png165||badge165.src}
  function wipe164(){
   if(reduced)return
   const a=label('');a.style.cssText='position:fixed;inset:0;background:linear-gradient(115deg,'+palette[0]+' 65%,'+palette[1]+' 65% 69%,'+palette[0]+' 69%);z-index:99999;display:grid;place-items:center;pointer-events:none'
-  const img=new Image();img.src=T?.events?.[index]?.logo||logo;img.style.cssText='width:14vmin;height:14vmin;padding:1vmin;background:white;object-fit:contain';a.append(img);document.body.append(a)
+  const img=new Image();img.src=mark165();img.style.cssText='width:14vmin;height:14vmin;padding:1vmin;background:white;object-fit:contain';a.append(img);document.body.append(a)
   a.animate([{translate:'-105% 0'},{translate:'0 0',offset:.45},{translate:'0 0',offset:.56},{translate:'105% 0'}],460).onfinish=()=>a.remove()
  }
  function path164(points,color,u=1){
@@ -2641,9 +2668,9 @@ function television154(){
   if(sequence)clips.push(['Hole recap',3300])
   if(!clips.length)return false
   const el=document.createElement('div');el.id='replay160';el.innerHTML='<span></span><button>Skip · Space</button>'
-  const mark=new Image();mark.src=T?.events?.[index]?.logo||logo;mark.style.cssText='position:absolute;top:7%;right:4%;width:66px;height:50px;background:#fff;object-fit:contain;padding:5px;border-bottom:4px solid '+palette[1]
-  el.insertBefore(mark,el.lastChild);wipe164()
-  replay={clips,el,start:performance.now()}
+  const mark=new Image();mark.src=mark165();mark.style.cssText='position:absolute;top:7%;right:4%;width:66px;height:50px;background:#fff;object-fit:contain;padding:5px;border-bottom:4px solid '+palette[1]
+  el.insertBefore(mark,el.lastChild);el.style.visibility="hidden";wipe164()
+  replay={clips,el,start:0,enter:performance.now()+230}
   el.lastChild.onclick=()=>{if(replay)replay.skip=true};document.body.append(el)
   canvas.style.transform='';window.airborne147=false
   return true
@@ -2651,9 +2678,14 @@ function television154(){
  function advance160(){
   if(!replay)return false
   const r=replay
-  if(performance.now()-r.start>=r.clips[0][1]){r.clips.shift();r.start=performance.now()}
-  if(r.skip||!r.clips.length){
-   r.el.remove();replay=null;wipe164()
+  const now=performance.now()
+  if(!r.start&&!r.skip)return true
+  if(!r.exit&&(r.skip||now-r.start>=r.clips[0][1])){
+   if(!r.skip&&r.clips.length>1){r.clips.shift();r.start=now}
+   else{r.exit=now+230;wipe164()}
+  }
+  if(r.exit&&now>=r.exit){
+   r.el.remove();replay=null
    if(typeof static23!=='undefined'&&static23)static23.key=''
    stamp=performance.now();finish()
   }
@@ -2705,6 +2737,8 @@ function television154(){
   ctx.restore()
  }
  function play160(){
+  if(replay.exit||performance.now()<replay.enter)return
+  if(!replay.start){replay.start=performance.now();replay.el.style.visibility=''}
   try{drawClip162()}catch(error){
    console.warn('Replay interrupted',error)
    if(replay)replay.skip=true
@@ -2747,6 +2781,13 @@ function television154(){
   cam=camera(eye,target,fov)
   view.render({eye,target,fov,golden,hole:hole.hole,day:hole.pins[roundData.di]?.day||hole.pins[0].day,ballCenter:recap||compare?add(pin,up,-10):p,flagVisible:!flag&&lie!=='Green',seconds:sceneTime,dpr:min(devicePixelRatio,1.5)})
   ctx.clearRect(0,0,overlay.width,overlay.height)
+  if(!impact&&dot(sub(ball,eye),cam.f)>.1){
+   const old=time,rx=shot.react159,pose=window.pose142
+   try{
+    window.pose142=null;shot.react159=null;time=frame/120
+    player(cam.eye,cam.f,cam.r,cam.u,motion(),power,null)
+   }finally{time=old;shot.react159=rx;window.pose142=pose}
+  }
   if(impact){
    const old=time,rx=shot.react159,pose=window.pose142
    try{
@@ -2764,6 +2805,7 @@ function television154(){
    paths.forEach((pts,i)=>{
     const k=lim(u*1.25*(recap?paths.length:1)-(recap?i:0))
     path164(pts,i%2?'#ffda44':'#ffffff',k)
+    if(k>0&&k<1){const [x,y]=project(pts[Math.floor(k*(pts.length-1))]);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}
     if(k===1){const [x,y]=project(pts.at(-1));ctx.fillStyle='#09263e';ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(recap?i+1:event().r-1+i,x,y+4)}
    });return
   }
@@ -2773,8 +2815,7 @@ function television154(){
    for(let i=0;i<j;i+=max(3,Math.ceil(j/180)))tracePoints.push(path[i])
    tracePoints.push(p);line(tracePoints,'#f9f5dbce',2.2)
   }
-  if(club!==13&&!impact){const [x,y,z]=project(p);if(z>4){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}}
-
+  ball24(p,!(impact&&seconds<=0),frame)
  }
 
  let lastHeat,distance160
@@ -2848,7 +2889,7 @@ function television154(){
   }
   if(msg.length)b.prepend(label(msg.join('  /  '),'award160'))
  }
- return {tick,cancel,board,trace,speed164,intro164,trophy160,begin,advance160,play160,complete,low,get replay(){return !!replay},tap,hitTap,shotEnd,proximity,history,get rain(){return active==='rain'},get mode(){return mode}}
+ return {tick,cancel,board,trace,mark165,speed164,intro164,trophy160,begin,advance160,play160,complete,low,get replay(){return !!replay},tap,hitTap,shotEnd,proximity,history,get rain(){return active==='rain'},get mode(){return mode}}
 }
 const base154=install24
 install24=function(html,player){
